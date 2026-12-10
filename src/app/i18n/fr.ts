@@ -406,6 +406,7 @@ export const FR = {
   payment: {
     soon: 'Bientôt disponible',
     title: 'Paiements', method: 'Moyen de paiement', initiated: 'Paiement initié : en attente de la confirmation du prestataire.',
+    openCheckout: 'Payer sur la page de l’opérateur', checkoutHint: 'Le paiement se fait sur la page sécurisée de l’opérateur, dans un nouvel onglet. Revenez ici ensuite : le statut se met à jour tout seul.',
     simulate: 'Simulation :', simSuccess: 'Réponse « réussi »', simFail: 'Réponse « échec »', awaitingProvider: 'En attente de votre confirmation sur le téléphone',
     choose: 'Sélectionnez un moyen de paiement', payerPhone: 'Numéro Mobile Money qui paie', payerPhoneHint: 'Vous pouvez payer depuis n’importe quel numéro Mobile Money, le vôtre ou celui d’un proche. Laissez vide pour utiliser le numéro de votre compte. La demande de confirmation arrive sur ce téléphone.',
     noScreenshot: 'Seule la confirmation vérifiée du prestataire valide un paiement. Une capture d’écran n’a aucune valeur.',

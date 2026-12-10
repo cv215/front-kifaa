@@ -52,6 +52,10 @@ const POLL_MS = 4000;
           <kf-op-tracker kind="deposit" [status]="p.status" [amount]="p.amount" [method]="p.method" [reference]="p.reference"
                          [createdAt]="p.createdAt" [phone]="isPhone(p.method)" (closed)="reset()" />
           @if (p.instructions && p.status === 'PENDING') { <p class="instr"><kf-icon name="smartphone" [size]="16" />{{ p.instructions }}</p> }
+          @if (p.checkoutUrl && p.status === 'PENDING') {
+            <a class="btn btn-primary checkout" [href]="p.checkoutUrl" target="_blank" rel="noopener noreferrer">{{ 'payment.openCheckout' | t }}</a>
+            <p class="small muted center">{{ 'payment.checkoutHint' | t }}</p>
+          }
           <div class="row center after">
             <button type="button" class="btn btn-primary" (click)="reset()"><kf-icon name="plus" [size]="15" />{{ 'deposit.another' | t }}</button>
             <a routerLink="/app/wallet" class="btn btn-ghost">{{ 'nav.wallet' | t }}</a>
@@ -206,6 +210,7 @@ const POLL_MS = 4000;
     .full { width: 100%; margin-top: 1rem; }
     .secure { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: .7rem 0 0; font-size: .76rem; color: var(--ink-600); text-align: center; }
     .secure kf-icon { color: var(--brand); flex: none; }
+    .checkout { display: flex; width: 100%; justify-content: center; margin: .9rem 0 .3rem; }
     .instr { display: flex; gap: .5rem; align-items: flex-start; margin: .9rem 0 0; padding: .7rem .9rem; border-radius: 12px;
       background: var(--amber-50); color: var(--amber-700); font-size: .86rem; }
     .after { margin-top: 1rem; }
@@ -309,7 +314,7 @@ export class DepositPage {
         if (t) {
           const fresh = list.find(x => x.reference === t.reference);
           if (fresh) {
-            this.tracked.set({ ...fresh, instructions: fresh.instructions ?? t.instructions });
+            this.tracked.set({ ...fresh, instructions: fresh.instructions ?? t.instructions, checkoutUrl: fresh.checkoutUrl ?? (fresh.status === 'PENDING' ? t.checkoutUrl : null) });
             if (fresh.status !== 'PENDING' && fresh.status !== 'UNKNOWN') { this.stopPoll(); }
           }
         }

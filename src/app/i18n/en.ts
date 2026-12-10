@@ -407,6 +407,7 @@ export const EN = {
   payment: {
     soon: 'Coming soon',
     title: 'Payments', method: 'Payment method', initiated: 'Payment initiated: awaiting the provider’s confirmation.',
+    openCheckout: 'Pay on the operator’s page', checkoutHint: 'Payment happens on the operator’s secure page, in a new tab. Come back here afterwards: the status updates by itself.',
     simulate: 'Simulation:', simSuccess: '“Succeeded” response', simFail: '“Failed” response', awaitingProvider: 'Awaiting your confirmation on the phone',
     choose: 'Select a payment method', payerPhone: 'Paying Mobile Money number', payerPhoneHint: 'You can pay from any Mobile Money number, yours or a relative’s. Leave empty to use your account number. The confirmation request arrives on that phone.',
     noScreenshot: 'Only the provider’s verified confirmation validates a payment. A screenshot has no value.',

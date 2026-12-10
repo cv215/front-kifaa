@@ -190,7 +190,9 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
                       <button class="btn btn-sm btn-primary" (click)="simulate(p.reference, 'SUCCEEDED')" [disabled]="busy()">{{ 'payment.simSuccess' | t }}</button>
                       <button class="btn btn-sm btn-ghost" (click)="simulate(p.reference, 'FAILED')" [disabled]="busy()">{{ 'payment.simFail' | t }}</button>
                     }
-                    @if (p.status === 'PENDING' && p.method !== 'SANDBOX') { <span class="small muted">{{ 'payment.awaitingProvider' | t }}</span> }
+                    @if (p.status === 'PENDING' && p.checkoutUrl) {
+                      <a class="btn btn-sm btn-primary" [href]="p.checkoutUrl" target="_blank" rel="noopener noreferrer">{{ 'payment.openCheckout' | t }}</a>
+                    } @else if (p.status === 'PENDING' && p.method !== 'SANDBOX') { <span class="small muted">{{ 'payment.awaitingProvider' | t }}</span> }
                   </td>
                 </tr>
               }
@@ -341,6 +343,9 @@ export class TransactionDetailPage {
       { transactionId: d.summary.id, method: this.method, payerPhone: this.payerPhone.trim() || null }, { headers: { 'Idempotency-Key': newIdempotencyKey() } }), p => {
       this.info.set(p.instructions ?? this.i18n.t('payment.initiated'));
       this.load();
+      // Paiement sur la page de l'opérateur (aucune demande sur le téléphone) : ouverte directement, le bouton
+      // « Payer sur la page de l'opérateur » reste dans le tableau des paiements si le navigateur bloque l'ouverture.
+      if (p.checkoutUrl) { window.open(p.checkoutUrl, '_blank', 'noopener'); }
     });
   }
 

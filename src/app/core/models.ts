@@ -144,7 +144,9 @@ export interface ProofView {
 
 export interface PaymentView {
   reference: string; purpose: string; transactionId: number | null; method: string; amount: number; fee: number;
-  total: number; status: string; environment: string; instructions: string | null; createdAt: string; confirmedAt: string | null;
+  total: number; status: string; environment: string; instructions: string | null;
+  /** Page de paiement de l'opérateur (Orange Money…) : le client doit l'ouvrir, aucune demande n'arrive sur le téléphone. */
+  checkoutUrl: string | null; createdAt: string; confirmedAt: string | null;
 }
 
 export interface RecipientView { userCode: string; displayName: string; hasPhoto: boolean; accountType: string; }
