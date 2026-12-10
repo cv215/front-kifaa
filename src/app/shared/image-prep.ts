@@ -15,11 +15,38 @@ export interface PrepOptions {
 
 type Source = ImageBitmap | HTMLImageElement;
 
-/** Décode l'image en tenant compte de l'orientation EXIF. Repli sur <img> (Safari sait y lire le HEIC de l'iPhone). */
-async function decode(file: Blob): Promise<{ src: Source; w: number; h: number; release: () => void }> {
+type Decoded = { src: Source; w: number; h: number; release: () => void };
+
+/**
+ * Décode l'image en tenant compte de l'orientation EXIF, en essayant dans l'ordre :
+ * décodage complet ; décodage réduit (très grandes photos qu'un téléphone n'a pas la mémoire de décoder en entier) ;
+ * <img> (Safari sait y lire le HEIC de l'iPhone) ; enfin conversion HEIC/HEIF → JPEG (Chrome et Firefox ne lisent pas ce format,
+ * utilisé par défaut par de nombreux Samsung et iPhone). Le convertisseur n'est téléchargé que dans ce dernier cas.
+ */
+async function decode(file: Blob): Promise<Decoded> {
+  try {
+    return await decodeNative(file);
+  } catch (e) {
+    if (!(await isHeif(file))) { throw e; }
+  }
+  const { default: heic2any } = await import('heic2any');
+  // Le convertisseur a besoin de « unsafe-eval » : sous une CSP stricte (nginx du projet) il ne répond jamais,
+  // d'où le délai maximal, pour afficher l'erreur au lieu d'attendre sans fin.
+  const out = await Promise.race([
+    heic2any({ blob: file, toType: 'image/jpeg', quality: 0.92 }),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error('heic-timeout')), 45_000))
+  ]);
+  return decodeNative(Array.isArray(out) ? out[0] : out);
+}
+
+async function decodeNative(file: Blob): Promise<Decoded> {
   if (typeof createImageBitmap === 'function') {
     try {
       const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      return { src: bmp, w: bmp.width, h: bmp.height, release: () => bmp.close() };
+    } catch { /* repli ci-dessous */ }
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image', resizeWidth: 2560, resizeQuality: 'high' });
       return { src: bmp, w: bmp.width, h: bmp.height, release: () => bmp.close() };
     } catch { /* repli ci-dessous */ }
   }
@@ -63,6 +90,18 @@ export async function toJpeg(file: Blob, opts: PrepOptions): Promise<Blob> {
     return blob;
   } finally {
     release();
+  }
+}
+
+/** HEIC/HEIF reconnu par son contenu (boîte « ftyp »), le type annoncé par le téléphone étant souvent vide ou générique. */
+async function isHeif(file: Blob): Promise<boolean> {
+  if (/^image\/hei[cf]/i.test(file.type) || /\.(heic|heif)$/i.test((file as File).name ?? '')) { return true; }
+  try {
+    const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const txt = String.fromCharCode(...head.slice(4, 12));
+    return txt.startsWith('ftyp') && /^(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(txt.slice(4));
+  } catch {
+    return false;
   }
 }
 
