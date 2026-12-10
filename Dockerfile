@@ -6,6 +6,12 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
+# Adresse de l'API. Vide = celle de environment.prod.ts (backend en ligne) ; « /api/v1 » = backend derrière ce nginx.
+ARG API_BASE=""
+RUN if [ -n "$API_BASE" ]; then \
+      sed -i "s#apiBase: '[^']*'#apiBase: '$API_BASE'#" src/environments/environment.prod.ts; \
+    fi \
+    && grep -o "apiBase: '[^']*'" src/environments/environment.prod.ts
 RUN npx ng build --configuration production
 # Référencement : pages publiques lisibles sans JavaScript, sitemap.xml, robots.txt (adresse publique du site).
 ARG SITE_URL=""
