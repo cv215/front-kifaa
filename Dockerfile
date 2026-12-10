@@ -14,7 +14,7 @@ RUN if [ -n "$API_BASE" ]; then \
     && grep -o "apiBase: '[^']*'" src/environments/environment.prod.ts
 RUN npx ng build --configuration production
 # Référencement : pages publiques lisibles sans JavaScript, sitemap.xml, robots.txt (adresse publique du site).
-ARG SITE_URL=""
+ARG SITE_URL="https://www.kifaa.app"
 RUN SITE_URL="$SITE_URL" node --no-warnings scripts/seo-build.mjs
 
 # --- runtime ---
