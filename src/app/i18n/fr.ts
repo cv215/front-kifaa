@@ -56,15 +56,6 @@ export const FR = {
       t2Title: 'Des preuves, pas des captures de paiement', t2Text: 'Seule la confirmation vérifiée du prestataire permet un traitement financier.',
       t3Title: 'Un recours en cas de désaccord', t3Text: 'Les preuves, décisions motivées et historiques sont conservés.',
       faqTitle: 'Avant de commencer', allFaq: 'Toutes les questions', ctaBand: 'Votre prochain accord mérite de la confiance.',
-      testiTag: 'Ils utilisent KIFAA', testiTitle: 'Des accords tenus, des clients sereins.',
-      testiSub: 'Acheteurs, fournisseurs et entreprises racontent ce qui a changé pour eux.',
-      testiNote: 'Témoignages fictifs, présentés à titre d’illustration.',
-      testi1Text: 'J’ai acheté un téléphone à un vendeur que je ne connaissais pas. L’argent n’a été libéré qu’après la réception : j’ai enfin acheté l’esprit tranquille.',
-      testi1Name: 'Aïcha M.', testi1Place: 'Douala', testi1Role: 'Cliente',
-      testi2Text: 'Les conditions sont fixées avant de commencer et le paiement est vérifié. Je lance mes commandes sans craindre les impayés.',
-      testi2Name: 'Paul N.', testi2Place: 'Couturier · Yaoundé', testi2Role: 'Fournisseur',
-      testi3Text: 'Chaque opération garde son historique, ses preuves et ses reçus. Nos clients professionnels nous accordent leur confiance plus vite.',
-      testi3Name: 'Bello Distribution', testi3Place: 'Grossiste · Garoua', testi3Role: 'Entreprise'
     },
     how: {
       tag: 'Fonctionnement', title: 'Sept étapes, aucune zone d’ombre.',

@@ -151,33 +151,6 @@ const EXAMPLE_AMOUNT = 100000;
       </div>
     </section>
 
-    <!-- ===== Témoignages (fictifs, signalés comme tels) ===== -->
-    <section class="band testi">
-      <span class="testi-blob b1" aria-hidden="true"></span>
-      <span class="testi-blob b2" aria-hidden="true"></span>
-      <div class="container">
-        <div class="testi-head" kfReveal>
-          <span class="tag">{{ 'site.home.testiTag' | t }}</span>
-          <h2 class="section-title">{{ 'site.home.testiTitle' | t }}</h2>
-          <p class="muted">{{ 'site.home.testiSub' | t }}</p>
-        </div>
-        <div class="testi-grid">
-          @for (q of testimonials; track q.n; let i = $index) {
-            <figure class="testi-card" [class.featured]="i === 1" kfTouchFocus kfReveal [rvDelay]="i * 140">
-              <span class="q-mark" aria-hidden="true">“</span>
-              <blockquote>{{ 'site.home.testi' + q.n + 'Text' | t }}</blockquote>
-              <figcaption>
-                <span [class]="'avatar ' + q.tone" aria-hidden="true">{{ q.initials }}</span>
-                <span class="who"><strong>{{ 'site.home.testi' + q.n + 'Name' | t }}</strong><small>{{ 'site.home.testi' + q.n + 'Place' | t }}</small></span>
-                <span class="role"><kf-icon [name]="q.icon" [size]="14" />{{ 'site.home.testi' + q.n + 'Role' | t }}</span>
-              </figcaption>
-            </figure>
-          }
-        </div>
-        <p class="testi-note">{{ 'site.home.testiNote' | t }}</p>
-      </div>
-    </section>
-
     <!-- ===== FAQ ===== -->
     <section class="band faq-band">
       <div class="container faq-grid">
@@ -268,48 +241,6 @@ const EXAMPLE_AMOUNT = 100000;
     .faq-band { background: var(--home-faq-bg); }
     .flow .card, .profile { box-shadow: var(--home-card-shadow); }
 
-    /* Témoignages */
-    .testi { position: relative; overflow: hidden; background: var(--home-testi-bg); }
-    .testi > .container { position: relative; }
-    .testi-blob { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; opacity: .5; }
-    .testi-blob.b1 { width: 440px; height: 440px; left: -140px; top: 8%; background: color-mix(in srgb, var(--brand) 30%, transparent);
-      animation: kf-drift2 20s ease-in-out infinite alternate; }
-    .testi-blob.b2 { width: 400px; height: 400px; right: -140px; top: 28%; background: color-mix(in srgb, #6C93E6 26%, transparent);
-      animation: kf-drift1 24s ease-in-out infinite alternate; }
-    .testi-head { text-align: center; max-width: 640px; margin: 0 auto 2.8rem; }
-    .testi-head .section-title { margin: .9rem 0 .6rem; }
-    .testi-head .muted { margin: 0; }
-    .testi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem; align-items: stretch; }
-    .testi-card { position: relative; margin: 0; display: flex; flex-direction: column; gap: 1.2rem; padding: 2rem 1.6rem 1.5rem; border-radius: 18px;
-      background: color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-      border: 1px solid var(--line); box-shadow: 0 26px 50px -34px rgba(16, 45, 54, .4);
-      transition: transform .3s ease, box-shadow .3s ease, opacity .9s var(--ease-out) var(--rd, 0ms), translate .9s var(--ease-out) var(--rd, 0ms); }
-    .testi-card:hover, .testi-card.t-focus { transform: translateY(-4px); box-shadow: 0 32px 60px -30px rgba(16, 45, 54, .42); }
-    .testi-card.featured { background: radial-gradient(90% 70% at 100% 0%, rgba(42, 174, 140, .3), transparent 70%), var(--deep);
-      border-color: transparent; transform: translateY(-14px); box-shadow: 0 34px 60px -28px rgba(16, 45, 54, .6); }
-    .testi-card.featured:hover, .testi-card.featured.t-focus { transform: translateY(-18px); }
-    .q-mark { font-family: var(--font-display); font-weight: 800; font-size: 4.4rem; line-height: 1; height: 2.2rem; color: var(--brand); opacity: .9; }
-    .featured .q-mark { color: #8FD9C2; }
-    .testi-card blockquote { margin: 0; flex: 1; font-size: 1rem; line-height: 1.65; color: var(--ink-800); }
-    .featured blockquote { color: #E4F0EC; }
-    .testi-card figcaption { display: flex; align-items: center; gap: .8rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
-    .featured figcaption { border-color: rgba(255, 255, 255, .12); }
-    .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 700; font-size: .85rem; color: #fff;
-      box-shadow: 0 0 0 3px var(--surface); }
-    .featured .avatar { box-shadow: 0 0 0 3px rgba(255, 255, 255, .12); }
-    .avatar.t1 { background: linear-gradient(135deg, #2AAE8C, #087F68); }
-    .avatar.t2 { background: linear-gradient(135deg, #6C93E6, #3E63B8); }
-    .avatar.t3 { background: linear-gradient(135deg, #D98A3A, #A65A1C); }
-    .who { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
-    .who strong { font-size: .92rem; color: var(--ink-900); }
-    .who small { font-size: .76rem; color: var(--ink-600); }
-    .featured .who strong { color: #fff; }
-    .featured .who small { color: var(--on-dark); }
-    .role { margin-left: auto; display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .55rem; border-radius: 6px;
-      font-size: .7rem; font-weight: 600; background: var(--brand-50); color: var(--brand); white-space: nowrap; }
-    .featured .role { background: rgba(42, 174, 140, .22); color: #8FD9C2; }
-    .testi-note { text-align: center; margin: 2rem 0 0; font-size: .75rem; color: var(--ink-600); }
-    @media (max-width: 960px) { .testi-grid { grid-template-columns: minmax(0, 1fr); } .testi-card.featured, .testi-card.featured:hover, .testi-card.featured.t-focus { transform: none; } }
     .assurance ul { list-style: none; margin: 0 auto; min-height: 0; padding-top: 1.3rem; padding-bottom: 1.3rem;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
     .assurance li { display: flex; align-items: center; gap: .6rem; color: var(--brand); font-size: .86rem; font-weight: 600; }
@@ -456,7 +387,7 @@ const EXAMPLE_AMOUNT = 100000;
       background: conic-gradient(from 0deg, transparent 0 68%, rgba(143, 217, 194, .2) 80%, transparent 92%); animation: kf-spin 16s linear infinite; }
 
     @media (prefers-reduced-motion: reduce) {
-      .hero *, .hero *::before, .hero *::after, .aurora, .testi-blob, .shine::after, .cta-band::before, .flow-icon { animation: none !important; }
+      .hero *, .hero *::before, .hero *::after, .aurora, .shine::after, .cta-band::before, .flow-icon { animation: none !important; }
       .photo-frame, .example-wrap .example, .float-badge { translate: none !important; }
       .lift, .lift:hover, .lift.t-focus, .profile img, .profile.rv-in:hover img, .profile.rv-in.t-focus img, .trust-photo { transition: none; transform: none; }
       .flow .card:not(:last-child)::after { transform: none; transition: none; }
@@ -469,13 +400,6 @@ export class HomePage {
   readonly steps = [{ n: 1, icon: 'handshake' }, { n: 2, icon: 'truck' }, { n: 3, icon: 'check' }];
   readonly profiles = [{ key: 'client', icon: 'user', photo: 'client' }, { key: 'supplier', icon: 'store', photo: 'supplier' }, { key: 'business', icon: 'building', photo: 'business' }];
   readonly trustIcons = ['shield', 'receipt', 'handshake'];
-  /** Témoignages fictifs (pas de photo de personne réelle) : initiales et rôle. */
-  readonly testimonials = [
-    { n: 1, initials: 'AM', tone: 't1', icon: 'user' },
-    { n: 2, initials: 'PN', tone: 't2', icon: 'store' },
-    { n: 3, initials: 'BD', tone: 't3', icon: 'building' }
-  ];
-
   /** Montant affiché : compte de 0 jusqu'au montant d'exemple à l'arrivée sur la page. */
   readonly shown = signal(0);
   /** Position du pointeur dans l'accroche (-1 → 1), pour la parallaxe de la photo et des cartes. */

@@ -7,6 +7,7 @@
     "start": "ng serve",
     "start:8081": "ng serve --proxy-config proxy.8081.mjs",
     "build": "ng build",
+    "build:seo": "ng build && node --no-warnings scripts/seo-build.mjs",
     "test": "ng test",
     "lint": "ng lint"
   },

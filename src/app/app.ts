@@ -11,6 +11,7 @@ import { WorldMapBg } from './shared/world-map-bg';
 import { ThemeService } from './core/theme.service';
 import { VisitTrackerService } from './core/visit-tracker.service';
 import { BackNavService } from './core/back-nav.service';
+import { SeoService } from './core/seo.service';
 import { VisitorInviteComponent } from './shared/visitor-invite';
 
 type Layout = 'user' | 'admin' | 'auth' | 'public';
@@ -156,6 +157,7 @@ export class App {
   constructor() {
     inject(VisitTrackerService).start();
     inject(BackNavService); // historique interne pour les boutons « Retour »
+    inject(SeoService); // titre, description, indexation et adresse canonique de chaque page
   }
   private readonly url = toSignal(this.router.events.pipe(
     filter((e): e is NavigationEnd => e instanceof NavigationEnd), map(e => e.urlAfterRedirects)), { initialValue: '' });

@@ -7,6 +7,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npx ng build --configuration production
+# Référencement : pages publiques lisibles sans JavaScript, sitemap.xml, robots.txt (adresse publique du site).
+ARG SITE_URL=""
+RUN SITE_URL="$SITE_URL" node --no-warnings scripts/seo-build.mjs
 
 # --- runtime ---
 FROM nginx:1.27-alpine

@@ -34,6 +34,9 @@ export class I18nService {
       const saved = localStorage.getItem(LANG_KEY);
       if (saved === 'fr' || saved === 'en') { return saved; }
     } catch { /* ignore */ }
+    // Robots d'indexation et d'aperçu de liens (Googlebot annonce en-US) : toujours la version française,
+    // langue principale du site, celle des pages statiques et du sitemap.
+    if (/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview/i.test(navigator.userAgent ?? '')) { return 'fr'; }
     return navigator.language?.startsWith('en') ? 'en' : 'fr';
   }
 }

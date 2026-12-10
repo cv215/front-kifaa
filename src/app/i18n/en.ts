@@ -56,15 +56,6 @@ export const EN = {
       t2Title: 'Evidence, not payment screenshots', t2Text: 'Only the provider’s verified confirmation triggers financial processing.',
       t3Title: 'A remedy if you disagree', t3Text: 'Evidence, reasoned decisions and history are kept.',
       faqTitle: 'Before you start', allFaq: 'All questions', ctaBand: 'Your next deal deserves trust.',
-      testiTag: 'They use KIFAA', testiTitle: 'Deals kept, customers at ease.',
-      testiSub: 'Buyers, suppliers and businesses share what changed for them.',
-      testiNote: 'Fictional testimonials, shown for illustration.',
-      testi1Text: 'I bought a phone from a seller I did not know. The money was only released after delivery: I could finally buy with peace of mind.',
-      testi1Name: 'Aïcha M.', testi1Place: 'Douala', testi1Role: 'Client',
-      testi2Text: 'Terms are set before we start and the payment is verified. I take on orders without fearing unpaid bills.',
-      testi2Name: 'Paul N.', testi2Place: 'Tailor · Yaoundé', testi2Role: 'Supplier',
-      testi3Text: 'Every operation keeps its history, evidence and receipts. Our business customers trust us faster.',
-      testi3Name: 'Bello Distribution', testi3Place: 'Wholesaler · Garoua', testi3Role: 'Business'
     },
     how: {
       tag: 'How it works', title: 'Seven steps, no grey areas.',
