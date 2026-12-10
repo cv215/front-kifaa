@@ -1,0 +1,22 @@
+# Dépendances et compilation
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+
+# Secrets et configuration locale : jamais dans Git
+.env
+.env.*
+*.pem
+*.key
+
+# Journaux
+*.log
+npm-debug.log*
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

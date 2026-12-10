@@ -1,0 +1,212 @@
+@if (user(); as u) {
+  <!-- ============ Cockpit de l'entreprise ============ -->
+  <section class="cockpit">
+    <div class="ck-head">
+      <a routerLink="/app/security" fragment="photo" class="logo" [attr.title]="'photo.title' | t">
+        <kf-avatar [code]="u.userCode" [name]="company()" [photo]="u.photoVersion" />
+        @if (!u.photoVersion) { <span class="logo-cam"><kf-icon name="camera" [size]="12" /></span> }
+      </a>
+      <div class="ck-id">
+        <span class="ck-date">{{ today() }}</span>
+        <h2>{{ company() }}</h2>
+        <span class="kyb" [attr.data-state]="kyc()">
+          <kf-icon [name]="kyc() === 'VERIFIED' ? 'shield' : kyc() === 'PENDING' ? 'clock' : 'alert'" [size]="13" />
+          {{ (kyc() === 'VERIFIED' ? 'biz.verified' : kyc() === 'PENDING' ? 'biz.pending' : 'biz.toVerify') | t }}
+        </span>
+      </div>
+      <button type="button" class="id-card" (click)="copyId()" [attr.title]="'biz.idHint' | t">
+        <span class="id-lbl">{{ 'biz.idLabel' | t }}</span>
+        <span class="id-code">{{ u.userCode }}</span>
+        <span class="id-act"><kf-icon [name]="copied() ? 'check' : 'layers'" [size]="13" />{{ (copied() ? 'biz.copied' : 'biz.copy') | t }}</span>
+      </button>
+    </div>
+
+    <div class="ck-money">
+      <div class="m-main">
+        <p class="m-lbl">{{ 'biz.available' | t }}</p>
+        <p class="m-amt">{{ amount(balances()?.available) }} <span>FCFA</span></p>
+        <p class="m-help">{{ 'biz.availableHelp' | t }}</p>
+        <dl class="m-subs">
+          <div><dt><kf-icon name="lock" [size]="13" />{{ 'biz.blocked' | t }}</dt><dd>{{ amount(balances()?.blocked) }} FCFA</dd></div>
+          <div><dt><kf-icon name="clock" [size]="13" />{{ 'biz.pendingPayout' | t }}</dt><dd>{{ amount(balances()?.pendingPayout) }} FCFA</dd></div>
+        </dl>
+      </div>
+      <div class="m-side">
+        <a class="m-card" routerLink="/app/transactions" [queryParams]="{ filter: 'delivery' }">
+          <span class="mc-ico"><kf-icon name="shield" [size]="17" /></span>
+          <span class="mc-lbl">{{ 'biz.secured' | t }}</span>
+          <strong>{{ amount(securedAmount()) }} <small>FCFA</small></strong>
+          <small>{{ 'biz.securedHelp' | t: { n: openSales().length } }}</small>
+        </a>
+        <a class="m-card gold" routerLink="/app/transactions" [queryParams]="{ filter: 'done' }">
+          <span class="mc-ico"><kf-icon name="trendUp" [size]="17" /></span>
+          <span class="mc-lbl">{{ 'biz.revenue' | t }}</span>
+          <strong>{{ amount(balances()?.salesRevenue) }} <small>FCFA</small></strong>
+          <small>{{ 'biz.revenueHelp' | t: { n: completedCount() } }}</small>
+        </a>
+      </div>
+    </div>
+
+    <nav class="ck-actions" [attr.aria-label]="'shell.quickActions' | t">
+      <a routerLink="/app/transactions/new" class="main"><kf-icon name="plus" [size]="18" />{{ 'biz.act.sell' | t }}</a>
+      <a routerLink="/app/payouts"><kf-icon name="arrowUpRight" [size]="18" />{{ 'biz.act.withdraw' | t }}</a>
+      <a routerLink="/app/transfer"><kf-icon name="send" [size]="17" />{{ 'biz.act.transfer' | t }}</a>
+      <a routerLink="/app/wallet"><kf-icon name="wallet" [size]="17" />{{ 'biz.act.wallet' | t }}</a>
+    </nav>
+    <svg class="ck-deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="42" /></svg>
+  </section>
+
+  @if (kyc() !== 'VERIFIED') {
+    <a class="kyb-banner" routerLink="/app/verification" [class.pending]="kyc() === 'PENDING'">
+      <span class="kb-ico"><kf-icon [name]="kyc() === 'PENDING' ? 'clock' : 'building'" [size]="20" /></span>
+      <span class="kb-txt"><strong>{{ (kyc() === 'PENDING' ? 'biz.pending' : 'biz.kyb.title') | t }}</strong>
+        <small>{{ (kyc() === 'PENDING' ? 'biz.kyb.pendingText' : 'biz.kyb.text') | t }}</small></span>
+      <span class="kb-cta">{{ (kyc() === 'PENDING' ? 'biz.kyb.view' : 'biz.kyb.cta') | t }} <kf-icon name="arrowRight" [size]="14" /></span>
+    </a>
+  }
+
+  <!-- ============ Indicateurs ============ -->
+  @let k = kpis();
+  <section class="kpis">
+    <article class="kpi" style="--i:0">
+      <span class="k-ico" data-tone="green"><kf-icon name="arrowDownLeft" [size]="18" /></span>
+      <span class="k-lbl">{{ 'biz.kpi.inflow' | t }}</span>
+      <strong class="k-val">{{ compact(k.inflow.value) }} <small>FCFA</small></strong>
+      <span class="k-foot">
+        @if (k.inflow.delta !== null) {
+          <span class="delta" [class.up]="k.inflow.delta > 0" [class.down]="k.inflow.delta < 0">{{ k.inflow.delta > 0 ? '+' : '' }}{{ dec(k.inflow.delta) }} %</span>
+          {{ 'biz.kpi.inflowFoot' | t: { v: amount(k.inflow.prev) } }}
+        } @else { {{ 'biz.kpi.inflowNone' | t }} }
+      </span>
+    </article>
+    <article class="kpi" style="--i:1">
+      <span class="k-ico" data-tone="blue"><kf-icon name="receipt" [size]="18" /></span>
+      <span class="k-lbl">{{ 'biz.kpi.basket' | t }}</span>
+      <strong class="k-val">{{ k.basket.value === null ? '—' : amount(k.basket.value) }} @if (k.basket.value !== null) { <small>FCFA</small> }</strong>
+      <span class="k-foot">{{ 'biz.kpi.basketFoot' | t: { n: k.basket.n } }}</span>
+    </article>
+    <article class="kpi" style="--i:2">
+      <span class="k-ico" data-tone="amber"><kf-icon name="users" [size]="18" /></span>
+      <span class="k-lbl">{{ 'biz.kpi.clients' | t }}</span>
+      <strong class="k-val">{{ data.loaded() ? k.clients.value : '—' }}</strong>
+      <span class="k-foot">{{ 'biz.kpi.clientsFoot' | t: { n: k.clients.loyal } }}</span>
+    </article>
+    <article class="kpi" style="--i:3">
+      <span class="k-ico" data-tone="red"><kf-icon name="scale" [size]="18" /></span>
+      <span class="k-lbl">{{ 'biz.kpi.disputes' | t }}</span>
+      <strong class="k-val">{{ k.disputes.rate === null ? '—' : dec(k.disputes.rate) + ' %' }}</strong>
+      <span class="k-foot">{{ 'biz.kpi.disputesFoot' | t: { n: k.disputes.n, t: k.disputes.t } }}</span>
+    </article>
+  </section>
+
+  <!-- ============ Pipeline + À faire ============ -->
+  <section class="row-2">
+    <article class="panel pipe-panel">
+      <header class="panel-head">
+        <div><h3>{{ 'biz.pipe.title' | t }}</h3><p>{{ 'biz.pipe.sub' | t }}</p></div>
+        @if (pipeline().disputed > 0) {
+          <a class="disp-chip" routerLink="/app/transactions" [queryParams]="{ filter: 'disputes' }"><kf-icon name="alert" [size]="13" />{{ 'biz.pipe.disputed' | t: { n: pipeline().disputed } }}</a>
+        }
+      </header>
+      <ol class="pipe">
+        @for (s of pipeline().stages; track s.key; let i = $index) {
+          <li [style.--i]="i">
+            <a [routerLink]="'/app/transactions'" [queryParams]="{ filter: s.filter }" class="stage" [class.zero]="s.count === 0" [class.last]="s.key === 'done'">
+              <span class="st-top"><span class="st-ico"><kf-icon [name]="s.icon" [size]="16" /></span><span class="st-n">{{ s.count }}</span></span>
+              <strong>{{ 'biz.pipe.stage.' + s.key | t }}</strong>
+              <small>{{ 'biz.pipe.hint.' + s.key | t }}</small>
+              <span class="st-bar"><span [style.width.%]="s.pct"></span></span>
+              <span class="st-amt">{{ s.count ? ('biz.pipe.total' | t: { v: amount(s.amount) }) : '—' }}</span>
+            </a>
+          </li>
+        }
+      </ol>
+    </article>
+
+    <article class="panel todo">
+      <header class="panel-head"><div><h3>{{ 'biz.todo.title' | t }}</h3><p>{{ 'shell.attentionSub' | t }}</p></div>
+        @if (attention().length) { <span class="att-count">{{ attention().length }}</span> }</header>
+      <div class="att-list">
+        @for (a of attention(); track a.key + a.link) {
+          <a class="att" [routerLink]="a.link" [fragment]="a.fragment">
+            <span class="att-ico" [attr.data-tone]="a.tone"><kf-icon [name]="a.icon" [size]="17" /></span>
+            <span class="att-txt"><strong>{{ a.key | t }}</strong><small>{{ a.sub ?? (a.subKey! | t) }}</small></span>
+            <kf-icon name="chevronRight" [size]="15" class="att-go" />
+          </a>
+        } @empty {
+          <div class="att-none">
+            <span class="att-ico" data-tone="green"><kf-icon name="check" [size]="20" /></span>
+            <strong>{{ 'biz.todo.none' | t }}</strong><small>{{ 'biz.todo.noneSub' | t }}</small>
+          </div>
+        }
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ Trésorerie + clients ============ -->
+  <section class="row-2">
+    <article class="panel">
+      <header class="panel-head">
+        <div><h3>{{ 'biz.flow.title' | t }}</h3><p>{{ 'biz.flow.sub' | t: { n: months() } }}</p></div>
+        <div class="seg" role="group" [attr.aria-label]="'shell.period' | t">
+          @for (m of [3, 6, 12]; track m) {
+            <button type="button" [class.on]="months() === m" [attr.aria-pressed]="months() === m" (click)="monthsChange.emit(m)">{{ 'shell.monthsShort' | t: { n: m } }}</button>
+          }
+        </div>
+      </header>
+      <kf-activity-chart [points]="series()" [loading]="historyLoading()" />
+    </article>
+
+    <article class="panel">
+      <header class="panel-head"><div><h3>{{ 'biz.clients.title' | t }}</h3><p>{{ 'biz.clients.sub' | t }}</p></div></header>
+      @if (topClients().length === 0) {
+        <div class="empty"><kf-icon name="users" [size]="22" /><span>{{ 'biz.clients.none' | t }}</span></div>
+      } @else {
+        <ol class="clients">
+          @for (c of topClients(); track c.code; let i = $index) {
+            <li>
+              <span class="c-rank" [class.first]="i === 0">{{ i + 1 }}</span>
+              <kf-avatar class="c-av" [code]="c.code" [name]="c.name" [photo]="c.photo" [letters]="1" />
+              <span class="c-main">
+                <strong>{{ c.name }}</strong>
+                <small>{{ 'biz.clients.orders' | t: { n: c.count } }} · {{ 'biz.clients.last' | t: { d: date(c.last) } }}</small>
+                <span class="c-bar"><span [style.width.%]="c.pct"></span></span>
+              </span>
+              <span class="c-amt">{{ compact(c.total) }} <small>FCFA</small></span>
+            </li>
+          }
+        </ol>
+      }
+    </article>
+  </section>
+
+  <!-- ============ Dernières ventes ============ -->
+  <section class="panel">
+    <header class="panel-head">
+      <div><h3>{{ 'biz.sales.title' | t }}</h3></div>
+      <a routerLink="/app/transactions" class="link">{{ 'shell.seeAll' | t }} <kf-icon name="arrowRight" [size]="14" /></a>
+    </header>
+    @if (data.loaded() && recentSales().length === 0) {
+      <div class="empty">
+        <kf-icon name="store" [size]="22" /><span>{{ 'biz.sales.none' | t }}</span>
+        <a routerLink="/app/transactions/new" class="btn btn-primary btn-sm"><kf-icon name="plus" [size]="15" />{{ 'biz.sales.cta' | t }}</a>
+      </div>
+    } @else {
+      <ul class="tx-list">
+        @for (t of recentSales(); track t.id) {
+          <li>
+            <a [routerLink]="['/app/transactions', t.id]">
+              <kf-avatar class="tx-av" [code]="t.counterpartyCode" [name]="t.counterpartyName" [photo]="t.counterpartyPhoto" [letters]="1" />
+              <span class="tx-main"><strong>{{ t.title || ('tx.types.' + t.type | t) }}</strong>
+                <small><span class="ref">{{ t.reference }}</span> · {{ t.counterpartyName }} · {{ date(t.createdAt) }}</small></span>
+              <span class="pill" [attr.data-tone]="tone(t.status)">{{ 'shell.statusShort.' + t.status | t }}</span>
+              <span class="tx-amt">+{{ amount(t.amount) }} <small>FCFA</small></span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (sampled()) { <p class="biz-note">{{ 'biz.sample' | t: { n: data.txs().length } }}</p> }
+}

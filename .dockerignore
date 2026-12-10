@@ -1,0 +1,6 @@
+# Dépendances et sorties du poste local (Windows) : réinstallées / régénérées dans l'image Linux
+node_modules
+dist
+.angular
+coverage
+npm-debug.log*

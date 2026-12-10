@@ -1,0 +1,150 @@
+@if (isBusiness()) {
+  <kf-business-dashboard [series]="series()" [historyLoading]="historyLoading()" [months]="months()" [attention]="attention()"
+                         (monthsChange)="setMonths('' + $event)" />
+} @else if (user(); as u) {
+  <!-- ===== Accueil : solde + actions rapides | à votre attention ===== -->
+  <section class="top-grid">
+    <div class="hero">
+      <div class="hero-head">
+        <div>
+          <span class="h-date">{{ today() }}</span>
+          <p class="h-hello">{{ greetingKey() | t }}@if (firstName()) {, {{ firstName() }}} 👋</p>
+        </div>
+        @if (monthNet() !== 0) {
+          <span class="h-delta" [class.down]="monthNet() < 0">
+            <kf-icon [name]="monthNet() > 0 ? 'arrowUpRight' : 'arrowDownLeft'" [size]="14" />
+            {{ monthNet() > 0 ? '+' : '−' }}{{ amount(monthNet() > 0 ? monthNet() : -monthNet()) }} FCFA {{ 'shell.thisMonth' | t }}
+          </span>
+        }
+      </div>
+
+      <p class="b-label">{{ 'wallet.available' | t }}</p>
+      <p class="b-amount">{{ amount(balances()?.available) }} <span>FCFA</span></p>
+      <p class="b-help">{{ 'shell.balanceHelp' | t }}</p>
+
+      <dl class="b-subs">
+        <div><dt><kf-icon name="lock" [size]="14" />{{ 'wallet.accounts.USER_BLOCKED' | t }}</dt><dd>{{ amount(balances()?.blocked) }} FCFA</dd></div>
+        <div><dt><kf-icon name="clock" [size]="14" />{{ 'wallet.pendingPayout' | t }}</dt><dd>{{ amount(balances()?.pendingPayout) }} FCFA</dd></div>
+        <div><dt><kf-icon name="gift" [size]="14" />{{ 'wallet.accounts.USER_REFERRAL' | t }}</dt><dd>{{ amount(balances()?.referral) }} FCFA</dd></div>
+      </dl>
+
+      <nav class="quick" [attr.aria-label]="'shell.quickActions' | t">
+        <a routerLink="/app/deposit"><span class="q-ico"><kf-icon name="arrowDownLeft" [size]="19" /></span>{{ 'wallet.deposit' | t }}</a>
+        <a routerLink="/app/payouts"><span class="q-ico"><kf-icon name="arrowUpRight" [size]="19" /></span>{{ 'shell.withdraw' | t }}</a>
+        <a routerLink="/app/transfer"><span class="q-ico"><kf-icon name="send" [size]="18" /></span>{{ 'shell.quickTransfer' | t }}</a>
+        <a routerLink="/app/transactions/new" class="main"><span class="q-ico"><kf-icon name="plus" [size]="19" /></span>{{ 'shell.quickNew' | t }}</a>
+      </nav>
+      <svg class="hero-deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" /><circle cx="100" cy="100" r="68" /><circle cx="100" cy="100" r="38" /></svg>
+    </div>
+
+    <div class="panel attention">
+      <header class="panel-head"><div><h3>{{ 'shell.attention' | t }}</h3><p>{{ 'shell.attentionSub' | t }}</p></div>
+        @if (attention().length > 0) { <span class="att-count">{{ attention().length }}</span> }</header>
+      <div class="att-list">
+        @for (a of attention(); track a.key + a.link) {
+          <a class="att" [routerLink]="a.link" [fragment]="a.fragment">
+            <span class="att-ico" [attr.data-tone]="a.tone"><kf-icon [name]="a.icon" [size]="18" /></span>
+            <span class="att-txt"><strong>{{ a.key | t }}</strong><small>{{ a.sub ?? (a.subKey! | t) }}</small></span>
+            <kf-icon name="chevronRight" [size]="16" class="att-go" />
+          </a>
+        } @empty {
+          <div class="att-none">
+            <span class="att-ico" data-tone="green"><kf-icon name="check" [size]="20" /></span>
+            <strong>{{ 'shell.attentionNone' | t }}</strong><small>{{ 'shell.attentionNoneSub' | t }}</small>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Indicateurs (achats ou ventes selon l'espace) ===== -->
+  <section class="stats">
+    @if (sellerView()) {
+      <a class="kpi" routerLink="/app/transactions" [queryParams]="{ filter: 'active' }" style="--i:0">
+        <span class="k-ico" data-tone="blue"><kf-icon name="store" [size]="18" /></span>
+        <span class="k-lbl">{{ 'shell.stat.sales' | t }}</span>
+        <strong class="k-val">{{ data.loaded() ? salesInProgress() : '—' }}</strong>
+        <span class="k-foot">{{ 'shell.stat.salesFoot' | t }}</span>
+      </a>
+      <a class="kpi" routerLink="/app/transactions" [queryParams]="{ filter: 'delivery' }" style="--i:1">
+        <span class="k-ico" data-tone="amber"><kf-icon name="truck" [size]="18" /></span>
+        <span class="k-lbl">{{ 'shell.stat.toShip' | t }}</span>
+        <strong class="k-val">{{ data.loaded() ? toShip() : '—' }}</strong>
+        <span class="k-foot">{{ 'shell.stat.toShipFoot' | t }}</span>
+      </a>
+    } @else {
+      <a class="kpi" routerLink="/app/transactions" [queryParams]="{ filter: 'active' }" style="--i:0">
+        <span class="k-ico" data-tone="blue"><kf-icon name="receipt" [size]="18" /></span>
+        <span class="k-lbl">{{ 'shell.stat.purchases' | t }}</span>
+        <strong class="k-val">{{ data.loaded() ? purchasesInProgress() : '—' }}</strong>
+        <span class="k-foot">{{ 'shell.stat.purchasesFoot' | t }}</span>
+      </a>
+      <a class="kpi" routerLink="/app/transactions" [queryParams]="{ filter: 'delivery' }" style="--i:1">
+        <span class="k-ico" data-tone="amber"><kf-icon name="truck" [size]="18" /></span>
+        <span class="k-lbl">{{ 'shell.stat.receipts' | t }}</span>
+        <strong class="k-val">{{ data.loaded() ? receiptsToConfirm() : '—' }}</strong>
+        <span class="k-foot">{{ 'shell.stat.receiptsFoot' | t }}</span>
+      </a>
+    }
+    <a class="kpi" routerLink="/app/transactions" [queryParams]="{ filter: 'disputes' }" style="--i:2">
+      <span class="k-ico" data-tone="red"><kf-icon name="shield" [size]="18" /></span>
+      <span class="k-lbl">{{ 'shell.stat.disputes' | t }}</span>
+      <strong class="k-val">{{ data.loaded() ? data.disputeCount() : '—' }}</strong>
+      <span class="k-foot">{{ 'shell.stat.disputesFoot' | t }}</span>
+    </a>
+    <a class="kpi dark" routerLink="/app/transactions" [queryParams]="{ filter: 'done' }" style="--i:3">
+      <span class="k-ico"><kf-icon name="sparkle" [size]="18" /></span>
+      <span class="k-lbl">{{ (sellerView() ? 'shell.stat.revenue' : 'shell.stat.done') | t }}</span>
+      <strong class="k-val">{{ sellerView() ? amount(balances()?.salesRevenue) + ' FCFA' : (data.loaded() ? completed() : '—') }}</strong>
+      <span class="k-foot">{{ sellerView() ? ('shell.stat.revenueFoot' | t: { n: completed() }) : ('shell.stat.doneFoot' | t: { n: amount(balances()?.salesRevenue) }) }}</span>
+    </a>
+  </section>
+
+  <!-- ===== Activité ===== -->
+  <section class="panel">
+    <header class="panel-head">
+      <div><h3>{{ 'shell.activity' | t }}</h3><p>{{ 'shell.activitySub' | t: { n: months() } }}</p></div>
+      <div class="seg" role="group" [attr.aria-label]="'shell.period' | t">
+        @for (m of [3, 6, 12]; track m) {
+          <button type="button" [class.on]="months() === m" [attr.aria-pressed]="months() === m" (click)="setMonths('' + m)">{{ 'shell.monthsShort' | t: { n: m } }}</button>
+        }
+      </div>
+    </header>
+    <div class="flows">
+      <div class="flow in"><span><kf-icon name="arrowDownLeft" [size]="15" />{{ 'shell.inflows' | t }}</span><strong>+{{ amount(periodTotals().inflow) }} FCFA</strong></div>
+      <div class="flow out"><span><kf-icon name="arrowUpRight" [size]="15" />{{ 'shell.outflows' | t }}</span><strong>−{{ amount(periodTotals().outflow) }} FCFA</strong></div>
+    </div>
+    <kf-activity-chart [points]="series()" [loading]="historyLoading()" />
+  </section>
+
+  <!-- ===== Dernières transactions ===== -->
+  <section class="panel">
+    <header class="panel-head">
+      <div><h3>{{ 'shell.latest' | t }}</h3></div>
+      <a routerLink="/app/transactions" class="link">{{ 'shell.seeAll' | t }} <kf-icon name="arrowRight" [size]="14" /></a>
+    </header>
+    @if (data.loaded() && recent().length === 0) {
+      <div class="empty-state">
+        <kf-icon name="receipt" [size]="22" />
+        <strong>{{ 'tx.none' | t }}</strong>
+        <a routerLink="/app/transactions/new" class="btn btn-primary btn-sm"><kf-icon name="plus" [size]="15" />{{ 'tx.new' | t }}</a>
+      </div>
+    } @else {
+      <ul class="tx-list">
+        @for (t of recent(); track t.id) {
+          <li>
+            <a [routerLink]="['/app/transactions', t.id]">
+              <kf-avatar class="tx-av" [class.sup]="t.myRole === 'SUPPLIER'" [code]="t.counterpartyCode" [name]="t.counterpartyName" [photo]="t.counterpartyPhoto" [letters]="1" />
+              <span class="tx-main"><strong>{{ t.title || ('tx.types.' + t.type | t) }}</strong>
+                <small><span class="ref">{{ t.reference }}</span> · {{ t.counterpartyName }} · {{ 'tx.roles.' + t.myRole | t }}</small></span>
+              <span class="pill" [attr.data-tone]="tone(t.status)">{{ 'shell.statusShort.' + t.status | t }}</span>
+              <span class="tx-amt" [class.in]="t.myRole === 'SUPPLIER'">{{ t.myRole === 'SUPPLIER' ? '+' : '' }}{{ amount(t.amount) }} <small>FCFA</small></span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <p class="tip"><kf-icon name="shield" [size]="18" /><span>{{ 'shell.disputeNote' | t }}</span></p>
+}

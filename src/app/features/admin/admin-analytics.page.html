@@ -1,0 +1,346 @@
+<!-- ============ Barre d'outils ============ -->
+<section class="toolbar">
+  <div class="seg periods" role="group" [attr.aria-label]="'admin.analytics.periodLabel' | t">
+    @for (p of periods; track p) {
+      <button type="button" [class.on]="days() === p" [attr.aria-pressed]="days() === p" (click)="setDays(p)">{{ 'admin.analytics.period.p' + p | t }}</button>
+    }
+  </div>
+  <div class="tools">
+    @if (v(); as v) {
+      <span class="live" [attr.title]="'admin.analytics.liveHint' | t"><span class="live-dot" [class.on]="v.liveNow > 0"></span>{{ 'admin.analytics.live' | t: { n: v.liveNow } }}</span>
+    }
+    <button type="button" class="tool-btn" (click)="load()" [disabled]="loading()">
+      <kf-icon name="swap" [size]="15" [class.spin]="loading()" />
+      <span>@if (updated()) { {{ 'admin.analytics.updated' | t: { time: updated() } }} } @else { {{ 'admin.analytics.refresh' | t }} }</span>
+    </button>
+    <div class="export">
+      <button type="button" class="tool-btn primary" (click)="exportOpen.set(!exportOpen())" [attr.aria-expanded]="exportOpen()" [disabled]="!data()">
+        <kf-icon name="download" [size]="15" /><span>{{ 'admin.analytics.export' | t }}</span><kf-icon name="chevronDown" [size]="14" />
+      </button>
+      @if (exportOpen()) {
+        <div class="export-menu" role="menu">
+          <button type="button" role="menuitem" (click)="exportCsv('cities')"><kf-icon name="mapPin" [size]="15" />{{ 'admin.analytics.exportCities' | t }}</button>
+          <button type="button" role="menuitem" (click)="exportCsv('countries')"><kf-icon name="globe" [size]="15" />{{ 'admin.analytics.exportCountries' | t }}</button>
+          <button type="button" role="menuitem" (click)="exportCsv('daily')"><kf-icon name="barChart" [size]="15" />{{ 'admin.analytics.exportDaily' | t }}</button>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+@if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+@if (!data() && loading()) {
+  <section class="kpis">@for (i of [0, 1, 2, 3, 4]; track i) { <div class="kpi skeleton"></div> }</section>
+  <p class="loading-note">{{ 'admin.analytics.loading' | t }}</p>
+}
+
+@if (data(); as d) {
+  <!-- ============ Indicateurs ============ -->
+  <section class="kpis" [class.dim]="loading()">
+    @for (k of kpis(); track k.key; let i = $index) {
+      <article class="kpi" [class.dark]="k.tone === 'dark'" [style.--i]="i">
+        <div class="kpi-top">
+          <span class="kpi-ico" [attr.data-tone]="k.tone"><kf-icon [name]="k.icon" [size]="18" /></span>
+          <span class="kpi-lbl">{{ 'admin.analytics.kpi.' + k.key | t }}</span>
+        </div>
+        <strong class="kpi-val">{{ k.value }}</strong>
+        <span class="kpi-sub">
+          @if (k.delta; as dl) {
+            <span class="delta" [class.up]="dl.pct > 0" [class.down]="dl.pct < 0">
+              <kf-icon [name]="dl.pct >= 0 ? 'arrowUpRight' : 'arrowDownLeft'" [size]="12" />{{ dl.pct > 0 ? '+' : '' }}{{ dec(dl.pct) }}{{ dl.pts ? ' pt' : ' %' }}
+            </span>
+            <span class="vs">{{ 'admin.analytics.vsPrev' | t }}</span>
+          } @else {
+            {{ 'admin.analytics.kpi.' + k.foot.k | t: { n: k.foot.n } }}
+          }
+        </span>
+        @if (k.delta) { <span class="kpi-foot">{{ 'admin.analytics.kpi.' + k.foot.k | t: { n: k.foot.n } }}</span> }
+      </article>
+    }
+  </section>
+
+  <!-- ============ Évolution ============ -->
+  @let c = chart();
+  <article class="panel chart-panel" [class.dim]="loading()">
+    <header class="panel-head">
+      <div><h3>{{ 'admin.analytics.chart.title' | t }}</h3><p>{{ 'admin.analytics.chart.sub' | t }}</p></div>
+      <div class="seg" role="tablist" [attr.aria-label]="'admin.analytics.chart.title' | t">
+        @for (m of metrics; track m) {
+          <button type="button" role="tab" [attr.aria-selected]="metric() === m" [class.on]="metric() === m" (click)="metric.set(m)">{{ 'admin.analytics.chart.m.' + m | t }}</button>
+        }
+      </div>
+    </header>
+    <div class="chart-total">
+      @if (c.total !== null) {
+        <strong>{{ num(c.total) }}</strong><span>{{ 'admin.analytics.chart.m.' + metric() | t }} {{ 'admin.analytics.chart.total' | t }}</span>
+      } @else {
+        <strong>{{ num(d.visits.current.visitors) }}</strong><span>{{ 'admin.analytics.kpi.visitors' | t }} {{ 'admin.analytics.chart.total' | t }}</span>
+      }
+      @if (c.peak) { <span class="peak"><kf-icon name="sparkle" [size]="13" />{{ 'admin.analytics.chart.peak' | t: { d: c.peak } }}</span> }
+    </div>
+    <div class="chart">
+      <div class="y-axis" aria-hidden="true">@for (t of c.ticks; track $index) { <span>{{ num(t) }}</span> }</div>
+      <div class="plot" #plot tabindex="0" role="img"
+           [attr.aria-label]="('admin.analytics.chart.m.' + metric() | t) + ' — ' + ('admin.analytics.chart.sub' | t)"
+           (pointermove)="onPlotMove($event, plot)" (pointerleave)="hover.set(null)" (keydown)="onPlotKey($event)" (blur)="hover.set(null)">
+        <div class="grid-lines" aria-hidden="true">@for (t of c.ticks; track $index) { <span></span> }</div>
+        <svg class="area" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="kfAreaFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--brand)" stop-opacity=".28" />
+              <stop offset="1" stop-color="var(--brand)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path class="fill" [attr.d]="c.area" />
+          <path class="line" [attr.d]="c.line" vector-effect="non-scaling-stroke" />
+        </svg>
+        @if (hover() !== null && c.points[hover()!]; as p) {
+          <span class="cross" [style.left.%]="p.x"></span>
+          <span class="dot" [style.left.%]="p.x" [style.top]="'calc((100% - 1.6rem) * ' + (p.y / 100) + ')'"></span>
+          <span class="tip" [style.left.%]="p.x" [class.flip]="p.x > 70">
+            <small>{{ p.long }}</small><strong>{{ num(p.value) }}</strong><small>{{ 'admin.analytics.chart.m.' + metric() | t }}</small>
+          </span>
+        }
+        @if (c.empty) { <p class="chart-empty">{{ 'admin.analytics.chart.empty' | t }}</p> }
+        <div class="x-axis" aria-hidden="true">
+          @for (p of c.points; track p.i) { @if (p.label) { <span [style.left.%]="p.x">{{ p.label }}</span> } }
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ Inscriptions : pays + profil ============ -->
+  <section class="grid-2">
+    <article class="panel">
+      <header class="panel-head">
+        <div><h3><kf-icon name="globe" [size]="17" class="h-ico" />{{ 'admin.analytics.geo.title' | t }}</h3>
+          <p>{{ 'admin.analytics.geo.sub' | t: { n: countryRows().length } }}</p></div>
+        @if (country()) { <button type="button" class="chip-clear" (click)="pickCountry(null)">{{ 'admin.analytics.geo.all' | t }} <kf-icon name="x" [size]="13" /></button> }
+      </header>
+      @if (countryRows().length === 0) {
+        <p class="empty"><kf-icon name="globe" [size]="22" />{{ 'admin.analytics.geo.none' | t }}</p>
+      } @else {
+        <ul class="geo-list">
+          @for (r of countryRows(); track r.country) {
+            <li>
+              <button type="button" class="geo-row" [class.on]="country() === r.country" [class.off]="country() && country() !== r.country"
+                      (click)="pickCountry(r.country)" [attr.aria-pressed]="country() === r.country">
+                <span class="cc">{{ r.country }}</span>
+                <span class="geo-main">
+                  <span class="geo-name"><strong>{{ r.name }}</strong><small>{{ 'admin.analytics.geo.citiesN' | t: { n: r.cities ?? 0 } }}</small></span>
+                  <span class="meter"><span [style.width.%]="r.total / maxCountry() * 100"></span></span>
+                  <span class="geo-split">
+                    <span><i class="dot-i"></i>{{ num(r.individual) }} {{ 'admin.analytics.geo.individual' | t | lowercase }}</span>
+                    <span><i class="dot-b"></i>{{ num(r.business) }} {{ 'admin.analytics.geo.business' | t | lowercase }}</span>
+                    <span><kf-icon name="tick" [size]="12" />{{ num(r.verified) }} {{ 'admin.analytics.geo.verified' | t | lowercase }}</span>
+                  </span>
+                </span>
+                <span class="geo-num"><strong>{{ num(r.total) }}</strong><small>{{ dec(r.share) }} %</small>
+                  @if (r.period > 0) { <em>+{{ num(r.period) }}</em> }</span>
+              </button>
+            </li>
+          }
+        </ul>
+        <p class="hint">{{ 'admin.analytics.geo.hint' | t }}</p>
+      }
+    </article>
+
+    <div class="stack-col">
+      @if (mix(); as m) {
+        <article class="panel mix">
+          <header class="panel-head"><div><h3><kf-icon name="users" [size]="17" class="h-ico" />{{ 'admin.analytics.mix.title' | t }}</h3><p>{{ 'admin.analytics.mix.sub' | t }}</p></div></header>
+          <div class="mix-bar" role="img" [attr.aria-label]="('admin.analytics.geo.individual' | t) + ' ' + dec(m.individual.pct) + ' %, ' + ('admin.analytics.geo.business' | t) + ' ' + dec(m.business.pct) + ' %'">
+            <span class="i" [style.flex-grow]="m.individual.n || (m.total ? 0 : 1)"></span>
+            <span class="b" [style.flex-grow]="m.business.n"></span>
+          </div>
+          <div class="mix-legend">
+            <div><span class="sw i"></span><span><strong>{{ num(m.individual.n) }}</strong> {{ 'admin.analytics.geo.individual' | t }} · {{ dec(m.individual.pct) }} %
+              <small>{{ 'admin.analytics.mix.onPeriod' | t: { n: m.individual.period } }}</small></span></div>
+            <div><span class="sw b"></span><span><strong>{{ num(m.business.n) }}</strong> {{ 'admin.analytics.geo.business' | t }} · {{ dec(m.business.pct) }} %
+              <small>{{ 'admin.analytics.mix.onPeriod' | t: { n: m.business.period } }}</small></span></div>
+          </div>
+          <div class="rings">
+            <div class="ring-item">
+              <span class="ring" [style.--p]="m.verified.pct"><b>{{ dec(m.verified.pct) }}%</b></span>
+              <span><strong>{{ num(m.verified.n) }}</strong><small>{{ 'admin.analytics.mix.verified' | t }}</small></span>
+            </div>
+            <div class="ring-item">
+              <span class="ring blue" [style.--p]="m.contacts.pct"><b>{{ dec(m.contacts.pct) }}%</b></span>
+              <span><strong>{{ num(m.contacts.n) }}</strong><small>{{ 'admin.analytics.mix.contacts' | t }}</small></span>
+            </div>
+          </div>
+          <div class="mini-stats">
+            <div><kf-icon name="globe" [size]="16" /><strong>{{ num(m.countries) }}</strong><small>{{ 'admin.analytics.mix.countries' | t }}</small></div>
+            <div><kf-icon name="mapPin" [size]="16" /><strong>{{ num(m.cities) }}</strong><small>{{ 'admin.analytics.mix.cities' | t }}</small></div>
+          </div>
+        </article>
+      }
+      <article class="panel">
+        <header class="panel-head"><div><h3><kf-icon name="mapPin" [size]="17" class="h-ico" />{{ 'admin.analytics.cities.top' | t }}</h3>
+          <p>{{ country() ? countryName(country()) : ('admin.analytics.geo.all' | t) }}</p></div></header>
+        @if (topCities().length === 0) { <p class="empty small">{{ 'admin.analytics.geo.none' | t }}</p> }
+        <ol class="top-cities">
+          @for (r of topCities(); track r.country + r.city; let i = $index) {
+            <li><span class="rank">{{ i + 1 }}</span><span class="tc-name">{{ r.city }} <small>{{ r.country }}</small></span>
+              <span class="meter thin"><span [style.width.%]="r.total / maxTopCity() * 100"></span></span><strong>{{ num(r.total) }}</strong></li>
+          }
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ Inscriptions par ville (tableau détaillé) ============ -->
+  <article class="panel">
+    <header class="panel-head">
+      <div><h3><kf-icon name="mapPin" [size]="17" class="h-ico" />{{ 'admin.analytics.cities.title' | t }}</h3>
+        <p>{{ 'admin.analytics.cities.sub' | t: { n: cityRows().length } }}</p></div>
+      <div class="table-tools">
+        <label class="search"><kf-icon name="search" [size]="15" />
+          <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event); shown.set(15)" [placeholder]="'admin.analytics.cities.search' | t"
+                 [attr.aria-label]="'admin.analytics.cities.search' | t"></label>
+        <select [ngModel]="country() ?? ''" (ngModelChange)="country.set($event || null); shown.set(15)" [attr.aria-label]="'admin.analytics.geo.country' | t">
+          <option value="">{{ 'admin.analytics.geo.all' | t }}</option>
+          @for (r of countryRows(); track r.country) { <option [value]="r.country">{{ r.name }}</option> }
+        </select>
+      </div>
+    </header>
+    <div class="table-wrap">
+      <table class="city-table">
+        <thead>
+          <tr>
+            <th><button type="button" (click)="setSort('city')" [class.on]="sort() === 'city'">{{ 'admin.analytics.cities.city' | t }}</button></th>
+            <th>{{ 'admin.analytics.geo.country' | t }}</th>
+            <th class="num"><button type="button" (click)="setSort('total')" [class.on]="sort() === 'total'">{{ 'admin.analytics.geo.total' | t }}</button></th>
+            <th class="bar-col">{{ 'admin.analytics.geo.share' | t }}</th>
+            <th class="num"><button type="button" (click)="setSort('period')" [class.on]="sort() === 'period'">{{ 'admin.analytics.geo.period' | t }}</button></th>
+            <th class="num hide-sm">{{ 'admin.analytics.geo.individual' | t }}</th>
+            <th class="num hide-sm">{{ 'admin.analytics.geo.business' | t }}</th>
+            <th class="num"><button type="button" (click)="setSort('verified')" [class.on]="sort() === 'verified'">{{ 'admin.analytics.geo.verified' | t }}</button></th>
+            <th class="hide-md"><button type="button" (click)="setSort('lastSignup')" [class.on]="sort() === 'lastSignup'">{{ 'admin.analytics.cities.last' | t }}</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of cityRows().slice(0, shown()); track r.country + r.city) {
+            <tr>
+              <td class="city"><kf-icon name="mapPin" [size]="14" />{{ r.city }}</td>
+              <td><span class="cc sm">{{ r.country }}</span> <span class="hide-sm">{{ r.name }}</span></td>
+              <td class="num strong">{{ num(r.total) }}</td>
+              <td class="bar-col"><span class="meter thin"><span [style.width.%]="r.total / maxCity() * 100"></span></span><small>{{ dec(r.share) }} %</small></td>
+              <td class="num">@if (r.period > 0) { <span class="plus">+{{ num(r.period) }}</span> } @else { <span class="muted">0</span> }</td>
+              <td class="num hide-sm">{{ num(r.individual) }}</td>
+              <td class="num hide-sm">{{ num(r.business) }}</td>
+              <td class="num">{{ num(r.verified) }}</td>
+              <td class="hide-md muted">{{ date(r.lastSignup) }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9" class="empty-row">{{ (s()?.byCity?.length ? 'admin.analytics.cities.none' : 'admin.analytics.geo.none') | t }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (cityRows().length > shown()) {
+      <button type="button" class="more" (click)="shown.set(shown() + 25)">{{ 'admin.analytics.cities.more' | t: { n: cityRows().length - shown() } }}</button>
+    }
+  </article>
+
+  <!-- ============ Audience : pages, sources, appareils, heures ============ -->
+  <section class="grid-3">
+    <article class="panel">
+      <header class="panel-head"><div><h3><kf-icon name="eye" [size]="17" class="h-ico" />{{ 'admin.analytics.pages.title' | t }}</h3><p>{{ 'admin.analytics.pages.sub' | t }}</p></div></header>
+      @for (p of pages(); track p.path) {
+        <div class="bar-row">
+          <span class="br-lbl" [attr.title]="p.path">{{ p.label }}</span>
+          <span class="br-val">{{ num(p.views) }} <small>· {{ num(p.visitors) }} {{ 'admin.analytics.pages.visitors' | t }}</small></span>
+          <span class="meter"><span [style.width.%]="p.pct"></span></span>
+        </div>
+      } @empty { <p class="empty small">{{ 'admin.analytics.pages.none' | t }}</p> }
+    </article>
+
+    <article class="panel">
+      <header class="panel-head"><div><h3><kf-icon name="link" [size]="17" class="h-ico" />{{ 'admin.analytics.sources.title' | t }}</h3><p>{{ 'admin.analytics.sources.sub' | t }}</p></div></header>
+      @for (r of sources(); track r.source) {
+        <div class="bar-row">
+          <span class="br-lbl">{{ r.source || ('admin.analytics.sources.direct' | t) }}</span>
+          <span class="br-val">{{ num(r.sessions) }} <small>· {{ dec(r.share) }} %</small></span>
+          <span class="meter"><span [style.width.%]="r.pct"></span></span>
+        </div>
+      } @empty { <p class="empty small">{{ 'admin.analytics.sources.none' | t }}</p> }
+
+      @if (entries().length) {
+        <h4 class="sub-h">{{ 'admin.analytics.entry.title' | t }} <small>{{ 'admin.analytics.entry.sub' | t }}</small></h4>
+        @for (p of entries(); track p.path) {
+          <div class="bar-row compact">
+            <span class="br-lbl">{{ p.label }}</span><span class="br-val">{{ num(p.sessions) }} <small>{{ 'admin.analytics.entry.sessions' | t }}</small></span>
+            <span class="meter thin"><span [style.width.%]="p.pct"></span></span>
+          </div>
+        }
+      }
+    </article>
+
+    <article class="panel">
+      <header class="panel-head"><div><h3><kf-icon name="smartphone" [size]="17" class="h-ico" />{{ 'admin.analytics.devices.title' | t }}</h3><p>{{ 'admin.analytics.devices.sub' | t }}</p></div></header>
+      <div class="devices">
+        @for (r of devices(); track r.device) {
+          <div class="device">
+            <span class="dv-ico"><kf-icon [name]="r.device === 'MOBILE' ? 'smartphone' : r.device === 'TABLET' ? 'tablet' : 'monitor'" [size]="20" /></span>
+            <strong>{{ dec(r.share) }} %</strong>
+            <small>{{ 'admin.analytics.devices.' + r.device | t }}</small>
+            <span class="dv-n">{{ num(r.visitors) }}</span>
+          </div>
+        }
+      </div>
+      <h4 class="sub-h">{{ 'admin.analytics.languages.title' | t }}</h4>
+      @for (r of languages(); track r.language) {
+        <div class="bar-row compact">
+          <span class="br-lbl">{{ r.language ? r.language.toUpperCase() : ('admin.analytics.languages.unknown' | t) }}</span>
+          <span class="br-val">{{ dec(r.share) }} %</span>
+          <span class="meter thin"><span [style.width.%]="r.pct"></span></span>
+        </div>
+      } @empty { <p class="empty small">{{ 'admin.analytics.pages.none' | t }}</p> }
+    </article>
+  </section>
+
+  <section class="grid-2 b">
+    <article class="panel">
+      <header class="panel-head"><div><h3><kf-icon name="clock" [size]="17" class="h-ico" />{{ 'admin.analytics.hours.title' | t }}</h3><p>{{ 'admin.analytics.hours.sub' | t }}</p></div>
+        @if (hours().peak >= 0) { <span class="peak-chip">{{ 'admin.analytics.hours.peak' | t: { h: hourLabel(hours().peak) } }}</span> }</header>
+      <div class="hours">
+        @for (h of hours().bars; track h.i) {
+          <span class="hour" [class.peak]="h.peak" [attr.title]="hourLabel(h.i) + ' · ' + num(h.val)">
+            <span class="hb" [style.height.%]="h.pct"></span>
+            <small>{{ h.i % 3 === 0 ? hourLabel(h.i) : '' }}</small>
+          </span>
+        }
+      </div>
+    </article>
+
+    <article class="panel">
+      <header class="panel-head"><div><h3><kf-icon name="globe" [size]="17" class="h-ico" />{{ 'admin.analytics.visitorsGeo.title' | t }}</h3><p>{{ 'admin.analytics.visitorsGeo.sub' | t }}</p></div></header>
+      @if (!d.visits.geoEnabled) {
+        <div class="geo-off">
+          <span class="geo-off-ico"><kf-icon name="mapPin" [size]="20" /></span>
+          <div><strong>{{ 'admin.analytics.visitorsGeo.offTitle' | t }}</strong><p>{{ 'admin.analytics.visitorsGeo.offText' | t }}</p></div>
+        </div>
+      } @else {
+        @for (r of visitorCountries(); track r.country) {
+          <div class="bar-row">
+            <span class="br-lbl"><span class="cc sm">{{ r.country }}</span> {{ r.name }}</span>
+            <span class="br-val">{{ num(r.visitors) }} <small>· {{ dec(r.share) }} %</small></span>
+            <span class="meter"><span [style.width.%]="r.pct"></span></span>
+          </div>
+        } @empty { <p class="empty small">{{ 'admin.analytics.pages.none' | t }}</p> }
+        @if (visitorCities().length) {
+          <h4 class="sub-h">{{ 'admin.analytics.visitorsGeo.cities' | t }}</h4>
+          @for (r of visitorCities().slice(0, 8); track r.country + r.city) {
+            <div class="bar-row compact"><span class="br-lbl">{{ r.city }} <small>{{ r.country }}</small></span><span class="br-val">{{ num(r.visitors) }}</span>
+              <span class="meter thin"><span [style.width.%]="r.pct"></span></span></div>
+          }
+        }
+        @if (d.visits.unknownCountryVisitors > 0) { <p class="hint">{{ 'admin.analytics.visitorsGeo.unknown' | t: { n: d.visits.unknownCountryVisitors } }}</p> }
+      }
+    </article>
+  </section>
+
+  <p class="privacy"><kf-icon name="shield" [size]="16" />{{ 'admin.analytics.privacy' | t }}</p>
+}

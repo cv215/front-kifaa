@@ -1,0 +1,221 @@
+<!-- ============ Accueil ============ -->
+<section class="welcome">
+  <div class="w-text">
+    <span class="w-date">{{ today() }}</span>
+    <h2>{{ greetingKey() | t }}@if (firstName()) {, {{ firstName() }}}</h2>
+    <p>{{ (canDashboard ? 'admin.dash.intro' : 'admin.dash.introLimited') | t }}</p>
+  </div>
+  @if (canDashboard) {
+    <div class="w-side">
+      <div class="w-stat">
+        <span class="w-num">{{ data.pendingTotal() }}</span>
+        <span class="w-lbl">{{ 'admin.dash.toHandle' | t }}</span>
+      </div>
+      <button type="button" class="refresh" (click)="data.refresh()" [disabled]="data.loading()">
+        <kf-icon name="swap" [size]="15" [class.spin]="data.loading()" />
+        @if (updated()) { {{ 'admin.dash.updatedAt' | t: { time: updated() } }} } @else { {{ 'admin.dash.refresh' | t }} }
+      </button>
+    </div>
+  }
+  <svg class="w-deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="42" /></svg>
+</section>
+
+@if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+@if (d(); as d) {
+  @if (d.ledgerGlobalImbalance !== 0) {
+    <div class="alert alert-error ledger-alert"><kf-icon name="alert" [size]="18" /> {{ 'admin.imbalance' | t: { v: d.ledgerGlobalImbalance } }}</div>
+  }
+
+  <!-- ============ Indicateurs ============ -->
+  <section class="kpis">
+    <article class="kpi" style="--i:0">
+      <div class="kpi-top"><span class="kpi-ico" data-tone="green"><kf-icon name="user" [size]="18" /></span><span class="kpi-lbl">{{ 'admin.dash.kpiUsers' | t }}</span></div>
+      <strong class="kpi-val">{{ d.users }}</strong>
+      <span class="kpi-sub"><span class="delta" [class.up]="totals().signups > 0">+{{ totals().signups }}</span> {{ 'admin.dash.last14' | t }}</span>
+      @if (sparks().signups; as s) { <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path class="sa" [attr.d]="s.area" /><path class="sl" [attr.d]="s.line" /></svg> }
+    </article>
+    <article class="kpi" style="--i:1">
+      <div class="kpi-top"><span class="kpi-ico" data-tone="blue"><kf-icon name="receipt" [size]="18" /></span><span class="kpi-lbl">{{ 'admin.dash.kpiTx' | t }}</span></div>
+      <strong class="kpi-val">{{ txTotal() }}</strong>
+      <span class="kpi-sub">{{ 'admin.dash.heldNow' | t: { n: txHeld() } }}</span>
+      @if (sparks().transactions; as s) { <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path class="sa" [attr.d]="s.area" /><path class="sl" [attr.d]="s.line" /></svg> }
+    </article>
+    <article class="kpi" style="--i:2">
+      <div class="kpi-top"><span class="kpi-ico" data-tone="amber"><kf-icon name="wallet" [size]="18" /></span><span class="kpi-lbl">{{ 'admin.dash.kpiVolume' | t }}</span></div>
+      <strong class="kpi-val">{{ totals().volume | fcfa }}</strong>
+      <span class="kpi-sub">{{ 'admin.dash.createdTx' | t: { n: totals().transactions } }}</span>
+      @if (sparks().volume; as s) { <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path class="sa" [attr.d]="s.area" /><path class="sl" [attr.d]="s.line" /></svg> }
+    </article>
+    <article class="kpi dark" style="--i:3">
+      <div class="kpi-top"><span class="kpi-ico"><kf-icon name="sparkle" [size]="18" /></span><span class="kpi-lbl">{{ 'finance.sa' | t }}</span></div>
+      @if (d.platformCommissionBalance !== undefined && d.platformCommissionBalance !== null) {
+        <strong class="kpi-val">{{ d.platformCommissionBalance | fcfa }}</strong>
+        <span class="kpi-sub">{{ 'admin.dash.commissionNote' | t: { env: d.environment } }}</span>
+        @if (d.providerFeesAbsorbed) { <span class="kpi-sub">{{ 'admin.dash.providerFees' | t: { amount: (d.providerFeesAbsorbed | fcfa) } }}</span> }
+      } @else {
+        <strong class="kpi-val">—</strong>
+        <span class="kpi-sub">{{ 'finance.saRestricted' | t }}</span>
+      }
+      <svg class="kpi-glow" viewBox="0 0 120 120" aria-hidden="true"><circle cx="120" cy="0" r="80" /></svg>
+    </article>
+  </section>
+
+  <!-- ============ Activité + À traiter ============ -->
+  <section class="row-2">
+    <article class="panel chart-panel">
+      <header class="panel-head">
+        <div><h3>{{ 'admin.dash.activity' | t }}</h3><p>{{ 'admin.dash.activitySub' | t }}</p></div>
+        <div class="seg" role="tablist" [attr.aria-label]="'admin.dash.activity' | t">
+          @for (m of ['transactions', 'volume', 'signups']; track m) {
+            <button type="button" role="tab" [attr.aria-selected]="metric() === m" [class.on]="metric() === m" (click)="metric.set($any(m))">{{ 'admin.dash.m.' + m | t }}</button>
+          }
+        </div>
+      </header>
+      <div class="chart-total">
+        <strong>{{ metric() === 'volume' ? (totals().volume | fcfa) : format(totals()[metric()]) }}</strong>
+        <span>{{ 'admin.dash.m.' + metric() | t }} · {{ 'admin.dash.last14' | t }}</span>
+      </div>
+      @let c = chart();
+      <div class="chart" [class.is-empty]="c.empty" (mouseleave)="hover.set(null)">
+        <div class="y-axis" aria-hidden="true">
+          @for (t of c.ticks; track $index) { <span>{{ format(t) }}</span> }
+        </div>
+        <div class="plot">
+          <div class="grid-lines" aria-hidden="true">@for (t of c.ticks; track $index) { <span></span> }</div>
+          <div class="bars">
+            @for (b of c.bars; track b.i) {
+              <button type="button" class="bar-col" [class.wk]="b.weekend" [class.on]="hover() === b.i" [class.today]="b.today"
+                      (mouseenter)="hover.set(b.i)" (focus)="hover.set(b.i)" (blur)="hover.set(null)"
+                      [attr.aria-label]="b.long + ' : ' + (metric() === 'volume' ? (b.value | fcfa) : format(b.value))">
+                <span class="bar" [style.height.%]="b.pct" [style.--d]="b.i * 30 + 'ms'"></span>
+                @if (hover() === b.i) {
+                  <span class="tip" [class.left]="b.i > 9"><small>{{ b.long }}</small><strong>{{ metric() === 'volume' ? (b.value | fcfa) : format(b.value) }}</strong>
+                    <small>{{ 'admin.dash.m.' + metric() | t }}</small></span>
+                }
+              </button>
+            }
+          </div>
+          <div class="x-axis" aria-hidden="true">
+            @for (b of c.bars; track b.i) { <span [class.today]="b.today">{{ b.today ? ('admin.dash.today' | t) : b.label }}</span> }
+          </div>
+          @if (c.empty) { <p class="chart-empty">{{ 'admin.dash.noActivity' | t }}</p> }
+        </div>
+      </div>
+    </article>
+
+    <article class="panel queue">
+      <header class="panel-head"><div><h3>{{ 'admin.console.queue' | t }}</h3><p>{{ 'admin.dash.queueSub' | t }}</p></div></header>
+      <div class="q-list">
+        @for (q of data.queue(); track q.key) {
+          <a class="q-item" [routerLink]="q.link" [class.done]="q.count === 0">
+            <span class="q-ico" [attr.data-tone]="q.count > 0 ? q.tone : 'ok'"><kf-icon [name]="q.count > 0 ? q.icon : 'check'" [size]="18" /></span>
+            <span class="q-text"><strong>{{ 'admin.console.q.' + q.key | t }}</strong>
+              <small>{{ q.count > 0 ? ('admin.dash.q.' + q.key | t) : ('admin.console.upToDate' | t) }}</small></span>
+            <span class="q-count">{{ q.count }}</span>
+          </a>
+        } @empty { <p class="muted small">{{ 'admin.console.nothing' | t }}</p> }
+      </div>
+      <div class="health-card" [class.bad]="d.ledgerGlobalImbalance !== 0">
+        <kf-icon [name]="d.ledgerGlobalImbalance === 0 ? 'shield' : 'alert'" [size]="20" />
+        <span><strong>{{ (d.ledgerGlobalImbalance === 0 ? 'admin.console.ledgerOk' : 'admin.console.ledgerKo') | t }}</strong>
+          <small>{{ (d.ledgerGlobalImbalance === 0 ? 'admin.dash.ledgerOkText' : 'admin.dash.ledgerKoText') | t }}</small></span>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ Répartitions ============ -->
+  <section class="row-2 even">
+    <article class="panel">
+      <header class="panel-head"><div><h3>{{ 'admin.txByStatus' | t }}</h3><p>{{ 'admin.dash.statusSub' | t: { n: txTotal() } }}</p></div></header>
+      <div class="phase-bar" role="img" [attr.aria-label]="'admin.txByStatus' | t">
+        @for (p of phases(); track p.key) { @if (p.count > 0) { <span [attr.data-tone]="p.tone" [style.flex-grow]="p.count" [attr.title]="('admin.dash.phase.' + p.key | t) + ' : ' + p.count"></span> } }
+        @if (txTotal() === 0) { <span class="empty"></span> }
+      </div>
+      <div class="phases">
+        @for (p of phases(); track p.key) {
+          <div class="phase">
+            <div class="ph-head"><span class="sw" [attr.data-tone]="p.tone"></span><span>{{ 'admin.dash.phase.' + p.key | t }}</span>
+              <strong>{{ p.count }}</strong><small>{{ p.pct.toFixed(0) }} %</small></div>
+            @if (p.rows.length > 1) { @for (r of p.rows; track r.key) {
+              <div class="st-row"><span>{{ 'tx.status.' + r.key | t }}</span>
+                <span class="st-bar"><span [attr.data-tone]="p.tone" [style.width.%]="r.count / maxStatus() * 100"></span></span>
+                <b>{{ r.count }}</b></div>
+            } }
+          </div>
+        }
+      </div>
+    </article>
+
+    <article class="panel">
+      <header class="panel-head"><div><h3>{{ 'admin.dash.usersMix' | t }}</h3><p>{{ 'admin.dash.usersMixSub' | t: { n: d.users } }}</p></div>
+        @if (session.hasPermission('USER_READ')) { <a routerLink="/admin/users" class="link">{{ 'admin.dash.seeAll' | t }} <kf-icon name="arrowRight" [size]="14" /></a> }</header>
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 42 42" role="img" [attr.aria-label]="'admin.dash.usersMix' | t">
+          <circle class="donut-track" cx="21" cy="21" r="15.915" />
+          @for (u of userMix(); track u.key; let i = $index) {
+            @if (u.pct > 0) {
+              <circle class="donut-seg" [attr.data-k]="u.key" cx="21" cy="21" r="15.915"
+                      [attr.stroke-dasharray]="(u.pct > 1.5 ? u.pct - 1.2 : u.pct) + ' ' + (100 - (u.pct > 1.5 ? u.pct - 1.2 : u.pct))"
+                      [attr.stroke-dashoffset]="25 - (i === 0 ? 0 : i === 1 ? userMix()[0].pct : userMix()[0].pct + userMix()[1].pct)" />
+            }
+          }
+          <text x="21" y="20.5" class="donut-n">{{ d.users }}</text>
+          <text x="21" y="26" class="donut-l">{{ 'admin.dash.accounts' | t }}</text>
+        </svg>
+        <ul class="legend">
+          @for (u of userMix(); track u.key) {
+            <li><span class="sw" [attr.data-k]="u.key"></span><span>{{ 'admin.dash.type.' + u.key | t }}</span><strong>{{ u.count }}</strong><small>{{ u.pct.toFixed(0) }} %</small></li>
+          }
+        </ul>
+      </div>
+    </article>
+  </section>
+}
+
+@if (!d() && !error() && canDashboard) {
+  <section class="kpis">@for (i of [0, 1, 2, 3]; track i) { <div class="kpi skeleton"></div> }</section>
+}
+
+<!-- ============ Activité récente ============ -->
+@if (canTx || canAudit) {
+  <section class="row-2" [class.even]="!(canTx && canAudit)">
+    @if (canTx) {
+      <article class="panel">
+        <header class="panel-head"><div><h3>{{ 'admin.dash.recentTx' | t }}</h3></div>
+          <a routerLink="/admin/transactions" class="link">{{ 'admin.dash.seeAll' | t }} <kf-icon name="arrowRight" [size]="14" /></a></header>
+        <div class="table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>{{ 'tx.reference' | t }}</th><th class="num">{{ 'common.amount' | t }}</th><th>{{ 'common.status' | t }}</th><th>{{ 'common.date' | t }}</th></tr></thead>
+            <tbody>
+              @for (t of recentTx() ?? []; track t.id) {
+                <tr><td><span class="ref">{{ t.reference }}</span>@if (t.title) { <small class="sub">{{ t.title }}</small> }</td>
+                  <td class="num strong nowrap">{{ t.amount | fcfa }}</td>
+                  <td><span class="pill" [attr.data-tone]="statusTone(t.status)">{{ 'tx.status.' + t.status | t }}</span></td>
+                  <td class="muted nowrap">{{ shortDate(t.createdAt) }}</td></tr>
+              } @empty {
+                <tr><td colspan="4"><div class="empty-state"><kf-icon name="receipt" [size]="22" /><span>{{ recentTx() === null ? ('admin.loading' | t) : ('admin.dash.noTx' | t) }}</span></div></td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    }
+    @if (canAudit) {
+      <article class="panel">
+        <header class="panel-head"><div><h3>{{ 'admin.dash.recentAudit' | t }}</h3></div>
+          <a routerLink="/admin/audit" class="link">{{ 'admin.dash.seeAll' | t }} <kf-icon name="arrowRight" [size]="14" /></a></header>
+        <ol class="timeline">
+          @for (a of recentAudit() ?? []; track a.id) {
+            <li>
+              <span class="tl-ico"><kf-icon [name]="auditIcon(a.action)" [size]="15" /></span>
+              <span class="tl-text"><strong [attr.title]="a.action">{{ auditLabel(a.action) }}</strong>
+                <small>{{ a.actorUserId ? ('admin.dash.byUser' | t: { id: a.actorUserId }) : ('admin.dash.bySystem' | t) }}@if (a.entityType) { · {{ a.entityType }} {{ a.entityId }} }</small></span>
+              <time>{{ a.createdAt | dt }}</time>
+            </li>
+          } @empty { <li class="empty-state"><kf-icon name="clock" [size]="22" /><span>{{ recentAudit() === null ? ('admin.loading' | t) : ('common.empty' | t) }}</span></li> }
+        </ol>
+      </article>
+    }
+  </section>
+}

@@ -1,0 +1,130 @@
+<div class="console" [class.nav-open]="sidebarOpen()">
+  <!-- ============ Menu latéral ============ -->
+  <aside class="sidebar" id="kf-admin-sidebar" [attr.aria-label]="'shell.mainMenu' | t">
+    <a routerLink="/admin" class="brand">
+      <span class="brand-mark"><kf-icon name="shield" [size]="22" [stroke]="2" /></span>
+      <span class="brand-text"><span class="wordmark">KIFAA</span><small>{{ 'admin.console.name' | t }}</small></span>
+    </a>
+
+    @if (environment(); as env) {
+      <div class="env" [class.live]="env !== 'SANDBOX'">
+        <span class="env-dot" aria-hidden="true"></span>
+        <span>{{ 'admin.console.env.' + (env === 'SANDBOX' ? 'sandbox' : 'live') | t }}</span>
+      </div>
+    }
+
+    <nav class="side-nav">
+      @for (g of visibleGroups(); track g.key) {
+        <p class="group-label">{{ 'admin.console.group.' + g.key | t }}</p>
+        @for (item of g.items; track item.key) {
+          <a class="side-link" [routerLink]="item.link" [class.active]="isActive(item)" [attr.aria-current]="isActive(item) ? 'page' : null">
+            <kf-icon [name]="item.icon" [size]="18" />
+            <span class="lbl">{{ 'admin.nav.' + item.key | t }}</span>
+            @if (item.badge && item.badge() > 0) { <span class="side-badge" [attr.data-tone]="item.tone">{{ item.badge() }}</span> }
+          </a>
+        }
+      }
+    </nav>
+
+    <div class="side-foot">
+      <a routerLink="/" class="side-link subtle"><kf-icon name="arrowUpRight" [size]="18" /><span class="lbl">{{ 'admin.console.publicSite' | t }}</span></a>
+      <div class="me">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="me-text"><strong>{{ fullName() }}</strong><small>{{ 'admin.role.' + mainRole() | t }}</small></span>
+        <button type="button" class="icon-btn" (click)="logout()" [attr.aria-label]="'nav.logout' | t" [attr.title]="'nav.logout' | t">
+          <kf-icon name="logout" [size]="18" />
+        </button>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" (click)="sidebarOpen.set(false)" aria-hidden="true"></div>
+
+  <!-- ============ Zone principale ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="menu-btn" (click)="sidebarOpen.set(!sidebarOpen())"
+              aria-controls="kf-admin-sidebar" [attr.aria-expanded]="sidebarOpen()" [attr.aria-label]="'shell.openMenu' | t">
+        <kf-icon name="menu" [size]="20" />
+      </button>
+      <nav class="crumbs" aria-label="breadcrumb">
+        <a routerLink="/admin">{{ 'admin.console.name' | t }}</a>
+        <kf-icon name="chevronRight" [size]="14" />
+        <span aria-current="page">{{ titleKey() | t }}</span>
+      </nav>
+
+      <div class="top-actions">
+        @if (data.dashboard(); as d) {
+          <a class="health" [class.bad]="!balanced()" [routerLink]="session.hasPermission('FINANCE_READ') ? '/admin/reconciliation' : null"
+             [attr.title]="(balanced() ? 'admin.balanced' : 'admin.imbalance') | t: { v: d.ledgerGlobalImbalance }">
+            <span class="pulse" aria-hidden="true"></span>
+            <span class="health-lbl">{{ (balanced() ? 'admin.console.ledgerOk' : 'admin.console.ledgerKo') | t }}</span>
+          </a>
+        }
+        <span class="lang">
+          <button type="button" [class.on]="i18n.lang() === 'fr'" (click)="setLang('fr')" aria-label="Français">FR</button>
+          <button type="button" [class.on]="i18n.lang() === 'en'" (click)="setLang('en')" aria-label="English">EN</button>
+        </span>
+        <kf-theme-toggle />
+
+        <div class="pop">
+          <button type="button" class="icon-btn bell" (click)="toggle('notif', $event)" [attr.aria-expanded]="menu() === 'notif'"
+                  [attr.aria-label]="'admin.console.queue' | t">
+            <kf-icon name="bell" [size]="19" />
+            @if (data.pendingTotal() > 0) { <span class="dot-count">{{ data.pendingTotal() > 99 ? '99+' : data.pendingTotal() }}</span> }
+          </button>
+          @if (menu() === 'notif') {
+            <div class="dropdown" (click)="$event.stopPropagation()">
+              <p class="dd-title">{{ 'admin.console.queue' | t }}</p>
+              @for (q of data.queue(); track q.key) {
+                <a class="dd-item" [routerLink]="q.link">
+                  <span class="dd-ico" [attr.data-tone]="q.count > 0 ? q.tone : 'ok'"><kf-icon [name]="q.count > 0 ? q.icon : 'check'" [size]="16" /></span>
+                  <span class="dd-text"><strong>{{ 'admin.console.q.' + q.key | t }}</strong>
+                    <small>{{ q.count > 0 ? ('admin.console.qCount' | t: { n: q.count }) : ('admin.console.upToDate' | t) }}</small></span>
+                  <kf-icon name="chevronRight" [size]="16" class="dd-go" />
+                </a>
+              } @empty { <p class="dd-empty">{{ 'admin.console.nothing' | t }}</p> }
+            </div>
+          }
+        </div>
+
+        <div class="pop">
+          <button type="button" class="me-btn" (click)="toggle('user', $event)" [attr.aria-expanded]="menu() === 'user'">
+            <span class="avatar sm" aria-hidden="true">{{ initials() }}</span>
+            <kf-icon name="chevronDown" [size]="15" />
+            <span class="sr-only">{{ 'shell.userMenu' | t }}</span>
+          </button>
+          @if (menu() === 'user') {
+            <div class="dropdown" (click)="$event.stopPropagation()">
+              <div class="dd-head">
+                <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+                <span><strong>{{ fullName() }}</strong><small>{{ user()?.email }}</small></span>
+              </div>
+              <div class="dd-roles">
+                @for (r of user()?.roles ?? []; track r) { <span class="role-chip">{{ 'admin.role.' + r | t }}</span> }
+              </div>
+              <a routerLink="/change-password" class="dd-item plain"><kf-icon name="key" [size]="17" />{{ 'admin.console.changePassword' | t }}</a>
+              <a routerLink="/" class="dd-item plain"><kf-icon name="arrowUpRight" [size]="17" />{{ 'admin.console.publicSite' | t }}</a>
+              <button type="button" class="dd-item plain danger" (click)="logout()"><kf-icon name="logout" [size]="17" />{{ 'nav.logout' | t }}</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      @if (!hideHead()) {
+        <header class="page-head">
+          <kf-back class="page-back" fallback="/admin" />
+          <h1>{{ titleKey() | t }}</h1>
+          @if (subtitleKey(); as s) { <p>{{ s | t }}</p> }
+        </header>
+      } @else { <h1 class="sr-only">{{ titleKey() | t }}</h1> }
+      <router-outlet />
+    </main>
+
+    <footer class="foot">
+      <span>KIFAA · {{ 'admin.console.name' | t }}</span>
+      <span>{{ 'admin.console.footNote' | t }}</span>
+    </footer>
+  </div>
+</div>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="KIFAA">
+  <!-- Bouclier (sécurité) contenant deux flèches opposées (échange) qui se rejoignent en une coche (confiance) -->
+  <path d="M32 4 8 13v17c0 15.5 10.3 26.6 24 30 13.7-3.4 24-14.5 24-30V13L32 4z" fill="#0B1F3A"/>
+  <path d="M32 9.5 13 16.6V30c0 12.6 8.1 21.7 19 24.8C42.9 51.7 51 42.6 51 30V16.6L32 9.5z" fill="#13315C"/>
+  <path d="M19 26h18l-4-4" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 34l6 6 13-13" fill="none" stroke="#10B981" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

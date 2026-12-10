@@ -1,0 +1,169 @@
+@if (session.isSandbox()) {
+  <p class="demo-strip" role="note"><strong>{{ 'shell.demoPill' | t }}</strong> <span aria-hidden="true">/</span> {{ 'shell.demoText' | t }}</p>
+}
+
+<div class="shell" [class.nav-open]="sidebarOpen()">
+  <!-- ============ Menu latéral ============ -->
+  <aside class="sidebar" id="kf-sidebar" [attr.aria-label]="'shell.mainMenu' | t">
+    <a routerLink="/app" class="brand">
+      <span class="brand-mark"><kf-icon name="shield" [size]="21" [stroke]="2" /></span>
+      <span class="wordmark">KIFAA</span>
+    </a>
+
+    <div class="space-card">
+      <span class="space-chip"><span class="dot" aria-hidden="true"></span>{{ spaceKey() | t }}</span>
+      @if (user()?.companyName; as c) {
+        <p class="company"><kf-icon name="building" [size]="15" /><span>{{ c }}</span>
+          @if (kycOk()) { <kf-icon name="shield" [size]="13" class="company-ok" [attr.title]="'biz.verified' | t" /> }</p>
+      }
+      @if (user()?.accountType === 'INDIVIDUAL') {
+        <div class="mode" role="group" [attr.aria-label]="'shell.activeMode' | t">
+          <span class="mode-thumb" [class.right]="user()?.activeMode === 'SUPPLIER'" aria-hidden="true"></span>
+          <button type="button" [class.on]="user()?.activeMode === 'CLIENT'" [disabled]="busy()" (click)="switchMode('CLIENT')"
+                  [attr.aria-pressed]="user()?.activeMode === 'CLIENT'">{{ 'dashboard.client' | t }}</button>
+          <button type="button" [class.on]="user()?.activeMode === 'SUPPLIER'" [disabled]="busy()" (click)="switchMode('SUPPLIER')"
+                  [attr.aria-pressed]="user()?.activeMode === 'SUPPLIER'">{{ 'dashboard.supplier' | t }}</button>
+        </div>
+      }
+    </div>
+
+    <nav class="side-nav">
+      @for (g of groups; track g) {
+        <p class="group-label">{{ 'shell.group.' + g | t }}</p>
+        @for (item of itemsOf(g); track item.key) {
+          <a class="side-link" [routerLink]="item.link" [queryParams]="item.query ?? null"
+             [class.active]="item.match(url())" [attr.aria-current]="item.match(url()) ? 'page' : null">
+            <kf-icon [name]="item.icon" [size]="18" />
+            <span class="lbl">{{ item.key | t }}</span>
+            @if (item.badge && item.badge() > 0) {
+              <span class="side-badge" [class.warn]="item.tone === 'alert'">{{ item.badge() }}</span>
+            }
+            @if (item.link === '/app/verification' && user()?.kycStatus !== 'VERIFIED') {
+              <span class="side-dot" [attr.title]="'kyc.status.' + user()?.kycStatus | t"></span>
+            }
+          </a>
+        }
+      }
+    </nav>
+
+    <a routerLink="/app/transactions/new" class="side-cta">
+      <span class="cta-ico"><kf-icon name="plus" [size]="18" /></span>
+      <span><strong>{{ 'tx.new' | t }}</strong><small>{{ 'shell.ctaSub' | t }}</small></span>
+    </a>
+
+    <div class="me">
+      <a routerLink="/app/security" fragment="photo" class="me-photo" [attr.title]="'photo.title' | t">
+        <kf-avatar class="avatar" [code]="user()?.userCode" [name]="fullName()" [photo]="user()?.photoVersion" />
+        @if (!user()?.photoVersion) { <span class="me-cam"><kf-icon name="camera" [size]="11" /></span> }
+      </a>
+      <span class="me-text">
+        <strong>{{ fullName() }}</strong>
+        <button type="button" class="me-id" (click)="copyId($event)" [attr.title]="'shell.copyId' | t">
+          <span class="mono">{{ user()?.userCode }}</span>
+          <kf-icon [name]="copied() ? 'check' : 'layers'" [size]="12" />
+        </button>
+      </span>
+      <span class="kyc" [class.ok]="kycOk()" [attr.title]="'kyc.status.' + user()?.kycStatus | t">
+        <kf-icon [name]="kycOk() ? 'check' : 'alert'" [size]="13" />
+      </span>
+    </div>
+  </aside>
+  <div class="scrim" (click)="sidebarOpen.set(false)" aria-hidden="true"></div>
+
+  <!-- ============ Zone principale ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" (click)="sidebarOpen.set(!sidebarOpen())"
+              aria-controls="kf-sidebar" [attr.aria-expanded]="sidebarOpen()" [attr.aria-label]="'shell.openMenu' | t">
+        <kf-icon name="menu" [size]="20" />
+      </button>
+      <nav class="crumbs" aria-label="breadcrumb">
+        <a routerLink="/app">{{ 'shell.yourSpace' | t }}</a>
+        @if (parent(); as p) {
+          <kf-icon name="chevronRight" [size]="14" />
+          <a class="crumb-mid" [routerLink]="p">{{ parentTitle() ?? '' | t }}</a>
+        }
+        <kf-icon name="chevronRight" [size]="14" />
+        <span aria-current="page">{{ titleKey() | t }}</span>
+      </nav>
+
+      <div class="top-actions">
+        <a routerLink="/app/transactions/new" class="btn btn-primary btn-sm quick"><kf-icon name="plus" [size]="15" /><span>{{ 'tx.new' | t }}</span></a>
+        <span class="lang">
+          <button type="button" [class.on]="i18n.lang() === 'fr'" (click)="setLang('fr')" aria-label="Français">FR</button>
+          <button type="button" [class.on]="i18n.lang() === 'en'" (click)="setLang('en')" aria-label="English">EN</button>
+        </span>
+        <kf-theme-toggle />
+
+        <div class="pop">
+          <button type="button" class="icon-btn" (click)="toggle('notif', $event)" [attr.aria-expanded]="menu() === 'notif'"
+                  [attr.aria-label]="'shell.notifications' | t">
+            <kf-icon name="bell" [size]="19" />
+            @if (bellCount() > 0) { <span class="dot-count">{{ bellCount() }}</span> }
+          </button>
+          @if (menu() === 'notif') {
+            <div class="dropdown" (click)="$event.stopPropagation()">
+              <p class="dd-title">{{ 'shell.notifications' | t }}</p>
+              @for (m of unreadThreads(); track m.tx.id) {
+                <a class="dd-item" [routerLink]="['/app/transactions', m.tx.id]" fragment="messages">
+                  <span class="dd-ico msg"><kf-icon name="send" [size]="15" /></span>
+                  <span class="dd-text"><strong>{{ 'msg.newMessages' | t }}</strong><small>{{ 'msg.unreadIn' | t: { n: m.n } }} · {{ m.tx.title || m.tx.reference }} · {{ m.tx.counterpartyName }}</small></span>
+                  <kf-icon name="chevronRight" [size]="15" class="dd-go" />
+                </a>
+              }
+              @for (t of notifications(); track t.id) {
+                <a class="dd-item" [routerLink]="['/app/transactions', t.id]">
+                  <span class="dd-ico"><kf-icon name="clock" [size]="16" /></span>
+                  <span class="dd-text"><strong>{{ todoKey(t)! | t }}</strong><small>{{ t.title || t.reference }} · {{ t.counterpartyName }}</small></span>
+                  <kf-icon name="chevronRight" [size]="15" class="dd-go" />
+                </a>
+              } @empty {
+                @if (!unreadThreads().length) {
+                <div class="dd-empty"><span class="dd-ico ok"><kf-icon name="check" [size]="16" /></span>{{ 'shell.noNotification' | t }}</div>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <div class="pop">
+          <button type="button" class="me-btn" (click)="toggle('user', $event)" [attr.aria-expanded]="menu() === 'user'">
+            <kf-avatar class="avatar sm" [code]="user()?.userCode" [name]="fullName()" [photo]="user()?.photoVersion" />
+            <span class="me-btn-name">{{ shortName() }}</span>
+            <kf-icon name="chevronDown" [size]="15" />
+          </button>
+          @if (menu() === 'user') {
+            <div class="dropdown" (click)="$event.stopPropagation()">
+              <div class="dd-head">
+                <kf-avatar class="avatar" [code]="user()?.userCode" [name]="fullName()" [photo]="user()?.photoVersion" />
+                <span><strong>{{ fullName() }}</strong>
+                  <small>{{ 'shell.myId' | t }} <span class="mono">{{ user()?.userCode }}</span> · {{ profileKey() | t }}</small></span>
+              </div>
+              <a routerLink="/app/security" class="dd-item plain"><kf-icon name="settings" [size]="17" />{{ 'shell.nav.profile' | t }}</a>
+              <a routerLink="/app/security" fragment="photo" class="dd-item plain"><kf-icon name="camera" [size]="17" />{{ 'photo.title' | t }}</a>
+              <a routerLink="/app/verification" class="dd-item plain"><kf-icon name="idCard" [size]="17" />{{ 'nav.verification' | t }}</a>
+              <a routerLink="/contact" class="dd-item plain"><kf-icon name="headphones" [size]="17" />{{ 'shell.nav.help' | t }}</a>
+              <button type="button" class="dd-item plain danger" (click)="logout()"><kf-icon name="logout" [size]="17" />{{ 'nav.logout' | t }}</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <kf-push-banner />
+      <header class="page-head">
+        @if (!isHome()) { <kf-back class="page-back" [fallback]="parent() ?? '/app'" /> }
+        <h1>{{ titleKey() | t }}</h1>
+        @if (subtitleKey(); as s) { <p>{{ s | t }}</p> }
+      </header>
+      <router-outlet />
+    </main>
+
+    <footer class="page-footer">
+      <span>KIFAA · {{ 'site.region' | t }} / FCFA</span>
+      <a routerLink="/security">{{ 'shell.footerHelp' | t }}</a>
+      <span>{{ 'common.notABank' | t }}</span>
+    </footer>
+  </div>
+</div>
