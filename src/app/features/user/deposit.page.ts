@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { I18nService } from '../../core/i18n.service';
 import { errorMessage, newIdempotencyKey } from '../../core/api';
+import { OperationWatcher } from '../../core/operation-watcher.service';
 import { Balances, Page, PaymentView } from '../../core/models';
 import { DateTimePipe, FcfaPipe, TranslatePipe } from '../../shared/pipes';
 import { IconComponent } from '../../shared/icon';
@@ -281,6 +282,7 @@ export class DepositPage {
   amount: number | null = null;
   private idemKey = newIdempotencyKey();
   private poll: ReturnType<typeof setInterval> | null = null;
+  private ops = inject(OperationWatcher);
 
   constructor() {
     this.http.get<{ methods: string[]; sandbox: boolean }>(`${environment.apiBase}/payments/methods`).subscribe({
@@ -293,7 +295,12 @@ export class DepositPage {
       error: () => this.loadedMethods.set(true)
     });
     this.load();
-    inject(DestroyRef).onDestroy(() => this.stopPoll());
+    inject(DestroyRef).onDestroy(() => {
+      this.stopPoll();
+      // Dépôt encore en cours : son résultat sera annoncé même après avoir quitté cette page.
+      const t = this.tracked();
+      if (t && t.status === 'PENDING') { this.ops.watch('deposit', t.reference, t.amount); }
+    });
   }
 
   needsPhone(): boolean { return PHONE_METHODS.includes(this.method); }
@@ -371,8 +378,9 @@ export class DepositPage {
   /** Affiche le suivi d'un dépôt et relit son statut jusqu'à ce qu'il soit terminé. */
   follow(p: PaymentView): void {
     this.tracked.set(p);
+    this.ops.forget(p.reference); // suivi affiché sur cette page
     this.stopPoll();
-    if (p.status === 'PENDING' || p.status === 'UNKNOWN') { this.poll = setInterval(() => this.load(), POLL_MS); }
+    if (p.status === 'PENDING' || p.status === 'UNKNOWN') { this.poll = setInterval(() => { if (!document.hidden) { this.load(); } }, POLL_MS); }
     setTimeout(() => document.querySelector('kf-op-tracker')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   }
 

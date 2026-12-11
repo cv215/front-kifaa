@@ -31,7 +31,18 @@ export class UserDataService {
   /** Transactions qui attendent une action de ma part, selon mon rôle. */
   readonly actionsNeeded = computed(() => this.txs().filter(t => actionKey(t) !== null));
 
+  private lastRefresh = 0;
+
+  /**
+   * Rechargement à la navigation : au plus une fois toutes les 15 s (les pages rechargent elles-mêmes leurs données),
+   * pour ne pas relancer trois requêtes à chaque clic dans le menu.
+   */
+  refreshIfStale(maxAgeMs = 15000): void {
+    if (Date.now() - this.lastRefresh >= maxAgeMs) { this.refresh(); }
+  }
+
   refresh(): void {
+    this.lastRefresh = Date.now();
     this.http.get<Page<TxSummary>>(`${environment.apiBase}/transactions?size=100`).subscribe({
       next: p => { this.txs.set(p.content); this.txTotal.set(p.totalElements); this.loaded.set(true); },
       error: () => this.loaded.set(true)
@@ -58,6 +69,7 @@ export class UserDataService {
   }
 
   clear(): void {
+    this.lastRefresh = 0;
     this.txs.set([]);
     this.txTotal.set(0);
     this.balances.set(null);

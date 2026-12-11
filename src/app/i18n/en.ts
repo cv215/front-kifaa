@@ -416,6 +416,7 @@ export const EN = {
     status: { PENDING: 'Pending', CONFIRMED: 'Confirmed', FAILED: 'Failed', UNKNOWN: 'Uncertain — reconciliation' }
   },
   transfer: {
+    doneFull: 'Transfer successful: {amount} sent to {to} (ref. {ref}).', useMax: 'Transfer {max}',
     recipientId: 'Recipient’s KIFAA ID', check: 'Check', verifyIdentity: 'Make sure this is the right person before continuing.',
     feeRate: 'Transfer fee ({p} %)',
     computeFees: 'Calculate fees', to: 'Recipient', senderFee: 'Sender fee', recipientFee: 'Recipient fee', debited: 'Debited from your balance',
@@ -449,6 +450,14 @@ export const EN = {
     how2: 'Approve the payment', how2Sub: 'For Mobile Money, a confirmation request is sent to your phone.',
     how3: 'Your balance is credited', how3Sub: 'As soon as the provider confirms the payment.', accepted: 'Accepted payment methods'
   },
+  ops: {
+    see: 'View details', checkTitle: 'Being verified',
+    check: 'The provider has not confirmed operation {ref} yet. No money is lost: we are checking and will notify you.',
+    deposit: { okTitle: 'Deposit successful', ok: '{amount} credited to your balance.', koTitle: 'Deposit failed', ko: 'The {amount} payment did not go through. Nothing was credited or debited: you can try again.' },
+    payout: { okTitle: 'Withdrawal successful', ok: '{amount} sent to your account.', koTitle: 'Withdrawal failed', ko: 'The {amount} withdrawal did not go through. The amount was credited back to your balance.' },
+    payment: { okTitle: 'Payment successful', ok: '{amount} payment confirmed: the money is held securely until delivery.', koTitle: 'Payment failed', ko: 'The {amount} payment did not go through. No money was taken: you can try again.' },
+    transfer: { okTitle: 'Transfer successful' }
+  },
   track: {
     depositTitle: 'Deposit tracking', payoutTitle: 'Payout tracking', credited: 'credited', remaining: 'left to send',
     d1: 'Request sent', d1Sub: 'Your deposit is recorded.',
@@ -465,6 +474,7 @@ export const EN = {
     follow: 'Track', close: 'Close tracking'
   },
   payout: {
+    maxChip: 'Maximum: {max}', useMax: 'Withdraw {max}',
     saspayFee: 'SASPAY fee (deducted)', received: 'Amount received', onePercent: '1% of available balance withheld', balanceAfter: 'Available balance after',
     operator: 'Operator', toNumber: 'Number receiving the money', toCard: 'Card number', anyNumber: 'You can withdraw to any Mobile Money number, yours or a relative’s.', beneficiary: 'Beneficiary name (optional)', beneficiaryPh: 'e.g. Jean Mbarga', getCode: 'Get the code by email', sendingCode: 'Sending the code…', codeTitle: 'Confirmation code', codeSentTo: 'A 6-digit code was just sent to {email}. Enter it to confirm the payout.', codeLabel: 'Code received by email', resendCode: 'Resend the code', codeResent: 'New code sent.', edit: 'Edit', codeHint: 'This code is only valid for this number and amount, for a few minutes.', recap: 'Summary', howTitle: 'How a payout works', how1: 'Choose the operator and number', how1Sub: 'Any number, yours or a relative’s.', how2: 'Confirm with your PIN', how2Sub: 'A confirmation code is then sent to your email.', how3: 'Enter the code you received', how3Sub: 'It confirms the payout: without it, nothing is sent.', how4: 'Track it live', how4Sub: 'From 100% to 0% left to send.', emailNote: 'KIFAA will never ask you for this code by phone or message: never share it.',
     validate: 'Confirm payout', validating: 'Processing payout…', accountCard: 'Card number', pinFirst: 'Enter your PIN to enable confirmation.',
@@ -851,7 +861,7 @@ export const EN = {
     done: { submit: 'Version {v} submitted.', approve: 'Version {v} approved.', activate: 'Version {v} activated.', reject: 'Version {v} rejected.' }
   },
   errors: {
-    WITHDRAWAL_IMPOSSIBLE: 'Your available balance does not allow this withdrawal. Please enter a lower amount.', PAYOUT_FEE_UNAVAILABLE: 'The SASPAY fee for this withdrawal is not available right now: withdrawal not possible. Please try again later.', FINANCIAL_RULES_NOT_ACTIVE: 'The financial rules have not yet been approved and activated by the Super Admin: operation temporarily unavailable.', TRANSFER_INSUFFICIENT_BALANCE: 'Your balance does not allow this transfer (amount + fee). Please enter a lower amount.', TRANSFER_BUSINESS_DISABLED: 'Transfers from business accounts are not open yet.', FEE_RULES_REPLACED: 'These fee rules are replaced by the Financial configuration.', TRANSFER_RULES_REPLACED: 'Transfer commissions are defined in the Financial configuration.', WITHDRAWAL_AMOUNT_TOO_LOW: 'Amount too low: the SASPAY fee exceeds the requested amount.', FINANCIAL_RULE_OPEN_VERSION: 'A version is already being prepared or awaiting activation: handle it first.', FINANCIAL_RULE_NOT_EDITABLE: 'Only a draft or pending version can be modified.', FINANCIAL_RULE_BAD_STATUS: 'This action is not possible in the current state of this version.', FINANCIAL_RULE_INCOMPLETE: 'Incomplete version: fill in every parameter before approval.', FINANCIAL_RULE_NOT_FOUND: 'Version not found.', TRANSFER_RATE_NOT_ALLOWED: 'Rate not allowed: p must be 5%, 4% or 3.5%.', INVALID_BUSINESS_MODE: 'Unknown business configuration.', NOTES_TOO_LONG: 'Notes are limited to 2,000 characters.', REASON_REQUIRED: 'A reason is required.',
+    WITHDRAWAL_IMPOSSIBLE: 'You cannot withdraw this amount. The most you can withdraw right now is {max}.', WITHDRAWAL_NOTHING_AVAILABLE: 'Your balance does not allow any withdrawal for now.', IDEMPOTENCY_KEY_REUSED: 'This request was already used for another operation. Please start again from the form.', TRANSFER_NOTHING_AVAILABLE: 'Your balance does not allow any transfer for now.', PAYOUT_FEE_UNAVAILABLE: 'The SASPAY fee for this withdrawal is not available right now: withdrawal not possible. Please try again later.', FINANCIAL_RULES_NOT_ACTIVE: 'The financial rules have not yet been approved and activated by the Super Admin: operation temporarily unavailable.', TRANSFER_INSUFFICIENT_BALANCE: 'You cannot transfer this amount (fees included). The most you can transfer right now is {max}.', TRANSFER_BUSINESS_DISABLED: 'Transfers from business accounts are not open yet.', FEE_RULES_REPLACED: 'These fee rules are replaced by the Financial configuration.', TRANSFER_RULES_REPLACED: 'Transfer commissions are defined in the Financial configuration.', WITHDRAWAL_AMOUNT_TOO_LOW: 'Amount too low: the SASPAY fee exceeds the requested amount.', FINANCIAL_RULE_OPEN_VERSION: 'A version is already being prepared or awaiting activation: handle it first.', FINANCIAL_RULE_NOT_EDITABLE: 'Only a draft or pending version can be modified.', FINANCIAL_RULE_BAD_STATUS: 'This action is not possible in the current state of this version.', FINANCIAL_RULE_INCOMPLETE: 'Incomplete version: fill in every parameter before approval.', FINANCIAL_RULE_NOT_FOUND: 'Version not found.', TRANSFER_RATE_NOT_ALLOWED: 'Rate not allowed: p must be 5%, 4% or 3.5%.', INVALID_BUSINESS_MODE: 'Unknown business configuration.', NOTES_TOO_LONG: 'Notes are limited to 2,000 characters.', REASON_REQUIRED: 'A reason is required.',
     RULE_DELETE_ACTIVE: 'Deactivate this rule first: it is in force.', RULE_IN_USE: 'This rule was already applied ({uses} operation(s)): it is kept as accounting evidence. Deactivate it instead.', RULE_DELETE_UNSUPPORTED: 'This type of rule cannot be deleted.',
     CHAT_BLOCKED: 'This person no longer receives your messages.', CHAT_YOU_BLOCKED: 'You blocked this contact. Unblock them to write.',
     CHAT_BLOCK_NOT_ALLOWED: 'KIFAA team accounts cannot be blocked.', CHAT_NOT_ALLOWED: 'You are not allowed to write to this account.',

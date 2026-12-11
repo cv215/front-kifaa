@@ -10,6 +10,17 @@ export class TranslatePipe implements PipeTransform {
   }
 }
 
+/** Formateurs créés une seule fois (le pipe est réévalué à chaque rafraîchissement de l'écran). */
+const FCFA_FORMAT: Record<string, Intl.NumberFormat> = {
+  fr: new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }),
+  en: new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 })
+};
+
+/** Montant en FCFA, séparateurs selon la langue (aussi utilisable hors gabarit). */
+export function fcfa(value: number, lang: string): string {
+  return (FCFA_FORMAT[lang] ?? FCFA_FORMAT['fr']).format(value) + ' FCFA';
+}
+
 /** Montant en FCFA, séparateurs selon la langue. */
 @Pipe({ name: 'fcfa', pure: false })
 export class FcfaPipe implements PipeTransform {
@@ -17,8 +28,7 @@ export class FcfaPipe implements PipeTransform {
 
   transform(value: number | null | undefined): string {
     if (value === null || value === undefined) { return '—'; }
-    const locale = this.i18n.lang() === 'fr' ? 'fr-FR' : 'en-GB';
-    return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value) + ' FCFA';
+    return fcfa(value, this.i18n.lang());
   }
 }
 

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { I18nService } from '../../core/i18n.service';
 import { errorMessage, newIdempotencyKey } from '../../core/api';
+import { OperationWatcher } from '../../core/operation-watcher.service';
 import { Balances, Page } from '../../core/models';
 import { DateTimePipe, FcfaPipe, TranslatePipe } from '../../shared/pipes';
 import { IconComponent } from '../../shared/icon';
@@ -15,7 +16,7 @@ import { CardFormComponent } from '../../shared/card-form';
 interface Destination { id: number; method: string; holderName: string; accountMasked: string; verified: boolean; primary: boolean; createdAt: string; }
 interface PayoutView { reference: string; amount: number; fee: number; realAmount: number | null; debited: number | null; status: string; destinationId: number; createdAt: string; }
 /** Aperçu du moteur financier : MP, commission SASPAY, MR, retenue de 1 % de SD, débit et solde après (jamais SP). */
-interface WithdrawalQuote { amount: number; saspayFee: number; realAmount: number; onePercent: number; debited: number; balanceAfter: number; allowed: boolean; refusalReason: string | null; }
+interface WithdrawalQuote { amount: number; saspayFee: number; realAmount: number; onePercent: number; debited: number; balanceAfter: number; allowed: boolean; refusalReason: string | null; maxAmount: number; }
 
 /** Montants proposés en un clic (raccourcis de saisie, sans effet sur les règles). */
 const QUICK = [5000, 10000, 25000, 50000, 100000];
@@ -109,14 +110,22 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
             }
 
             <label class="step" for="pa"><span>3</span>{{ 'common.amount' | t }}</label>
-            <div class="amount-input"><input id="pa" name="pa" type="number" inputmode="numeric" [min]="minAmount" step="100" [(ngModel)]="amount" (change)="quote()"
+            <div class="amount-input"><input id="pa" name="pa" type="number" inputmode="numeric" [min]="minAmount" step="100" [(ngModel)]="amount" (ngModelChange)="amountTyped()" (change)="quote()"
                    placeholder="0" aria-describedby="pa-hint"><span>FCFA</span></div>
             <span id="pa-hint" class="small muted hint-t">{{ 'payout.minHint' | t: { min: (minAmount | fcfa) } }}</span>
             <div class="chips">
               @for (q of quick(); track q) {
                 <button type="button" class="chip" [class.on]="amount === q" (click)="setAmount(q)">{{ q | fcfa }}</button>
               }
+              @if (maxAmount(); as mx) {
+                @if (mx >= minAmount) {
+                  <button type="button" class="chip chip-max" [class.on]="amount === mx" (click)="setAmount(mx)">{{ 'payout.maxChip' | t: { max: (mx | fcfa) } }}</button>
+                }
+              }
             </div>
+            @if (maxAmount() !== null && maxAmount()! < minAmount) {
+              <div class="alert alert-warning" role="status">{{ 'errors.WITHDRAWAL_NOTHING_AVAILABLE' | t }}</div>
+            }
 
             @if (fee(); as f) {
               <div class="receipt">
@@ -133,7 +142,14 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
                   }
                 </div>
               </div>
-              @if (!f.allowed) { <div class="alert alert-warning" role="alert">{{ 'errors.WITHDRAWAL_IMPOSSIBLE' | t }}</div> }
+              @if (!f.allowed) {
+                <div class="alert alert-warning refused" role="alert">
+                  @if (f.maxAmount >= minAmount) {
+                    <span>{{ 'errors.WITHDRAWAL_IMPOSSIBLE' | t: { max: (f.maxAmount | fcfa) } }}</span>
+                    <button type="button" class="btn btn-sm" (click)="setAmount(f.maxAmount)">{{ 'payout.useMax' | t: { max: (f.maxAmount | fcfa) } }}</button>
+                  } @else { <span>{{ 'errors.WITHDRAWAL_NOTHING_AVAILABLE' | t }}</span> }
+                </div>
+              }
               <label class="step" for="pp"><span>4</span>{{ 'security.pin' | t }}</label>
               <div class="pin-row">
                 <div class="pin-box">
@@ -241,6 +257,8 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
       font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
     .chip:hover { border-color: var(--brand); color: var(--brand); }
     .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .chip-max { border-style: dashed; font-weight: 700; }
+    .refused { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
     .receipt { margin-top: 1rem; padding: .9rem 1rem; border-radius: 14px; background: var(--bg); border: 1px dashed var(--line); }
     .r-head { display: flex; align-items: center; gap: .6rem; padding-bottom: .55rem; margin-bottom: .3rem; border-bottom: 1px solid var(--line);
       font-size: .86rem; font-weight: 600; color: var(--ink-800, var(--ink-900)); }
@@ -362,8 +380,10 @@ export class PayoutsPage {
   readonly loaded = computed(() => this.openMethods() !== null);
   readonly unavailable = computed(() => { const o = this.openMethods(); return o ? SHOWN.filter(m => !o.includes(m)) : []; });
   readonly doneCount = computed(() => this.payouts().filter(p => p.status === 'CONFIRMED').length);
+  /** Plus grand retrait possible par le moyen choisi (calculé par le serveur, commission SASPAY comprise). */
+  readonly maxAmount = signal<number | null>(null);
   readonly quick = computed(() => {
-    const max = this.bal()?.available ?? 0;
+    const max = this.maxAmount() ?? this.bal()?.available ?? 0;
     const list = QUICK.filter(q => q >= this.minAmount && q <= max);
     return list.length ? list : QUICK.slice(0, 3);
   });
@@ -380,14 +400,22 @@ export class PayoutsPage {
   private pendingHolder = '';
   private readonly cardForm = viewChild(CardFormComponent);
   private poll: ReturnType<typeof setInterval> | null = null;
+  private typing: ReturnType<typeof setTimeout> | null = null;
+  private ops = inject(OperationWatcher);
 
   constructor() {
     this.http.get<{ methods: string[] }>(`${environment.apiBase}/payments/methods`).subscribe({
-      next: m => { this.openMethods.set(m.methods); this.method = SHOWN.find(x => m.methods.includes(x)) ?? ''; this.quote(); },
+      next: m => { this.openMethods.set(m.methods); this.method = SHOWN.find(x => m.methods.includes(x)) ?? ''; this.loadMax(); this.quote(); },
       error: () => this.openMethods.set([])
     });
     this.load();
-    inject(DestroyRef).onDestroy(() => this.stopPoll());
+    inject(DestroyRef).onDestroy(() => {
+      this.stopPoll();
+      if (this.typing) { clearTimeout(this.typing); }
+      // Retrait encore en cours : le résultat sera annoncé même après avoir quitté cette page.
+      const t = this.tracked();
+      if (t && (t.status === 'RESERVED' || t.status === 'SENT')) { this.ops.watch('payout', t.reference, t.amount); }
+    });
   }
 
   byId(id: number): Destination | undefined { return this.destinations().find(d => d.id === id); }
@@ -417,7 +445,22 @@ export class PayoutsPage {
   canSend(): boolean { return !!this.method && !this.unavailable().includes(this.method) && this.accountOk() && !!this.fee()?.allowed && this.pin.length >= 4; }
 
   setCode(v: string): void { this.code = (v ?? '').replace(/[^0-9]/g, '').slice(0, 6); }
-  pickMethod(m: string): void { this.method = m; this.quote(); }
+  pickMethod(m: string): void { this.method = m; this.loadMax(); this.quote(); }
+  /** Devis recalculé pendant la saisie (après une courte pause), sans attendre que le champ perde le focus. */
+  amountTyped(): void {
+    if (this.typing) { clearTimeout(this.typing); }
+    this.typing = setTimeout(() => this.quote(), 450);
+  }
+
+  /** Montant maximal retirable par ce moyen : affiché avant même la saisie d'un montant. */
+  loadMax(): void {
+    const m = this.method;
+    if (!m || this.unavailable().includes(m)) { this.maxAmount.set(null); return; }
+    this.http.get<WithdrawalQuote>(`${environment.apiBase}/payouts/fee?method=${m}&amount=${this.minAmount}`).subscribe({
+      next: q => { if (this.method === m) { this.maxAmount.set(q.maxAmount); } },
+      error: () => { if (this.method === m) { this.maxAmount.set(null); } }
+    });
+  }
   setAmount(q: number): void { this.amount = q; this.quote(); }
 
   load(): void {
@@ -439,7 +482,7 @@ export class PayoutsPage {
     }
     this.http.get<WithdrawalQuote>(
       `${environment.apiBase}/payouts/fee?method=${this.method}&amount=${this.amount}`)
-      .subscribe({ next: f => this.fee.set(f), error: e => this.feeError.set(errorMessage(e, this.i18n)) });
+      .subscribe({ next: f => { this.fee.set(f); this.maxAmount.set(f.maxAmount); }, error: e => this.feeError.set(errorMessage(e, this.i18n)) });
   }
 
   /** Étape 1 (ou « Renvoyer le code ») : PIN vérifié par le serveur, puis code envoyé par e-mail. */
@@ -480,6 +523,7 @@ export class PayoutsPage {
         this.resetForm();
         this.follow(p);
         this.load();
+        this.loadMax();
       },
       error: e => { this.busy.set(false); this.code = ''; this.error.set(errorMessage(e, this.i18n)); }
     });
@@ -489,8 +533,9 @@ export class PayoutsPage {
 
   follow(p: PayoutView): void {
     this.tracked.set(p);
+    this.ops.forget(p.reference); // suivi affiché sur cette page
     this.stopPoll();
-    if (this.running(p.status)) { this.poll = setInterval(() => this.refreshPayouts(), POLL_MS); }
+    if (this.running(p.status)) { this.poll = setInterval(() => { if (!document.hidden) { this.refreshPayouts(); } }, POLL_MS); }
     setTimeout(() => document.querySelector('kf-op-tracker')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   }
 
@@ -521,6 +566,7 @@ export class PayoutsPage {
           if (!this.running(fresh.status)) {
             this.stopPoll();
             this.http.get<Balances>(`${environment.apiBase}/wallet/balances`).subscribe({ next: b => this.bal.set(b), error: () => {} });
+            this.loadMax();
             this.http.get<Destination[]>(`${environment.apiBase}/payouts/destinations`).subscribe({ next: d => this.destinations.set(d), error: () => {} });
           }
         }

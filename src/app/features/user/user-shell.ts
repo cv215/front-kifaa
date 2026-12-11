@@ -16,6 +16,8 @@ import { AvatarComponent } from '../../shared/avatar';
 import { PushBannerComponent } from '../../shared/push-ui';
 import { PushService } from '../../core/push.service';
 import { ChatService } from '../../core/chat.service';
+import { OperationWatcher } from '../../core/operation-watcher.service';
+import { OpToasterComponent } from '../../shared/op-toaster';
 
 interface NavItem { key: string; icon: string; link: string; group: 'activity' | 'money' | 'account'; query?: Record<string, string>; badge?: () => number; tone?: 'alert'; match: (url: string) => boolean; }
 
@@ -25,7 +27,7 @@ interface NavItem { key: string; icon: string; link: string; group: 'activity' |
  */
 @Component({
   selector: 'kf-user-shell',
-  imports: [RouterOutlet, RouterLink, IconComponent, TranslatePipe, ThemeToggle, AvatarComponent, BackButtonComponent, PushBannerComponent],
+  imports: [RouterOutlet, RouterLink, IconComponent, TranslatePipe, ThemeToggle, AvatarComponent, BackButtonComponent, PushBannerComponent, OpToasterComponent],
   host: { '[attr.data-space]': 'space()' },
   templateUrl: './user-shell.html',
   styleUrl: './user-shell.css'
@@ -36,6 +38,7 @@ export class UserShell {
   readonly session = inject(SessionService);
   readonly i18n = inject(I18nService);
   readonly data = inject(UserDataService);
+  private readonly ops = inject(OperationWatcher);
   readonly chat = inject(ChatService);
 
   readonly user = this.session.user;
@@ -118,7 +121,7 @@ export class UserShell {
     effect(() => { const code = this.user()?.userCode; if (code && code !== pushFor) { pushFor = code; push.refresh(code); } });
     // Les compteurs suivent les actions faites dans les pages (paiement, expédition…) : rechargés à chaque navigation.
     effect(() => { this.url(); this.sidebarOpen.set(false); this.menu.set(null); });
-    this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => this.data.refresh());
+    this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => this.data.refreshIfStale());
     this.data.refresh();
     // Nouveaux messages : vérifiés chaque minute tant que l'onglet est visible.
     interval(60000).pipe(takeUntilDestroyed()).subscribe(() => { if (!document.hidden) { this.data.refreshUnread(); } });
@@ -176,6 +179,7 @@ export class UserShell {
 
   logout(): void {
     this.data.clear();
+    this.ops.clear();
     this.session.logout();
   }
 

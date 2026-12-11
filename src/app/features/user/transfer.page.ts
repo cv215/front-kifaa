@@ -5,13 +5,15 @@ import { environment } from '../../../environments/environment';
 import { I18nService } from '../../core/i18n.service';
 import { errorMessage, newIdempotencyKey } from '../../core/api';
 import { Page, RecipientView } from '../../core/models';
-import { DateTimePipe, FcfaPipe, TranslatePipe } from '../../shared/pipes';
+import { DateTimePipe, FcfaPipe, TranslatePipe, fcfa } from '../../shared/pipes';
+import { OperationWatcher } from '../../core/operation-watcher.service';
+import { UserDataService } from '../../core/user-data.service';
 import { RecipientCheck } from './recipient-check';
 import { IconComponent } from '../../shared/icon';
 import { RevealToggleComponent } from '../../shared/reveal-toggle';
 
 /** Aperçu du moteur financier : MT, p × MT (p selon le type de l'expéditeur), total débité, montant reçu (jamais SP). */
-interface Preview { recipientCode: string; amount: number; senderFee: number; recipientFee: number; senderTotal: number; recipientNet: number; ratePercent: string; allowed: boolean; refusalReason: string | null; }
+interface Preview { recipientCode: string; amount: number; senderFee: number; recipientFee: number; senderTotal: number; recipientNet: number; ratePercent: string; allowed: boolean; refusalReason: string | null; maxAmount: number; }
 interface TransferView { reference: string; direction: 'IN' | 'OUT'; counterpartyCode: string; amount: number; senderFee: number; recipientFee: number; status: string; createdAt: string; }
 
 /** Parcours de transfert du CDC §12 : destinataire vérifié, montant, frais, récapitulatif, PIN, exécution, reçu. */
@@ -21,7 +23,7 @@ interface TransferView { reference: string; direction: 'IN' | 'OUT'; counterpart
   template: `
     @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
     @if (done(); as t) {
-      <div class="alert alert-success">{{ 'transfer.done' | t: { ref: t.reference } }}</div>
+      <div class="alert alert-success" role="status">{{ 'transfer.doneFull' | t: { amount: (t.amount | fcfa), to: t.counterpartyCode, ref: t.reference } }}</div>
     }
     <div class="grid grid-2">
       <div class="card">
@@ -41,7 +43,12 @@ interface TransferView { reference: string; direction: 'IN' | 'OUT'; counterpart
             <div class="total"><span>{{ 'transfer.received' | t }}</span><span>{{ p.recipientNet | fcfa }}</span></div>
           </div>
           @if (!p.allowed) {
-            <div class="alert alert-warning" role="alert" style="margin-top:1rem">{{ 'errors.TRANSFER_INSUFFICIENT_BALANCE' | t }}</div>
+            <div class="alert alert-warning refused" role="alert" style="margin-top:1rem">
+              @if (p.maxAmount > 0) {
+                <span>{{ 'errors.TRANSFER_INSUFFICIENT_BALANCE' | t: { max: (p.maxAmount | fcfa) } }}</span>
+                <button type="button" class="btn btn-sm" (click)="useMax(p.maxAmount)">{{ 'transfer.useMax' | t: { max: (p.maxAmount | fcfa) } }}</button>
+              } @else { <span>{{ 'errors.TRANSFER_NOTHING_AVAILABLE' | t }}</span> }
+            </div>
           } @else {
           <div class="alert alert-warning" style="margin-top:1rem">{{ 'transfer.irreversible' | t }}</div>
           <div class="field"><label for="pin">{{ 'security.pin' | t }}</label>
@@ -74,6 +81,8 @@ interface TransferView { reference: string; direction: 'IN' | 'OUT'; counterpart
 export class TransferPage {
   private http = inject(HttpClient);
   private i18n = inject(I18nService);
+  private ops = inject(OperationWatcher);
+  private data = inject(UserDataService);
   readonly recipient = signal<RecipientView | null>(null);
   readonly preview = signal<Preview | null>(null);
   readonly previewError = signal<string | null>(null);
@@ -94,8 +103,11 @@ export class TransferPage {
     this.http.get<Page<TransferView>>(`${environment.apiBase}/transfers?size=20`).subscribe({ next: p => this.list.set(p.content), error: () => {} });
   }
 
+  useMax(max: number): void { this.amount = max; this.getPreview(); }
+
   getPreview(): void {
     this.previewError.set(null);
+    this.done.set(null);
     this.idemKey = newIdempotencyKey();
     this.http.post<Preview>(`${environment.apiBase}/transfers/preview`, { recipientCode: this.recipient()!.userCode, amount: this.amount })
       .subscribe({ next: p => this.preview.set(p), error: e => this.previewError.set(errorMessage(e, this.i18n)) });
@@ -107,7 +119,12 @@ export class TransferPage {
     this.http.post<TransferView>(`${environment.apiBase}/transfers`,
       { recipientCode: this.recipient()!.userCode, amount: this.amount, pin: this.pin },
       { headers: { 'Idempotency-Key': this.idemKey } }).subscribe({
-      next: t => { this.busy.set(false); this.done.set(t); this.preview.set(null); this.pin = ''; this.idemKey = newIdempotencyKey(); this.loadList(); },
+      next: t => {
+        this.busy.set(false); this.done.set(t); this.preview.set(null); this.pin = ''; this.idemKey = newIdempotencyKey(); this.loadList();
+        this.data.refresh(); // solde affiché dans le menu
+        this.ops.show('success', this.i18n.t('ops.transfer.okTitle'),
+          this.i18n.t('transfer.doneFull', { amount: fcfa(t.amount, this.i18n.lang()), to: t.counterpartyCode, ref: t.reference }), '/app/wallet');
+      },
       error: e => { this.busy.set(false); this.pin = ''; this.error.set(errorMessage(e, this.i18n)); }
     });
   }

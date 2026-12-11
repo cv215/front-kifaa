@@ -1,6 +1,6 @@
 import { MethodSelectComponent, PayLogoComponent, PayMethodsComponent } from '../../shared/pay-method';
 import { DELIVERY_ICONS, DELIVERY_MODES } from '../../shared/delivery-modes';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -9,6 +9,7 @@ import { environment } from '../../../environments/environment';
 import { SessionService } from '../../core/session.service';
 import { I18nService } from '../../core/i18n.service';
 import { errorMessage, newIdempotencyKey } from '../../core/api';
+import { OperationWatcher } from '../../core/operation-watcher.service';
 import { Page, PaymentView, TxDetail } from '../../core/models';
 import { DateTimePipe, FcfaPipe, TranslatePipe } from '../../shared/pipes';
 import { AvatarComponent } from '../../shared/avatar';
@@ -303,8 +304,17 @@ export class TransactionDetailPage {
   });
   readonly noAction = computed(() => ['COMPLETED', 'REFUNDED', 'CANCELLED', 'REFUSED', 'DISPUTED'].includes(this.d()?.summary.status ?? ''));
 
+  private ops = inject(OperationWatcher);
+  /** Même clé pour tous les essais d'un même paiement (erreur réseau, double clic) : jamais deux débits. */
+  private payKey = newIdempotencyKey();
+
   constructor() {
     queueMicrotask(() => this.load());
+    // Paiement confirmé ou échoué pendant que la page est ouverte : statut de la transaction rechargé.
+    effect(() => {
+      const f = this.ops.finished();
+      if (f?.kind === 'payment' && this.payments().some(p => p.reference === f.reference)) { untracked(() => this.load()); }
+    });
     this.http.get<{ methods: string[] }>(`${environment.apiBase}/payments/methods`).subscribe({
       next: m => { this.methods.set(m.methods); this.method = m.methods[0] ?? ''; }, error: () => {}
     });
@@ -340,9 +350,12 @@ export class TransactionDetailPage {
 
   pay(d: TxDetail): void {
     this.run(this.http.post<PaymentView>(`${environment.apiBase}/payments/transaction`,
-      { transactionId: d.summary.id, method: this.method, payerPhone: this.payerPhone.trim() || null }, { headers: { 'Idempotency-Key': newIdempotencyKey() } }), p => {
+      { transactionId: d.summary.id, method: this.method, payerPhone: this.payerPhone.trim() || null }, { headers: { 'Idempotency-Key': this.payKey } }), p => {
+      this.payKey = newIdempotencyKey();
       this.info.set(p.instructions ?? this.i18n.t('payment.initiated'));
       this.load();
+      // Résultat annoncé dès que le prestataire répond, y compris si l'utilisateur change de page.
+      if (p.status === 'PENDING') { this.ops.watch('payment', p.reference, p.total); }
       // Paiement sur la page de l'opérateur (aucune demande sur le téléphone) : ouverte directement, le bouton
       // « Payer sur la page de l'opérateur » reste dans le tableau des paiements si le navigateur bloque l'ouverture.
       if (p.checkoutUrl) { window.open(p.checkoutUrl, '_blank', 'noopener'); }

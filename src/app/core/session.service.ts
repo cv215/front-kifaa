@@ -127,6 +127,7 @@ export class SessionService {
     this.user.set(null);
     this.mustChangePassword.set(false);
     this.storage(sessionStorage)?.removeItem(REFRESH_KEY);
+    this.storage(sessionStorage)?.removeItem('kf-ops'); // opérations suivies (OperationWatcher) : propres à ce compte
     this.photos.clear();
   }
 
