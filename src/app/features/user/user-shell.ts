@@ -92,7 +92,14 @@ export class UserShell {
     const u = this.user();
     return u?.accountType === 'BUSINESS' ? 'business' : u?.activeMode === 'SUPPLIER' ? 'supplier' : 'client';
   });
-  readonly kycOk = computed(() => this.user()?.kycStatus === 'VERIFIED');
+  /** Client : la photo de profil suffit. Fournisseur : dossier d'identité validé. */
+  readonly kycOk = computed(() => {
+    const u = this.user();
+    return this.space() === 'client' ? !!u?.photoVersion : u?.kycStatus === 'VERIFIED';
+  });
+  readonly kycTitle = computed(() => this.space() === 'client'
+    ? (this.user()?.photoVersion ? 'photo.okTitle' : 'photo.attention')
+    : 'kyc.status.' + (this.user()?.kycStatus ?? 'NONE'));
   readonly copied = signal(false);
   readonly groups = ['activity', 'money', 'account'] as const;
 

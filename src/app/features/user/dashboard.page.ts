@@ -62,11 +62,14 @@ export class DashboardPage {
     if (u && (!u.emailVerified || !u.pinSet)) {
       out.push({ key: 'shell.att.security', subKey: 'shell.att.securitySub', link: '/app/security', icon: 'lock', tone: 'amber' });
     }
-    if (u && u.kycStatus !== 'VERIFIED') {
+    // Client : seule la photo de profil est exigée ; le dossier d'identité ne concerne que le mode fournisseur.
+    const supplier = u?.activeMode === 'SUPPLIER';
+    if (u && supplier && u.kycStatus !== 'VERIFIED') {
       out.push({ key: 'shell.att.identity', subKey: 'kyc.status.' + u.kycStatus, link: '/app/verification', icon: 'idCard', tone: 'amber' });
     }
     if (u && !u.photoVersion) {
-      out.push({ key: 'photo.attention', subKey: 'photo.attentionSub', link: '/app/security', fragment: 'photo', icon: 'camera', tone: 'blue' });
+      out.push({ key: 'photo.attention', subKey: supplier ? 'photo.attentionSub' : 'photo.requiredSub', link: '/app/security',
+        fragment: 'photo', icon: 'camera', tone: supplier ? 'blue' : 'amber' });
     }
     for (const t of this.data.actionsNeeded().slice(0, 3)) {
       const k = actionKey(t)!;

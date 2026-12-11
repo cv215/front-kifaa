@@ -528,7 +528,8 @@ export const FR = {
     tipsTitle: 'Pour une photo réussie', tip1: 'Votre visage bien visible, de face et centré.', tip2: 'Une bonne lumière, sans lunettes de soleil ni filtre.',
     tip3: 'Pour une entreprise : votre logo ou la façade de vos locaux.',
     privacy: 'La photo est stockée chiffrée et n’est montrée qu’aux utilisateurs connectés, par exemple quand ils vérifient votre identifiant KIFAA avant un paiement.',
-    attention: 'Ajoutez votre photo de profil', attentionSub: 'Vos partenaires vous identifieront plus facilement'
+    attention: 'Ajoutez votre photo de profil', attentionSub: 'Vos partenaires vous identifieront plus facilement',
+    requiredSub: 'Obligatoire pour payer, déposer, transférer et retirer', okTitle: 'Photo de profil ajoutée'
   },
   deletion: {
     title: 'Supprimer mon compte', subtitle: 'Confirmation par code e-mail',
@@ -888,7 +889,7 @@ export const FR = {
     INVALID_REFRESH_TOKEN: 'Session expirée. Reconnectez-vous.', PASSWORD_CHANGE_REQUIRED: 'Changement de mot de passe obligatoire.',
     INVALID_CURRENT_PASSWORD: 'Mot de passe actuel incorrect.', PASSWORD_REUSED: 'Le nouveau mot de passe doit être différent.',
     PIN_NOT_SET: 'Définissez d’abord votre PIN financier (Sécurité du compte).', INVALID_PIN: 'PIN incorrect.', PIN_LOCKED: 'PIN temporairement verrouillé.', PIN_TOO_WEAK: 'PIN trop simple.',
-    CONTACT_NOT_VERIFIED: 'Vérifiez d’abord votre adresse e-mail.', PHONE_VERIFICATION_DISABLED: 'Le numéro de téléphone n’a pas besoin d’être vérifié.', KYC_REQUIRED: 'Une vérification d’identité validée est nécessaire.',
+    CONTACT_NOT_VERIFIED: 'Vérifiez d’abord votre adresse e-mail.', PHONE_VERIFICATION_DISABLED: 'Le numéro de téléphone n’a pas besoin d’être vérifié.', KYC_REQUIRED: 'Une vérification d’identité validée est nécessaire.', PROFILE_PHOTO_REQUIRED: 'Ajoutez d’abord votre photo de profil (Sécurité → Photo de profil) pour effectuer cette opération.',
     SUPPLIER_KYC_REQUIRED: 'Une vérification fournisseur validée est nécessaire pour agir en tant que fournisseur.', STAFF_CANNOT_TRANSACT: 'Les comptes du personnel ne peuvent pas effectuer d’opérations financières.',
     COMMISSION_RULE_NOT_VALIDATED: 'Aucun taux validé pour ce type d’opération : elle est indisponible pour le moment.',
     COMMISSION_SPLIT_NOT_DEFINED: 'Le partage des frais n’est pas encore défini pour cette opération.', COMMISSION_SPLIT_INVALID: 'Le partage doit totaliser 100 %.',

@@ -38,7 +38,7 @@
             @if (item.badge && item.badge() > 0) {
               <span class="side-badge" [class.warn]="item.tone === 'alert'">{{ item.badge() }}</span>
             }
-            @if (item.link === '/app/verification' && user()?.kycStatus !== 'VERIFIED') {
+            @if (item.link === '/app/verification' && space() !== 'client' && user()?.kycStatus !== 'VERIFIED') {
               <span class="side-dot" [attr.title]="'kyc.status.' + user()?.kycStatus | t"></span>
             }
           </a>
@@ -63,7 +63,7 @@
           <kf-icon [name]="copied() ? 'check' : 'layers'" [size]="12" />
         </button>
       </span>
-      <span class="kyc" [class.ok]="kycOk()" [attr.title]="'kyc.status.' + user()?.kycStatus | t">
+      <span class="kyc" [class.ok]="kycOk()" [attr.title]="kycTitle() | t">
         <kf-icon [name]="kycOk() ? 'check' : 'alert'" [size]="13" />
       </span>
     </div>

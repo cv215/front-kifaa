@@ -530,7 +530,8 @@ export const EN = {
     tipsTitle: 'For a good photo', tip1: 'Your face clearly visible, front-facing and centred.', tip2: 'Good lighting, no sunglasses or filters.',
     tip3: 'For a business: your logo or your shop front.',
     privacy: 'The photo is stored encrypted and only shown to signed-in users, for example when they check your KIFAA ID before a payment.',
-    attention: 'Add your profile photo', attentionSub: 'Your partners will identify you more easily'
+    attention: 'Add your profile photo', attentionSub: 'Your partners will identify you more easily',
+    requiredSub: 'Required to pay, deposit, transfer and withdraw', okTitle: 'Profile photo added'
   },
   deletion: {
     title: 'Delete my account', subtitle: 'Confirmation by email code',
@@ -890,7 +891,7 @@ export const EN = {
     INVALID_REFRESH_TOKEN: 'Session expired. Please log in again.', PASSWORD_CHANGE_REQUIRED: 'Password change required.',
     INVALID_CURRENT_PASSWORD: 'Current password is incorrect.', PASSWORD_REUSED: 'The new password must be different.',
     PIN_NOT_SET: 'Set your financial PIN first (Account security).', INVALID_PIN: 'Incorrect PIN.', PIN_LOCKED: 'PIN temporarily locked.', PIN_TOO_WEAK: 'PIN too simple.',
-    CONTACT_NOT_VERIFIED: 'Verify your email address first.', PHONE_VERIFICATION_DISABLED: 'The phone number does not need to be verified.', KYC_REQUIRED: 'A validated identity verification is required.',
+    CONTACT_NOT_VERIFIED: 'Verify your email address first.', PHONE_VERIFICATION_DISABLED: 'The phone number does not need to be verified.', KYC_REQUIRED: 'A validated identity verification is required.', PROFILE_PHOTO_REQUIRED: 'Add your profile photo first (Security → Profile photo) to perform this operation.',
     SUPPLIER_KYC_REQUIRED: 'A validated supplier verification is required to act as a supplier.', STAFF_CANNOT_TRANSACT: 'Staff accounts cannot perform financial operations.',
     COMMISSION_RULE_NOT_VALIDATED: 'No validated rate for this operation type: it is unavailable for now.',
     COMMISSION_SPLIT_NOT_DEFINED: 'The fee split is not defined yet for this operation.', COMMISSION_SPLIT_INVALID: 'The split must total 100%.',
