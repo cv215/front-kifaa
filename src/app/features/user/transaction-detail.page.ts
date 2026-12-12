@@ -134,7 +134,10 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
             }
             @case ('receive') {
               <div class="alert alert-warning" style="margin-top:1rem">{{ 'tx.confirmReceiptWarning' | t }}</div>
-              <div class="row"><button class="btn btn-primary" (click)="act('receive', {})" [disabled]="busy()">{{ 'common.confirm' | t }}</button>
+              <div class="field"><label for="pinr">{{ 'security.pin' | t }}</label>
+                <input id="pinr" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="letter-spacing:.3em" [(ngModel)]="pin">
+                <span class="small muted">{{ 'tx.pinHint' | t }}</span></div>
+              <div class="row"><button class="btn btn-primary" (click)="act('receive', { pin })" [disabled]="busy() || pin.length < 4">{{ 'common.confirm' | t }}</button>
                 <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('handover') {
@@ -153,7 +156,10 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
                     <span class="small muted">{{ 'payment.payerPhoneHint' | t }}</span></div>
                 }
               <div class="alert alert-info">{{ 'tx.confirmPay' | t: { total: (d.currentTerms.clientTotal | fcfa) } }}</div>
-              <div class="row"><button class="btn btn-primary" (click)="pay(d)" [disabled]="busy() || !method">{{ 'common.confirm' | t }}</button>
+              <div class="field"><label for="pinp">{{ 'security.pin' | t }}</label>
+                <input id="pinp" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="letter-spacing:.3em" [(ngModel)]="pin">
+                <span class="small muted">{{ 'tx.pinHint' | t }}</span></div>
+              <div class="row"><button class="btn btn-primary" (click)="pay(d)" [disabled]="busy() || !method || pin.length < 4">{{ 'common.confirm' | t }}</button>
                 <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('terms') {
@@ -282,6 +288,8 @@ export class TransactionDetailPage {
   handover = '';
   method = '';
   payerPhone = '';
+  /** PIN financier : demandé pour payer et pour confirmer la réception ; jamais conservé après la requête. */
+  pin = '';
   terms = { amount: 0, description: '', deliveryMode: 'SUPPLIER_DELIVERY', shippingDelayDays: 3 };
 
   readonly isClient = computed(() => this.d()?.summary.myRole === 'CLIENT');
@@ -350,7 +358,7 @@ export class TransactionDetailPage {
 
   pay(d: TxDetail): void {
     this.run(this.http.post<PaymentView>(`${environment.apiBase}/payments/transaction`,
-      { transactionId: d.summary.id, method: this.method, payerPhone: this.payerPhone.trim() || null }, { headers: { 'Idempotency-Key': this.payKey } }), p => {
+      { transactionId: d.summary.id, method: this.method, payerPhone: this.payerPhone.trim() || null, pin: this.pin }, { headers: { 'Idempotency-Key': this.payKey } }), p => {
       this.payKey = newIdempotencyKey();
       this.info.set(p.instructions ?? this.i18n.t('payment.initiated'));
       this.load();
@@ -376,8 +384,8 @@ export class TransactionDetailPage {
     this.error.set(null);
     this.info.set(null);
     obs.subscribe({
-      next: v => { this.busy.set(false); this.pending.set(null); ok(v); },
-      error: e => { this.busy.set(false); this.error.set(errorMessage(e, this.i18n)); this.load(); }
+      next: v => { this.busy.set(false); this.pin = ''; this.pending.set(null); ok(v); },
+      error: e => { this.busy.set(false); this.pin = ''; this.error.set(errorMessage(e, this.i18n)); this.load(); }
     });
   }
 }

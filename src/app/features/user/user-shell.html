@@ -38,9 +38,6 @@
             @if (item.badge && item.badge() > 0) {
               <span class="side-badge" [class.warn]="item.tone === 'alert'">{{ item.badge() }}</span>
             }
-            @if (item.link === '/app/verification' && space() !== 'client' && user()?.kycStatus !== 'VERIFIED') {
-              <span class="side-dot" [attr.title]="'kyc.status.' + user()?.kycStatus | t"></span>
-            }
           </a>
         }
       }
