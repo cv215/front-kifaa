@@ -13,7 +13,7 @@ import { RecipientCheck } from './recipient-check';
 import { MethodSelectComponent } from '../../shared/pay-method';
 import { DELIVERY_ICONS, DELIVERY_MODES } from '../../shared/delivery-modes';
 
-interface Simulation { ratePercent: number; commissionTotal: number; payerFee: number; payeeFee: number; payerTotal: number; payeeNet: number; }
+interface Simulation { ratePercent: number; commissionTotal: number; payerFee: number; payeeFee: number; payerTotal: number; payeeNet: number; clientUnverified?: boolean; supplierUnverified?: boolean; }
 
 /** Création d'une transaction par le client OU le fournisseur, avec récapitulatif des frais avant validation. */
 @Component({
@@ -30,7 +30,7 @@ interface Simulation { ratePercent: number; commissionTotal: number; payerFee: n
             <option value="SUPPLIER">{{ 'tx.roles.SUPPLIER' | t }}</option>
           </select>
         </div>
-        <kf-recipient-check label="tx.counterpartyId" (confirmed)="counterparty.set($event)" />
+        <kf-recipient-check label="tx.counterpartyId" (confirmed)="counterparty.set($event); simulate()" />
         <div class="field">
           <label for="type">{{ 'tx.type' | t }}</label>
           <select id="type" formControlName="type">
@@ -64,12 +64,20 @@ interface Simulation { ratePercent: number; commissionTotal: number; payerFee: n
         @if (sim(); as s) {
           <div class="summary">
             <div><span>{{ 'common.amount' | t }}</span><span>{{ form.value.amount ?? 0 | fcfa }}</span></div>
-            <div><span>{{ 'pricing.commission' | t }} ({{ s.ratePercent }} %)</span><span>{{ s.commissionTotal | fcfa }}</span></div>
+            <div><span>{{ 'pricing.commission' | t }}</span><span>{{ s.commissionTotal | fcfa }}</span></div>
             <div><span>{{ 'tx.clientFee' | t }}</span><span>{{ s.payerFee | fcfa }}</span></div>
             <div><span>{{ 'tx.supplierFee' | t }}</span><span>{{ s.payeeFee | fcfa }}</span></div>
             <div class="total"><span>{{ 'tx.clientPays' | t }}</span><span>{{ s.payerTotal | fcfa }}</span></div>
             <div class="total"><span>{{ 'tx.supplierReceives' | t }}</span><span>{{ s.payeeNet | fcfa }}</span></div>
           </div>
+          @if (s.clientUnverified || s.supplierUnverified) {
+            <div class="alert alert-info" role="note" style="margin-top:1rem">
+              @if (s.clientUnverified) { <div>{{ 'fees.unverifiedClient' | t }}</div> }
+              @if (s.supplierUnverified) { <div>{{ 'fees.unverifiedSupplier' | t }}</div> }
+            </div>
+          } @else if (!counterparty()) {
+            <p class="muted" style="margin-top:.75rem">{{ 'fees.previewNeedsCounterparty' | t }}</p>
+          }
         } @else if (simError()) {
           <div class="alert alert-warning">{{ simError() }}</div>
         } @else {
@@ -125,7 +133,13 @@ export class NewTransactionPage {
     this.confirmStep.set(false);
     const amount = this.form.controls.amount.value;
     if (!amount || amount <= 0) { return; }
-    this.http.post<Simulation>(`${environment.apiBase}/public/fees/simulate`, { category: this.category(), amount }).subscribe({
+    const cp = this.counterparty();
+    const v = this.form.getRawValue();
+    // Avec l'ID de l'autre partie : frais exacts (tarif « documents non validés » compris) ; sinon tarif général.
+    const req = cp
+      ? this.http.post<Simulation>(`${environment.apiBase}/transactions/fee-preview`, { myRole: v.myRole, counterpartyCode: cp.userCode, type: v.type, amount })
+      : this.http.post<Simulation>(`${environment.apiBase}/public/fees/simulate`, { category: this.category(), amount });
+    req.subscribe({
       next: s => this.sim.set(s), error: e => this.simError.set(errorMessage(e, this.i18n))
     });
   }

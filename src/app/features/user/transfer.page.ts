@@ -8,6 +8,7 @@ import { Page, RecipientView } from '../../core/models';
 import { DateTimePipe, FcfaPipe, TranslatePipe, fcfa } from '../../shared/pipes';
 import { OperationWatcher } from '../../core/operation-watcher.service';
 import { UserDataService } from '../../core/user-data.service';
+import { SessionService } from '../../core/session.service';
 import { RecipientCheck } from './recipient-check';
 import { IconComponent } from '../../shared/icon';
 import { RevealToggleComponent } from '../../shared/reveal-toggle';
@@ -42,6 +43,7 @@ interface TransferView { reference: string; direction: 'IN' | 'OUT'; counterpart
             <div class="total"><span>{{ 'transfer.debited' | t }}</span><span>{{ p.senderTotal | fcfa }}</span></div>
             <div class="total"><span>{{ 'transfer.received' | t }}</span><span>{{ p.recipientNet | fcfa }}</span></div>
           </div>
+          @if (session.user()?.kycStatus !== 'VERIFIED') { <p class="muted" style="margin-top:.75rem">{{ 'fees.unverifiedTransfer' | t }}</p> }
           @if (!p.allowed) {
             <div class="alert alert-warning refused" role="alert" style="margin-top:1rem">
               @if (p.maxAmount > 0) {
@@ -83,6 +85,7 @@ export class TransferPage {
   private i18n = inject(I18nService);
   private ops = inject(OperationWatcher);
   private data = inject(UserDataService);
+  readonly session = inject(SessionService);
   readonly recipient = signal<RecipientView | null>(null);
   readonly preview = signal<Preview | null>(null);
   readonly previewError = signal<string | null>(null);

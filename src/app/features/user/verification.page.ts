@@ -27,6 +27,7 @@ const PHOTO_ONLY = ['FACE_PHOTO', 'SELFIE_WITH_ID', 'PREMISES_PHOTO'];
     <p class="privacy"><kf-icon name="lock" [size]="15" />{{ 'kyc.privacy' | t }}</p>
     @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success" role="status">{{ info() }}</div> }
+    @if (session.user()?.kycStatus !== 'VERIFIED') { <div class="alert alert-info" role="note">{{ 'fees.unverifiedNotice' | t }}</div> }
 
     @if (loaded()) {
       <ol class="kyc-steps" [attr.aria-label]="'kyc.progress' | t">
@@ -238,7 +239,7 @@ const PHOTO_ONLY = ['FACE_PHOTO', 'SELFIE_WITH_ID', 'PREMISES_PHOTO'];
 })
 export class VerificationPage {
   private http = inject(HttpClient);
-  private session = inject(SessionService);
+  readonly session = inject(SessionService);
   private i18n = inject(I18nService);
   readonly current = signal<VerificationView | null>(null);
   readonly loaded = signal(false);
