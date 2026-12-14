@@ -190,7 +190,8 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
               @for (p of payments(); track p.reference) {
                 <tr>
                   <td class="mono">{{ p.reference }}</td><td><span style="display:inline-flex;align-items:center;gap:.5rem"><kf-pay-logo [method]="p.method" [size]="24" />{{ 'payment.methods.' + p.method | t }}</span></td><td>{{ p.total | fcfa }}</td>
-                  <td><span class="badge">{{ 'payment.status.' + p.status | t }}</span></td>
+                  <td><span class="badge">{{ 'payment.status.' + p.status | t }}</span>
+                    @if (p.status === 'FAILED') { <div class="small" style="color:var(--danger, #b42318);margin-top:.25rem">{{ 'payment.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div> }</td>
                   <td>
                     @if (p.method === 'SANDBOX' && p.status === 'PENDING') {
                       <span class="small muted">{{ 'payment.simulate' | t }}</span>

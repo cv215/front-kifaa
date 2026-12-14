@@ -18,7 +18,11 @@ export function errorMessage(err: unknown, i18n: I18nService): string {
       const key = 'errors.' + body.code;
       const translated = i18n.t(key, moneyDetails(body.details, i18n));
       // Erreur serveur : la référence permet à l'assistance de retrouver la trace exacte dans les journaux.
-      if (translated !== key) { return body.details?.['reference'] ? `${translated} (${i18n.t('errors.reference')} ${body.details['reference']})` : translated; }
+      if (translated !== key) {
+        // Motif donné par le prestataire de paiement (refus immédiat) : montré tel quel à la personne concernée.
+        const withReason = body.details?.['reason'] ? `${translated} ${i18n.t('errors.reasonLabel')} ${body.details['reason']}` : translated;
+        return body.details?.['reference'] ? `${withReason} (${i18n.t('errors.reference')} ${body.details['reference']})` : withReason;
+      }
       if (body.fieldErrors) {
         return Object.entries(body.fieldErrors).map(([f, m]) => `${f}: ${m}`).join(' · ');
       }

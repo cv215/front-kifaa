@@ -407,7 +407,7 @@ export const FR = {
   payment: {
     soon: 'Bientôt disponible',
     title: 'Paiements', method: 'Moyen de paiement', initiated: 'Paiement initié : en attente de la confirmation du prestataire.',
-    openCheckout: 'Payer sur la page de l’opérateur', checkoutHint: 'Le paiement se fait sur la page sécurisée de l’opérateur, dans un nouvel onglet. Revenez ici ensuite : le statut se met à jour tout seul.',
+    failedReason: 'Le prestataire de paiement a refusé l’opération : {reason}. Aucun montant n’a été débité de votre solde KIFAA.', noReason: 'aucun motif communiqué (demande non validée sur le téléphone, solde Mobile Money insuffisant ou numéro incorrect sont les causes les plus fréquentes)', openCheckout: 'Payer sur la page de l’opérateur', checkoutHint: 'Le paiement se fait sur la page sécurisée de l’opérateur, dans un nouvel onglet. Revenez ici ensuite : le statut se met à jour tout seul.',
     simulate: 'Simulation :', simSuccess: 'Réponse « réussi »', simFail: 'Réponse « échec »', awaitingProvider: 'En attente de votre confirmation sur le téléphone',
     choose: 'Sélectionnez un moyen de paiement', payerPhone: 'Numéro Mobile Money qui paie', payerPhoneHint: 'Vous pouvez payer depuis n’importe quel numéro Mobile Money, le vôtre ou celui d’un proche. Laissez vide pour utiliser le numéro de votre compte. La demande de confirmation arrive sur ce téléphone.',
     noScreenshot: 'Seule la confirmation vérifiée du prestataire valide un paiement. Une capture d’écran n’a aucune valeur.',
@@ -481,6 +481,7 @@ export const FR = {
     follow: 'Suivre', close: 'Fermer le suivi'
   },
   payout: {
+    failedReason: 'Le retrait a échoué : {reason}. Le montant débité a été recrédité sur votre solde disponible.', 
     maxChip: 'Maximum : {max}', useMax: 'Retirer {max}',
     saspayFee: 'Commission SASPAY (déduite)', received: 'Montant reçu', onePercent: 'Retenue de 1 % du solde disponible', balanceAfter: 'Solde disponible après',
     operator: 'Opérateur', toNumber: 'Numéro qui reçoit l’argent', toCard: 'Numéro de la carte', anyNumber: 'Retrait possible vers n’importe quel numéro Mobile Money, le vôtre ou celui d’un proche.', beneficiary: 'Nom du bénéficiaire (facultatif)', beneficiaryPh: 'Ex. : Jean Mbarga', getCode: 'Recevoir le code par e-mail', sendingCode: 'Envoi du code…', codeTitle: 'Code de confirmation', codeSentTo: 'Un code à 6 chiffres vient d’être envoyé à {email}. Saisissez-le pour confirmer le retrait.', codeLabel: 'Code reçu par e-mail', resendCode: 'Renvoyer le code', codeResent: 'Nouveau code envoyé.', edit: 'Modifier', codeHint: 'Ce code n’est valable que pour ce numéro et ce montant, quelques minutes.', recap: 'Récapitulatif', howTitle: 'Comment se passe un retrait', how1: 'Choisissez l’opérateur et le numéro', how1Sub: 'N’importe quel numéro, le vôtre ou celui d’un proche.', how2: 'Validez avec votre PIN', how2Sub: 'Un code de confirmation est alors envoyé sur votre e-mail.', how3: 'Saisissez le code reçu', how3Sub: 'Il confirme le retrait : sans lui, rien n’est envoyé.', how4: 'Suivez l’envoi en direct', how4Sub: 'De 100 % à 0 % restant à envoyer.', emailNote: 'KIFAA ne vous demandera jamais ce code par téléphone ou message : ne le communiquez à personne.',
@@ -912,7 +913,7 @@ export const FR = {
     CANNOT_REFUSE_OWN_PROPOSAL: 'Utilisez « Annuler » pour retirer votre propre proposition.', CANCEL_NOT_ALLOWED: 'Après paiement, l’annulation passe par un litige.',
     DELIVERY_MODE_NOT_AVAILABLE: 'Ce mode de livraison sera disponible ultérieurement.', INVALID_SHIPPING_DELAY: 'Délai d’expédition invalide.',
     CLIENT_ONLY: 'Action réservée au client.', SUPPLIER_ONLY: 'Action réservée au fournisseur.', HANDOVER_CODE_INVALID: 'Code de remise invalide ou expiré.',
-    PROVIDER_REFUSED: 'L’opérateur a refusé la demande. Vérifiez le numéro et le moyen de paiement.', PROVIDER_UNAVAILABLE: 'L’opérateur ne répond pas. Réessayez dans un instant.', NOT_SIMULATED: 'Cette opération passe par l’opérateur : confirmez-la sur le téléphone.', PROFILE_REQUIRED: 'Complétez votre profil (nom et prénom) avant de payer.',
+    reasonLabel: 'Motif :', PROVIDER_REFUSED: 'L’opérateur a refusé la demande. Vérifiez le numéro et le moyen de paiement.', PROVIDER_UNAVAILABLE: 'L’opérateur ne répond pas. Réessayez dans un instant.', NOT_SIMULATED: 'Cette opération passe par l’opérateur : confirmez-la sur le téléphone.', PROFILE_REQUIRED: 'Complétez votre profil (nom et prénom) avant de payer.',
     PAYMENT_ALREADY_PENDING: 'Un paiement est déjà en cours pour cette transaction.', PAYMENT_NOT_FOUND: 'Paiement introuvable.', SANDBOX_DISABLED: 'La simulation n’est pas disponible.',
     DISPUTE_NOT_ALLOWED: 'Un litige ne peut pas être ouvert à ce stade.', DISPUTE_NOT_OPEN: 'Ce litige est déjà décidé.', DISPUTE_NOT_FOUND: 'Litige introuvable.',
     INVALID_SPLIT: 'Répartition invalide.', SEPARATION_OF_DUTIES: 'Séparation des tâches : vous ne pouvez pas valider votre propre demande ou dossier.',

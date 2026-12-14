@@ -408,7 +408,7 @@ export const EN = {
   payment: {
     soon: 'Coming soon',
     title: 'Payments', method: 'Payment method', initiated: 'Payment initiated: awaiting the provider’s confirmation.',
-    openCheckout: 'Pay on the operator’s page', checkoutHint: 'Payment happens on the operator’s secure page, in a new tab. Come back here afterwards: the status updates by itself.',
+    failedReason: 'The payment provider refused the operation: {reason}. Nothing was debited from your KIFAA balance.', noReason: 'no reason given (request not approved on the phone, insufficient Mobile Money balance or wrong number are the most common causes)', openCheckout: 'Pay on the operator’s page', checkoutHint: 'Payment happens on the operator’s secure page, in a new tab. Come back here afterwards: the status updates by itself.',
     simulate: 'Simulation:', simSuccess: '“Succeeded” response', simFail: '“Failed” response', awaitingProvider: 'Awaiting your confirmation on the phone',
     choose: 'Select a payment method', payerPhone: 'Paying Mobile Money number', payerPhoneHint: 'You can pay from any Mobile Money number, yours or a relative’s. Leave empty to use your account number. The confirmation request arrives on that phone.',
     noScreenshot: 'Only the provider’s verified confirmation validates a payment. A screenshot has no value.',
@@ -482,6 +482,7 @@ export const EN = {
     follow: 'Track', close: 'Close tracking'
   },
   payout: {
+    failedReason: 'The payout failed: {reason}. The debited amount was credited back to your available balance.', 
     maxChip: 'Maximum: {max}', useMax: 'Withdraw {max}',
     saspayFee: 'SASPAY fee (deducted)', received: 'Amount received', onePercent: '1% of available balance withheld', balanceAfter: 'Available balance after',
     operator: 'Operator', toNumber: 'Number receiving the money', toCard: 'Card number', anyNumber: 'You can withdraw to any Mobile Money number, yours or a relative’s.', beneficiary: 'Beneficiary name (optional)', beneficiaryPh: 'e.g. Jean Mbarga', getCode: 'Get the code by email', sendingCode: 'Sending the code…', codeTitle: 'Confirmation code', codeSentTo: 'A 6-digit code was just sent to {email}. Enter it to confirm the payout.', codeLabel: 'Code received by email', resendCode: 'Resend the code', codeResent: 'New code sent.', edit: 'Edit', codeHint: 'This code is only valid for this number and amount, for a few minutes.', recap: 'Summary', howTitle: 'How a payout works', how1: 'Choose the operator and number', how1Sub: 'Any number, yours or a relative’s.', how2: 'Confirm with your PIN', how2Sub: 'A confirmation code is then sent to your email.', how3: 'Enter the code you received', how3Sub: 'It confirms the payout: without it, nothing is sent.', how4: 'Track it live', how4Sub: 'From 100% to 0% left to send.', emailNote: 'KIFAA will never ask you for this code by phone or message: never share it.',
@@ -914,7 +915,7 @@ export const EN = {
     CANNOT_REFUSE_OWN_PROPOSAL: 'Use “Cancel” to withdraw your own proposal.', CANCEL_NOT_ALLOWED: 'After payment, cancellation goes through a dispute.',
     DELIVERY_MODE_NOT_AVAILABLE: 'This delivery mode will be available later.', INVALID_SHIPPING_DELAY: 'Invalid shipping time.',
     CLIENT_ONLY: 'Only the client can do this.', SUPPLIER_ONLY: 'Only the supplier can do this.', HANDOVER_CODE_INVALID: 'Invalid or expired handover code.',
-    PROVIDER_REFUSED: 'The operator refused the request. Check the number and payment method.', PROVIDER_UNAVAILABLE: 'The operator is not responding. Please try again shortly.', NOT_SIMULATED: 'This operation goes through the operator: confirm it on the phone.', PROFILE_REQUIRED: 'Complete your profile (first and last name) before paying.',
+    reasonLabel: 'Reason:', PROVIDER_REFUSED: 'The operator refused the request. Check the number and payment method.', PROVIDER_UNAVAILABLE: 'The operator is not responding. Please try again shortly.', NOT_SIMULATED: 'This operation goes through the operator: confirm it on the phone.', PROFILE_REQUIRED: 'Complete your profile (first and last name) before paying.',
     PAYMENT_ALREADY_PENDING: 'A payment is already in progress for this transaction.', PAYMENT_NOT_FOUND: 'Payment not found.', SANDBOX_DISABLED: 'Simulation is not available.',
     DISPUTE_NOT_ALLOWED: 'A dispute cannot be opened at this stage.', DISPUTE_NOT_OPEN: 'This dispute has already been decided.', DISPUTE_NOT_FOUND: 'Dispute not found.',
     INVALID_SPLIT: 'Invalid split.', SEPARATION_OF_DUTIES: 'Separation of duties: you cannot validate your own request or file.',

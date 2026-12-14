@@ -57,6 +57,9 @@ const POLL_MS = 4000;
             <a class="btn btn-primary checkout" [href]="p.checkoutUrl" target="_blank" rel="noopener noreferrer">{{ 'payment.openCheckout' | t }}</a>
             <p class="small muted center">{{ 'payment.checkoutHint' | t }}</p>
           }
+          @if (p.status === 'FAILED') {
+            <div class="alert alert-error" role="alert">{{ 'payment.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div>
+          }
           <div class="row center after">
             <button type="button" class="btn btn-primary" (click)="reset()"><kf-icon name="plus" [size]="15" />{{ 'deposit.another' | t }}</button>
             <a routerLink="/app/wallet" class="btn btn-ghost">{{ 'nav.wallet' | t }}</a>
@@ -141,6 +144,7 @@ const POLL_MS = 4000;
                     <span><strong>{{ 'payment.methods.' + p.method | t }}</strong><small class="sub mono">{{ p.reference }}</small></span></div></td>
                   <td class="muted nowrap">{{ p.createdAt | dt }}</td>
                   <td><span class="pill" [attr.data-tone]="tone(p.status)">{{ 'payment.status.' + p.status | t }}</span>
+                    @if (p.status === 'FAILED' && p.failureReason) { <span class="small muted fail-reason" style="display:block">{{ p.failureReason }}</span> }
                     @if (p.status === 'PENDING' || p.status === 'UNKNOWN') {
                       <button type="button" class="follow" (click)="follow(p)"><kf-icon name="target" [size]="13" />{{ 'track.follow' | t }}</button> }</td>
                   <td class="num nowrap amt">+{{ p.amount | fcfa }}@if (p.fee) { <small class="sub">{{ 'wallet.fee' | t }} {{ p.fee | fcfa }}</small> }</td>

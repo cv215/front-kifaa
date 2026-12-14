@@ -14,7 +14,7 @@ import { OpTrackerComponent } from '../../shared/op-tracker';
 import { CardFormComponent } from '../../shared/card-form';
 
 interface Destination { id: number; method: string; holderName: string; accountMasked: string; verified: boolean; primary: boolean; createdAt: string; }
-interface PayoutView { reference: string; amount: number; fee: number; realAmount: number | null; debited: number | null; status: string; destinationId: number; createdAt: string; }
+interface PayoutView { reference: string; amount: number; fee: number; realAmount: number | null; debited: number | null; status: string; destinationId: number; createdAt: string; failureReason?: string | null; }
 /** Aperçu du moteur financier : MP, commission SASPAY, MR, retenue de 1 % de SD, débit et solde après (jamais SP). */
 interface WithdrawalQuote { amount: number; saspayFee: number; realAmount: number; onePercent: number; debited: number; balanceAfter: number; allowed: boolean; refusalReason: string | null; maxAmount: number; }
 
@@ -57,6 +57,9 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
         @if (tracked(); as p) {
           <kf-op-tracker kind="payout" [status]="p.status" [amount]="p.amount" [method]="methodOf(p)"
                          [reference]="p.reference" [createdAt]="p.createdAt" (closed)="closeTrack()" />
+          @if (p.status === 'FAILED') {
+            <div class="alert alert-error" role="alert">{{ 'payout.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div>
+          }
           <div class="row center after">
             <button type="button" class="btn btn-primary" (click)="closeTrack()"><kf-icon name="plus" [size]="15" />{{ 'payout.request' | t }}</button>
           </div>
@@ -205,6 +208,7 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
                       <small class="sub mono">{{ byId(p.destinationId)?.accountMasked }} {{ p.reference }}</small></span></div></td>
                   <td class="muted nowrap">{{ p.createdAt | dt }}</td>
                   <td><span class="pill" [attr.data-tone]="tone(p.status)">{{ 'payout.status.' + p.status | t }}</span>
+                    @if (p.status === 'FAILED' && p.failureReason) { <span class="small muted fail-reason" style="display:block">{{ p.failureReason }}</span> }
                     @if (running(p.status)) { <button type="button" class="follow" (click)="follow(p)"><kf-icon name="target" [size]="13" />{{ 'track.follow' | t }}</button> }</td>
                   <td class="num nowrap amt">−{{ (p.debited ?? p.amount + p.fee) | fcfa }}@if (p.realAmount !== null) { <small class="sub">{{ 'payout.received' | t }} {{ p.realAmount | fcfa }}</small> } @else if (p.fee) { <small class="sub">{{ 'wallet.fee' | t }} {{ p.fee | fcfa }}</small> }</td>
                 </tr>

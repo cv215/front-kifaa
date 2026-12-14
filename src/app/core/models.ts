@@ -147,6 +147,8 @@ export interface PaymentView {
   total: number; status: string; environment: string; instructions: string | null;
   /** Page de paiement de l'opérateur (Orange Money…) : le client doit l'ouvrir, aucune demande n'arrive sur le téléphone. */
   checkoutUrl: string | null; createdAt: string; confirmedAt: string | null;
+  /** Motif d'échec donné par le prestataire (SasPay), quand il en fournit un. */
+  failureReason?: string | null;
 }
 
 export interface RecipientView { userCode: string; displayName: string; hasPhoto: boolean; accountType: string; }
