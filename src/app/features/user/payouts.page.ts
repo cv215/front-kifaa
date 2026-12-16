@@ -15,8 +15,8 @@ import { CardFormComponent } from '../../shared/card-form';
 
 interface Destination { id: number; method: string; holderName: string; accountMasked: string; verified: boolean; primary: boolean; createdAt: string; }
 interface PayoutView { reference: string; amount: number; fee: number; realAmount: number | null; debited: number | null; status: string; destinationId: number; createdAt: string; failureReason?: string | null; }
-/** Aperçu du moteur financier : MP, commission SASPAY, MR, retenue de 1 % de SD, débit et solde après (jamais SP). */
-interface WithdrawalQuote { amount: number; saspayFee: number; realAmount: number; onePercent: number; debited: number; balanceAfter: number; allowed: boolean; refusalReason: string | null; maxAmount: number; }
+/** Aperçu du moteur financier : MP, commission Notch Pay, MR, retenue de 1 % de SD, débit et solde après (jamais SP). */
+interface WithdrawalQuote { amount: number; providerFee: number; realAmount: number; onePercent: number; debited: number; balanceAfter: number; allowed: boolean; refusalReason: string | null; maxAmount: number; }
 
 /** Montants proposés en un clic (raccourcis de saisie, sans effet sur les règles). */
 const QUICK = [5000, 10000, 25000, 50000, 100000];
@@ -136,7 +136,7 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
                   <span>{{ 'payment.methods.' + method | t }} @if (displayAccount()) { <span class="mono">{{ displayAccount() }}</span> }</span></div>
                 <div class="summary">
                   <div><span>{{ 'payout.sent' | t }}</span><span>{{ f.amount | fcfa }}</span></div>
-                  <div><span>{{ 'payout.saspayFee' | t }}</span><span>−{{ f.saspayFee | fcfa }}</span></div>
+                  <div><span>{{ 'payout.providerFee' | t }}</span><span>−{{ f.providerFee | fcfa }}</span></div>
                   <div><span>{{ 'payout.received' | t }}</span><span>{{ f.realAmount | fcfa }}</span></div>
                   @if (f.allowed) {
                     <div><span>{{ 'payout.onePercent' | t }}</span><span>{{ f.onePercent | fcfa }}</span></div>
@@ -384,7 +384,7 @@ export class PayoutsPage {
   readonly loaded = computed(() => this.openMethods() !== null);
   readonly unavailable = computed(() => { const o = this.openMethods(); return o ? SHOWN.filter(m => !o.includes(m)) : []; });
   readonly doneCount = computed(() => this.payouts().filter(p => p.status === 'CONFIRMED').length);
-  /** Plus grand retrait possible par le moyen choisi (calculé par le serveur, commission SASPAY comprise). */
+  /** Plus grand retrait possible par le moyen choisi (calculé par le serveur, commission Notch Pay comprise). */
   readonly maxAmount = signal<number | null>(null);
   readonly quick = computed(() => {
     const max = this.maxAmount() ?? this.bal()?.available ?? 0;

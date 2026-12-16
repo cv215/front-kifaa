@@ -52,7 +52,14 @@ const POLL_MS = 4000;
         @if (tracked(); as p) {
           <kf-op-tracker kind="deposit" [status]="p.status" [amount]="p.amount" [method]="p.method" [reference]="p.reference"
                          [createdAt]="p.createdAt" [phone]="isPhone(p.method)" (closed)="reset()" />
-          @if (p.instructions && p.status === 'PENDING') { <p class="instr"><kf-icon name="smartphone" [size]="16" />{{ p.instructions }}</p> }
+          @if (p.ussdCode && p.status === 'PENDING') {
+            <div class="confirm" role="status">
+              <p class="c-main"><kf-icon name="smartphone" [size]="18" /><span>{{ 'payment.confirmOnPhone' | t }}</span></p>
+              <p class="c-alt">{{ 'payment.noPrompt' | t }}</p>
+              <a class="ussd" [href]="ussdLink(p.ussdCode)" [attr.aria-label]="'payment.dial' | t: { code: p.ussdCode }">{{ p.ussdCode }}</a>
+              <p class="c-alt">{{ 'payment.noPromptThen' | t }}</p>
+            </div>
+          } @else if (p.instructions && p.status === 'PENDING') { <p class="instr"><kf-icon name="smartphone" [size]="16" />{{ p.instructions }}</p> }
           @if (p.checkoutUrl && p.status === 'PENDING') {
             <a class="btn btn-primary checkout" [href]="p.checkoutUrl" target="_blank" rel="noopener noreferrer">{{ 'payment.openCheckout' | t }}</a>
             <p class="small muted center">{{ 'payment.checkoutHint' | t }}</p>
@@ -75,6 +82,7 @@ const POLL_MS = 4000;
               <div class="phone"><kf-icon name="smartphone" [size]="18" />
                 <input id="dn" name="dn" type="tel" inputmode="tel" autocomplete="tel" [(ngModel)]="payerPhone" placeholder="+2376XXXXXXXX"
                        aria-describedby="dn-hint"></div>
+              @if (wrongOperator()) { <span class="field-error" role="alert">{{ 'payment.wrongOperator' | t }}</span> }
               <span id="dn-hint" class="small muted hint-t">{{ 'payment.payerPhoneHint' | t }}</span>
             } @else if (method === 'CARD') {
               <p class="step"><span>2</span>{{ 'card.title' | t }}</p>
@@ -218,6 +226,15 @@ const POLL_MS = 4000;
     .checkout { display: flex; width: 100%; justify-content: center; margin: .9rem 0 .3rem; }
     .instr { display: flex; gap: .5rem; align-items: flex-start; margin: .9rem 0 0; padding: .7rem .9rem; border-radius: 12px;
       background: var(--amber-50); color: var(--amber-700); font-size: .86rem; }
+    .confirm { margin: .9rem 0 0; padding: .9rem 1rem; border-radius: 14px; background: var(--amber-50); color: var(--amber-700); text-align: center; }
+    .confirm p { margin: 0; }
+    .c-main { display: flex; gap: .5rem; align-items: flex-start; text-align: left; font-weight: 700; font-size: .92rem; }
+    .c-main kf-icon { flex: none; margin-top: .1rem; }
+    .c-alt { font-size: .84rem; line-height: 1.45; }
+    .c-main + .c-alt { margin-top: .7rem; }
+    .ussd { display: inline-block; margin: .5rem 0; padding: .5rem 1.2rem; border-radius: 12px; background: var(--surface, #fff); color: var(--ink-900);
+      border: 1px solid currentColor; font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; letter-spacing: .04em; text-decoration: none; }
+    .ussd:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
     .after { margin-top: 1rem; }
     .follow { display: inline-flex; align-items: center; gap: .25rem; margin-left: .4rem; padding: .2rem .55rem; border-radius: 999px;
       border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line)); background: var(--brand-50); color: var(--brand);
@@ -308,6 +325,13 @@ export class DepositPage {
   }
 
   needsPhone(): boolean { return PHONE_METHODS.includes(this.method); }
+  /** Le lien ouvre le clavier d'appel avec le code déjà saisi (sans effet sur ordinateur). */
+  ussdLink(code: string): string { return 'tel:' + encodeURIComponent(code); }
+  /** Numéro manifestement de l'autre opérateur (67… = MTN, 69… = Orange) : la demande n'arriverait jamais. */
+  wrongOperator(): boolean {
+    const n = this.payerPhone.replace(/\D/g, '').replace(/^(00)?237/, '');
+    return (this.method === 'MTN_MOMO' && n.startsWith('69')) || (this.method === 'ORANGE_MONEY' && n.startsWith('67'));
+  }
   isPhone(m: string): boolean { return PHONE_METHODS.includes(m); }
   isOff(m: string): boolean { return this.unavailable().includes(m); }
 
@@ -325,7 +349,7 @@ export class DepositPage {
         if (t) {
           const fresh = list.find(x => x.reference === t.reference);
           if (fresh) {
-            this.tracked.set({ ...fresh, instructions: fresh.instructions ?? t.instructions, checkoutUrl: fresh.checkoutUrl ?? (fresh.status === 'PENDING' ? t.checkoutUrl : null) });
+            this.tracked.set({ ...fresh, instructions: fresh.instructions ?? t.instructions, ussdCode: fresh.status === 'PENDING' ? (t.ussdCode ?? fresh.ussdCode) : null, checkoutUrl: fresh.checkoutUrl ?? (fresh.status === 'PENDING' ? t.checkoutUrl : null) });
             if (fresh.status !== 'PENDING' && fresh.status !== 'UNKNOWN') { this.stopPoll(); }
           }
         }

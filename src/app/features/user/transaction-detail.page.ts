@@ -200,7 +200,7 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
                     }
                     @if (p.status === 'PENDING' && p.checkoutUrl) {
                       <a class="btn btn-sm btn-primary" [href]="p.checkoutUrl" target="_blank" rel="noopener noreferrer">{{ 'payment.openCheckout' | t }}</a>
-                    } @else if (p.status === 'PENDING' && p.method !== 'SANDBOX') { <span class="small muted">{{ 'payment.awaitingProvider' | t }}</span> }
+                    } @else if (p.status === 'PENDING' && p.method !== 'SANDBOX') { <span class="small muted">{{ p.ussdCode ? ('payment.confirmWithCode' | t: { code: p.ussdCode }) : ('payment.awaitingProvider' | t) }}</span> }
                   </td>
                 </tr>
               }
@@ -361,7 +361,7 @@ export class TransactionDetailPage {
     this.run(this.http.post<PaymentView>(`${environment.apiBase}/payments/transaction`,
       { transactionId: d.summary.id, method: this.method, payerPhone: this.payerPhone.trim() || null, pin: this.pin }, { headers: { 'Idempotency-Key': this.payKey } }), p => {
       this.payKey = newIdempotencyKey();
-      this.info.set(p.instructions ?? this.i18n.t('payment.initiated'));
+      this.info.set(p.ussdCode ? this.i18n.t('payment.confirmWithCode', { code: p.ussdCode }) : p.instructions ?? this.i18n.t('payment.initiated'));
       this.load();
       // Résultat annoncé dès que le prestataire répond, y compris si l'utilisateur change de page.
       if (p.status === 'PENDING') { this.ops.watch('payment', p.reference, p.total); }

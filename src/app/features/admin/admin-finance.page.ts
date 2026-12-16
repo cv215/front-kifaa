@@ -55,9 +55,9 @@ type Action = 'submit' | 'approve' | 'reject' | 'activate';
       <header class="panel-head"><div><h3>{{ 'finance.formulas' | t }}</h3><p>{{ 'finance.formulasSub' | t }}</p></div></header>
       <div class="formulas">
         <article><h4>{{ 'finance.deposit' | t }}</h4>
-          <code>CP = 0</code><code>SD = SD + {{ 'finance.depositAmount' | t }}</code><code>SP = SP + {{ 'finance.afterSaspay' | t }}</code></article>
+          <code>CP = 0</code><code>SD = SD + {{ 'finance.depositAmount' | t }}</code><code>SP = SP + {{ 'finance.afterProvider' | t }}</code></article>
         <article><h4>{{ 'finance.withdrawal' | t }}</h4>
-          <code>MR = MP − {{ 'finance.saspayFee' | t }}</code>
+          <code>MR = MP − {{ 'finance.providerFee' | t }}</code>
           <code>A : SP − MR &lt; 0 → {{ 'finance.refused' | t }}</code>
           <code>B : SD = SD − (MR + 1/100 × SD) ; SP = SP − MR ; CP = SP − SD {{ 'finance.ifPositive' | t }}</code>
           <code>C : SP − MR = 0 → SD = 0 ; SP = 0 ; CP = 0</code></article>
@@ -156,20 +156,20 @@ type Action = 'submit' | 'approve' | 'reject' | 'activate';
             @if (filtered()) { <button class="btn btn-ghost" type="button" (click)="clearLookup()">{{ 'finance.allOps' | t }}</button> }
             @if (bal(); as b) {
               <div class="bal"><span>SD <b>{{ b.sd | fcfa }}</b></span><span>SP <b>{{ b.sp | fcfa }}</b></span>
-                <span class="muted">{{ 'finance.uncovered' | t }} {{ b.uncoveredSaspayFees | fcfa }}</span></div>
+                <span class="muted">{{ 'finance.uncovered' | t }} {{ b.uncoveredProviderFees | fcfa }}</span></div>
             }
           </form>
         }
         <table class="adm-table small">
           <thead><tr><th>{{ 'common.date' | t }}</th><th>{{ 'finance.type' | t }}</th><th>{{ 'tx.reference' | t }}</th><th class="num">{{ 'common.amount' | t }}</th>
-            <th class="num">SASPAY</th><th class="num">{{ 'finance.debited' | t }}</th><th class="num">CP</th><th>SD</th><th>SP</th><th>{{ 'common.status' | t }}</th></tr></thead>
+            <th class="num">Notch Pay</th><th class="num">{{ 'finance.debited' | t }}</th><th class="num">CP</th><th>SD</th><th>SP</th><th>{{ 'common.status' | t }}</th></tr></thead>
           <tbody>
             @for (o of ops(); track o['id']) {
               <tr><td class="nowrap">{{ str(o['created_at']) | dt }}</td>
                 <td>{{ 'finance.op.' + o['operation_type'] | t }}@if (o['scenario']) { · {{ o['scenario'] }} }</td>
                 <td><span class="ref">{{ o['reference'] }}</span><div class="muted">#{{ o['user_id'] }}@if (o['counterparty_id']) { → #{{ o['counterparty_id'] }} }</div></td>
                 <td class="num">{{ num(o['initial_amount']) | fcfa }}</td>
-                <td class="num">{{ o['saspay_fee'] !== null ? (num(o['saspay_fee']) | fcfa) : '—' }}</td>
+                <td class="num">{{ o['provider_fee'] !== null ? (num(o['provider_fee']) | fcfa) : '—' }}</td>
                 <td class="num">{{ o['debited_amount'] !== null ? (num(o['debited_amount']) | fcfa) : '—' }}</td>
                 <td class="num">{{ o['kifaa_commission'] !== null ? (num(o['kifaa_commission']) | fcfa) : '—' }}</td>
                 <td class="nowrap">{{ o['sd_before'] ?? '—' }} → {{ o['sd_after'] ?? '—' }}</td>
@@ -244,7 +244,7 @@ export class AdminFinancePage {
   readonly error = signal<string | null>(null);
   readonly info = signal<string | null>(null);
   readonly canReadSp = this.session.hasPermission('FINANCE_REAL_BALANCE_READ');
-  readonly bal = signal<{ sd: number; sp: number; uncoveredSaspayFees: number } | null>(null);
+  readonly bal = signal<{ sd: number; sp: number; uncoveredProviderFees: number } | null>(null);
   readonly filtered = signal(false);
   userId: number | null = null;
   readonly active = computed(() => this.versions().find(v => v.status === 'ACTIVE') ?? null);
@@ -273,7 +273,7 @@ export class AdminFinancePage {
     const id = Number(this.userId);
     if (!id || id < 1) { return; }
     this.clear();
-    this.http.get<{ sd: number; sp: number; uncoveredSaspayFees: number }>(`${this.base}/users/${id}/balances`)
+    this.http.get<{ sd: number; sp: number; uncoveredProviderFees: number }>(`${this.base}/users/${id}/balances`)
       .subscribe({ next: b => this.bal.set(b), error: e => this.error.set(errorMessage(e, this.i18n)) });
     this.http.get<Op[]>(`${this.base}/operations?limit=50&userId=${id}`).subscribe({ next: o => { this.ops.set(o); this.filtered.set(true); }, error: () => {} });
   }
