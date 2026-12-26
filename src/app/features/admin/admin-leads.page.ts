@@ -23,7 +23,7 @@ type Filter = 'toContact' | 'toConfirm' | 'registered' | 'optedOut' | 'all';
   selector: 'kf-admin-leads',
   imports: [FormsModule, TranslatePipe, DateTimePipe, IconComponent, ConfirmDialogComponent],
   template: `
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @if (notice()) { <div class="alert alert-success">{{ notice() }}</div> }
     <div class="alert alert-info"><kf-icon name="lock" [size]="16" /><span>{{ 'admin.leads.privacy' | t }}</span></div>
 
@@ -75,12 +75,12 @@ type Filter = 'toContact' | 'toConfirm' | 'registered' | 'optedOut' | 'all';
                 </td>
                 <td class="actions">
                   @if (l.consentWhatsapp && l.phone && !l.optedOutAt && !l.registered) {
-                    <button class="btn btn-sm btn-ghost" (click)="openWhatsapp(l)"><kf-icon name="message" [size]="14" />WhatsApp</button> }
+                    <button class="btn btn-sm btn-outline-primary" (click)="openWhatsapp(l)"><kf-icon name="message" [size]="14" />WhatsApp</button> }
                   @if (l.consentEmail && l.email && !l.emailConfirmedAt && !l.registered) {
-                    <button class="btn btn-sm btn-ghost" (click)="resendConfirmation(l)" [disabled]="busy()" [attr.title]="'admin.leads.resendHint' | t">
+                    <button class="btn btn-sm btn-outline-primary" (click)="resendConfirmation(l)" [disabled]="busy()" [attr.title]="'admin.leads.resendHint' | t">
                       <kf-icon name="send" [size]="14" />{{ 'admin.leads.resend' | t }}</button> }
-                  @if (!l.optedOutAt) { <button class="btn btn-sm btn-ghost" (click)="ask('optOut', l)">{{ 'admin.leads.optOutBtn' | t }}</button> }
-                  <button class="btn btn-sm btn-ghost danger-txt" (click)="ask('delete', l)" [attr.aria-label]="'admin.leads.delete' | t"><kf-icon name="trash" [size]="14" /></button>
+                  @if (!l.optedOutAt) { <button class="btn btn-sm btn-outline-primary" (click)="ask('optOut', l)">{{ 'admin.leads.optOutBtn' | t }}</button> }
+                  <button class="btn btn-sm btn-outline-primary danger-txt" (click)="ask('delete', l)" [attr.aria-label]="'admin.leads.delete' | t"><kf-icon name="trash" [size]="14" /></button>
                 </td>
               </tr>
             } @empty {

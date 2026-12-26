@@ -17,14 +17,14 @@ import { TranslatePipe } from '../../shared/pipes';
   template: `
     <div class="field">
       <label for="rc">{{ label() | t }}</label>
-      <div class="row">
+      <div class="d-flex flex-wrap align-items-center gap-2">
         <input id="rc" [(ngModel)]="code" placeholder="KFXXXXXXXX" style="flex:1;text-transform:uppercase" (input)="reset()">
-        <button type="button" class="btn btn-navy" (click)="lookup()" [disabled]="!code || busy()">{{ 'transfer.check' | t }}</button>
+        <button type="button" class="btn btn-outline-primary" (click)="lookup()" [disabled]="!code || busy()">{{ 'transfer.check' | t }}</button>
       </div>
     </div>
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @if (found(); as r) {
-      <div class="card row" style="border:2px solid var(--emerald-500)">
+      <div class="card card-body d-flex flex-wrap align-items-center gap-2" style="border:2px solid var(--emerald-500)">
         @if (photoUrl()) { <img [src]="photoUrl()" alt="" width="64" height="64" style="border-radius:50%;object-fit:cover"> }
         <div><strong>{{ r.displayName }}</strong><div class="mono small">{{ r.userCode }}</div>
           <div class="hint">{{ 'transfer.verifyIdentity' | t }}</div></div>

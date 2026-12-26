@@ -28,7 +28,7 @@ interface Step { key: string; done: boolean; current: boolean; }
   imports: [FormsModule, TranslatePipe, IconComponent, DeliveryProofsComponent],
   template: `
     @let d = tx();
-    <section class="card delivery">
+    <section class="card card-body delivery">
       <header class="dh">
         <span class="mode-ico" [attr.data-mode]="mode()"><kf-icon [name]="modeIcon()" [size]="22" /></span>
         <div class="dh-t">
@@ -46,7 +46,7 @@ interface Step { key: string; done: boolean; current: boolean; }
         }
       </ol>
 
-      @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+      @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
 
       <!-- ===== Fournisseur ===== -->
       @if (isSupplier()) {
@@ -65,7 +65,7 @@ interface Step { key: string; done: boolean; current: boolean; }
           </div>
           <div class="field"><label for="trk">{{ 'proof.sup.tracking' | t }}</label>
             <input id="trk" [(ngModel)]="note" maxlength="500" [placeholder]="'proof.sup.trackingPh' | t"></div>
-          <div class="row">
+          <div class="d-flex flex-wrap align-items-center gap-2">
             <button class="btn btn-primary" (click)="post('ship', { note: note || null })" [disabled]="busy() || !shipReady()">
               <kf-icon name="truck" [size]="16" />{{ 'tx.ship' | t }}</button>
             @if (!shipReady()) { <span class="small muted">{{ 'proof.sup.needBoth' | t }}</span> }
@@ -80,7 +80,7 @@ interface Step { key: string; done: boolean; current: boolean; }
               <div class="field"><label for="arr">{{ 'proof.sup.arrivalMsg' | t }}</label>
                 <textarea id="arr" rows="2" maxlength="500" [(ngModel)]="arrivalNote" [placeholder]="'proof.sup.arrivalPh' | t"></textarea></div>
               <div class="pick-row">
-                <label class="btn btn-ghost pick"><input type="file" accept="image/jpeg,image/png,image/webp" (change)="stage($event, 'ARRIVAL')" />
+                <label class="btn btn-outline-primary pick"><input type="file" accept="image/jpeg,image/png,image/webp" (change)="stage($event, 'ARRIVAL')" />
                   <kf-icon name="camera" [size]="16" />{{ staged()?.kind === 'ARRIVAL' ? ('proof.changePhoto' | t) : ('proof.sup.arrivalPhoto' | t) }}</label>
                 @if (staged()?.kind === 'ARRIVAL') { <img class="preview" [src]="staged()!.url" alt="" /> }
               </div>
@@ -97,7 +97,7 @@ interface Step { key: string; done: boolean; current: boolean; }
             <h3><kf-icon name="handshake" [size]="18" />{{ 'proof.sup.withClientTitle' | t }}</h3>
             <p class="small muted">{{ 'proof.sup.withClientLead' | t }}</p>
             <div class="pick-row">
-              <label class="btn btn-ghost pick"><input type="file" accept="image/jpeg,image/png,image/webp" (change)="stage($event, 'WITH_CLIENT')" />
+              <label class="btn btn-outline-primary pick"><input type="file" accept="image/jpeg,image/png,image/webp" (change)="stage($event, 'WITH_CLIENT')" />
                 <kf-icon name="camera" [size]="16" />{{ staged()?.kind === 'WITH_CLIENT' ? ('proof.changePhoto' | t) : ('proof.sup.withClientPhoto' | t) }}</label>
               @if (staged()?.kind === 'WITH_CLIENT') { <img class="preview" [src]="staged()!.url" alt="" /> }
             </div>
@@ -112,7 +112,7 @@ interface Step { key: string; done: boolean; current: boolean; }
           <div class="box alt">
             <h3><kf-icon name="bell" [size]="18" />{{ 'proof.sup.askTitle' | t }}</h3>
             <p class="small muted">{{ (handMode() ? 'proof.sup.askLeadHand' : 'proof.sup.askLead') | t }}</p>
-            <button class="btn btn-ghost" (click)="post('request-receipt', {})" [disabled]="busy()"><kf-icon name="send" [size]="16" />{{ 'proof.sup.askBtn' | t }}</button>
+            <button class="btn btn-outline-primary" (click)="post('request-receipt', {})" [disabled]="busy()"><kf-icon name="send" [size]="16" />{{ 'proof.sup.askBtn' | t }}</button>
             @if (lastAsk()) { <span class="small muted"> {{ 'proof.sup.asked' | t }}</span> }
           </div>
         }
@@ -138,7 +138,7 @@ interface Step { key: string; done: boolean; current: boolean; }
     .dh h2 { margin: 0; }
     .dh small { color: var(--ink-500); }
     .mode-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none;
-      background: var(--brand-50, #E6F4EF); color: var(--brand); }
+      background: var(--brand-50, #e2e8f3); color: var(--brand); }
     .mode-ico[data-mode="IMPORT"], .mode-ico[data-mode="SHIPPING"] { background: var(--blue-50); color: var(--blue-700); }
     .dsteps { list-style: none; margin: 0; padding: 0; display: flex; gap: .4rem; flex-wrap: wrap; counter-reset: s; }
     .dsteps li { flex: 1 1 140px; display: flex; align-items: center; gap: .5rem; padding: .55rem .7rem; border-radius: 12px;
@@ -155,7 +155,7 @@ interface Step { key: string; done: boolean; current: boolean; }
     .slot { position: relative; display: flex; align-items: center; gap: .7rem; padding: .85rem; border: 1.5px dashed var(--line);
       border-radius: 14px; cursor: pointer; background: var(--surface); transition: border-color .15s, background .15s; }
     .slot:hover, .slot:focus-within { border-color: var(--brand); }
-    .slot.ok { border-style: solid; border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); background: var(--brand-50, #E6F4EF); }
+    .slot.ok { border-style: solid; border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); background: var(--brand-50, #e2e8f3); }
     .slot.busy { opacity: .7; cursor: progress; }
     .slot input, .pick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
     .s-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--bg); color: var(--ink-600); }

@@ -15,12 +15,12 @@ import { IconComponent } from '../../shared/icon';
         @case ('done') {
           <span class="ico ok"><kf-icon name="check" [size]="26" /></span>
           <h1>{{ 'unsub.doneTitle' | t }}</h1><p>{{ 'unsub.doneText' | t }}</p>
-          <a routerLink="/" class="btn btn-ghost">{{ 'site.backHome' | t }}</a>
+          <a routerLink="/" class="btn btn-outline-primary">{{ 'site.backHome' | t }}</a>
         }
         @case ('invalid') {
           <span class="ico bad"><kf-icon name="alert" [size]="26" /></span>
           <h1>{{ 'unsub.invalidTitle' | t }}</h1><p>{{ 'unsub.invalidText' | t }}</p>
-          <a routerLink="/contact" class="btn btn-ghost">{{ 'nav.contact' | t }}</a>
+          <a routerLink="/contact" class="btn btn-outline-primary">{{ 'nav.contact' | t }}</a>
         }
         @default {
           <span class="ico"><kf-icon name="bell" [size]="26" /></span>
@@ -35,8 +35,8 @@ import { IconComponent } from '../../shared/icon';
     h1 { font-size: 1.4rem; margin: 1rem 0 .4rem; }
     p { color: var(--ink-500); margin: 0 0 1.3rem; }
     .ico { width: 58px; height: 58px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--bg); color: var(--brand); }
-    .ok { background: #22a35a; color: #fff; }
-    .bad { background: #fdecea; color: #c0392b; }
+    .ok { background: #198754; color: #fff; }
+    .bad { background: #f8d7da; color: #dc3545; }
   `
 })
 export class UnsubscribePage {
@@ -75,7 +75,7 @@ export class UnsubscribePage {
         @case ('invalid') {
           <span class="ico bad"><kf-icon name="alert" [size]="26" /></span>
           <h1>{{ 'optin.invalidTitle' | t }}</h1><p>{{ 'optin.invalidText' | t }}</p>
-          <a routerLink="/" class="btn btn-ghost">{{ 'site.backHome' | t }}</a>
+          <a routerLink="/" class="btn btn-outline-primary">{{ 'site.backHome' | t }}</a>
         }
         @default {
           <span class="ico"><kf-icon name="send" [size]="26" /></span>
@@ -92,8 +92,8 @@ export class UnsubscribePage {
     p { color: var(--ink-500); margin: 0 0 1.3rem; }
     .small { font-size: .8rem; margin: 1.2rem 0 0; }
     .ico { width: 58px; height: 58px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--bg); color: var(--brand); }
-    .ok { background: #22a35a; color: #fff; }
-    .bad { background: #fdecea; color: #c0392b; }
+    .ok { background: #198754; color: #fff; }
+    .bad { background: #f8d7da; color: #dc3545; }
   `
 })
 export class ConfirmEmailPage {

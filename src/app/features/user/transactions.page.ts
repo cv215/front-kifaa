@@ -35,7 +35,7 @@ const FILTERS: Filter[] = ['all', 'pending', 'active', 'delivery', 'done', 'disp
           <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="'shell.search' | t" />
         </label>
       </div>
-      @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+      @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
 
       @if (loaded() && rows().length === 0) {
         <div class="empty-state">
@@ -75,8 +75,8 @@ const FILTERS: Filter[] = ['all', 'pending', 'active', 'delivery', 'done', 'disp
           <nav class="pager" aria-label="Pagination">
             <span>{{ pageNo() + 1 }} / {{ page()?.totalPages }}</span>
             <span class="btns">
-              <button class="btn btn-ghost btn-sm" [disabled]="pageNo() === 0" (click)="load(pageNo() - 1)">{{ 'shell.prev' | t }}</button>
-              <button class="btn btn-ghost btn-sm" [disabled]="pageNo() + 1 >= (page()?.totalPages ?? 0)" (click)="load(pageNo() + 1)">{{ 'shell.next' | t }}</button>
+              <button class="btn btn-outline-primary btn-sm" [disabled]="pageNo() === 0" (click)="load(pageNo() - 1)">{{ 'shell.prev' | t }}</button>
+              <button class="btn btn-outline-primary btn-sm" [disabled]="pageNo() + 1 >= (page()?.totalPages ?? 0)" (click)="load(pageNo() + 1)">{{ 'shell.next' | t }}</button>
             </span>
           </nav>
         }
@@ -88,7 +88,7 @@ const FILTERS: Filter[] = ['all', 'pending', 'active', 'delivery', 'done', 'disp
     .chips { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1; }
     .chip { display: inline-flex; align-items: center; padding: .45rem .85rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
       font-size: .8rem; font-weight: 500; color: var(--ink-600); text-decoration: none; transition: all .15s; }
-    .chip:hover { color: var(--ink-900); border-color: #C3D4CD; }
+    .chip:hover { color: var(--ink-900); border-color: #a9b8d6; }
     .chip.on { background: var(--ink-900); border-color: var(--ink-900); color: var(--surface); font-weight: 600; }
     .search { position: relative; flex: 0 1 300px; min-width: 220px; }
     .search kf-icon { position: absolute; left: .8rem; top: 50%; translate: 0 -50%; color: var(--ink-400); pointer-events: none; }

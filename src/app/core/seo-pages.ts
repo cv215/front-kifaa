@@ -40,6 +40,22 @@ export const SEO_PAGES: SeoPage[] = [
     }
   },
   {
+    path: 'features', index: true, priority: 0.7,
+    title: { fr: 'Fonctionnalités : paiement protégé, Mobile Money, suivi | KIFAA', en: 'Features: protected payment, Mobile Money, tracking | KIFAA' },
+    description: {
+      fr: 'Paiement bloqué jusqu’à la réception, portefeuille MTN Mobile Money et Orange Money, suivi de livraison, litiges encadrés et code PIN : les outils de KIFAA.',
+      en: 'Payment held until receipt, MTN Mobile Money and Orange Money wallet, delivery tracking, supervised disputes and PIN code: the KIFAA toolkit.'
+    }
+  },
+  {
+    path: 'about', index: true, priority: 0.6,
+    title: { fr: 'À propos de KIFAA : la confiance au cœur de chaque transaction', en: 'About KIFAA: trust at the heart of every transaction' },
+    description: {
+      fr: 'KIFAA se place entre l’acheteur et le vendeur : le paiement est bloqué puis versé après la confirmation de réception. Notre mission et nos principes.',
+      en: 'KIFAA stands between buyer and seller: the payment is held, then paid once receipt is confirmed. Our mission and principles.'
+    }
+  },
+  {
     path: 'pricing', index: true, priority: 0.8,
     title: { fr: 'Tarifs et frais : dépôt, retrait, transaction | KIFAA', en: 'Pricing and fees: deposit, withdrawal, transaction | KIFAA' },
     description: {

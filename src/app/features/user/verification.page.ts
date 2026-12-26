@@ -25,7 +25,7 @@ const PHOTO_ONLY = ['FACE_PHOTO', 'SELFIE_WITH_ID', 'PREMISES_PHOTO'];
   imports: [FormsModule, TranslatePipe, DateTimePipe, IconComponent, CameraButtonComponent, BackButtonComponent],
   template: `
     <p class="privacy"><kf-icon name="lock" [size]="15" />{{ 'kyc.privacy' | t }}</p>
-    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success" role="status">{{ info() }}</div> }
     @if (session.user()?.kycStatus !== 'VERIFIED') { <div class="alert alert-info" role="note">{{ 'fees.unverifiedNotice' | t }}</div> }
 
@@ -58,16 +58,16 @@ const PHOTO_ONLY = ['FACE_PHOTO', 'SELFIE_WITH_ID', 'PREMISES_PHOTO'];
               <div>
                 <strong id="chg-t">{{ 'kyc.changeTitle' | t }}</strong>
                 <p id="chg-d">{{ 'kyc.changeText' | t: { profile: ('kyc.profile.' + v.profileType | t), n: v.documents.length } }}</p>
-                <div class="row">
+                <div class="d-flex flex-wrap align-items-center gap-2">
                   <button type="button" class="btn btn-primary btn-sm" (click)="abandon(v)" [disabled]="busy()">{{ 'kyc.changeYes' | t }}</button>
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="confirmChange.set(false)" [disabled]="busy()">{{ 'common.cancel' | t }}</button>
+                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="confirmChange.set(false)" [disabled]="busy()">{{ 'common.cancel' | t }}</button>
                 </div>
               </div>
             </div>
           }
 
           @if (v.status === 'REJECTED') {
-            <div class="alert alert-error">{{ 'kyc.rejectedReason' | t }} {{ v.rejectionReason }}</div>
+            <div class="alert alert-danger">{{ 'kyc.rejectedReason' | t }} {{ v.rejectionReason }}</div>
             <button class="btn btn-primary" (click)="start(v.profileType)">{{ 'kyc.resubmit' | t }}</button>
           }
           @if (v.status === 'PENDING') {
@@ -95,7 +95,7 @@ const PHOTO_ONLY = ['FACE_PHOTO', 'SELFIE_WITH_ID', 'PREMISES_PHOTO'];
                     @if (uploading() === doc) {
                       <span class="sending"><span class="spin" aria-hidden="true"></span>{{ 'kyc.uploading' | t }}</span>
                     } @else {
-                      <label class="btn btn-ghost btn-sm file-btn" [class.is-disabled]="busy()">
+                      <label class="btn btn-outline-primary btn-sm file-btn" [class.is-disabled]="busy()">
                         <kf-icon name="upload" [size]="15" />{{ (has(v, doc) ? 'kyc.replace' : 'kyc.import') | t }}
                         <input type="file" [accept]="photoOnly(doc) ? 'image/*' : 'image/*,application/pdf'" [attr.aria-label]="'kyc.doc.' + doc | t"
                                (change)="pick(v, doc, $event)" [disabled]="busy()">
@@ -123,7 +123,7 @@ const PHOTO_ONLY = ['FACE_PHOTO', 'SELFIE_WITH_ID', 'PREMISES_PHOTO'];
             <ul class="sent-list">
               @for (d of v.documents; track d.id) {
                 <li><kf-icon name="fileText" [size]="16" /><span>{{ 'kyc.doc.' + d.documentType | t }} <small class="muted">· {{ d.createdAt | dt }}</small></span>
-                  <button class="btn btn-ghost btn-sm" (click)="view(d.id)">{{ 'common.view' | t }}</button></li>
+                  <button class="btn btn-outline-primary btn-sm" (click)="view(d.id)">{{ 'common.view' | t }}</button></li>
               }
             </ul>
           }
@@ -166,9 +166,9 @@ const PHOTO_ONLY = ['FACE_PHOTO', 'SELFIE_WITH_ID', 'PREMISES_PHOTO'];
     .kyc-title small { font-size: .74rem; color: var(--ink-600); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
     .kyc-title h2 { margin: .1rem 0 0; font-size: 1.25rem; }
     .kyc-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex: none; color: #fff;
-      background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #0E2B33)); box-shadow: 0 10px 22px -12px var(--brand); }
-    .kyc-ico[data-p="SUPPLIER"] { background: linear-gradient(135deg, #E0A526, #B7791F); box-shadow: 0 10px 22px -12px #B7791F; }
-    .kyc-ico[data-p="BUSINESS"] { background: linear-gradient(135deg, #3E7BD6, #1D5FA8); box-shadow: 0 10px 22px -12px #1D5FA8; }
+      background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #212529)); box-shadow: 0 10px 22px -12px var(--brand); }
+    .kyc-ico[data-p="SUPPLIER"] { background: linear-gradient(135deg, #d4af37, #fd7e14); box-shadow: 0 10px 22px -12px #fd7e14; }
+    .kyc-ico[data-p="BUSINESS"] { background: linear-gradient(135deg, #102a56, #102a56); box-shadow: 0 10px 22px -12px #102a56; }
     .change-box { display: flex; gap: .8rem; padding: .9rem 1rem; margin-bottom: 1rem; border-radius: 14px;
       background: var(--amber-50); border: 1px solid color-mix(in srgb, var(--amber-700) 25%, transparent); animation: rise .25s ease-out; }
     .change-ico { color: var(--amber-700); flex: none; margin-top: .1rem; }

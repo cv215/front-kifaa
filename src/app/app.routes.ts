@@ -11,6 +11,8 @@ export const routes: Routes = [
   { path: 'terms', loadComponent: () => import('./features/public/legal.pages').then(m => m.TermsPage) },
   { path: 'legal', loadComponent: () => import('./features/public/legal.pages').then(m => m.LegalNoticePage) },
   { path: 'privacy', loadComponent: () => import('./features/public/privacy.page').then(m => m.PrivacyPage) },
+  { path: 'features', loadComponent: () => import('./features/public/about-features.pages').then(m => m.FeaturesPage) },
+  { path: 'about', loadComponent: () => import('./features/public/about-features.pages').then(m => m.AboutPage) },
   { path: 'pricing', loadComponent: () => import('./features/public/pricing.page').then(m => m.PricingPage) },
   { path: 'unsubscribe', loadComponent: () => import('./features/public/unsubscribe.page').then(m => m.UnsubscribePage) },
   { path: 'confirm-email', loadComponent: () => import('./features/public/unsubscribe.page').then(m => m.ConfirmEmailPage) },

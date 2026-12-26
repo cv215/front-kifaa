@@ -71,7 +71,7 @@ export const LEGAL_PAGE_STYLES = `
         <a routerLink="/privacy">{{ 'privacy.link' | t }}</a> <a routerLink="/legal">{{ 'legal.noticeTitle' | t }}</a>
         <button type="button" class="print" (click)="print()">{{ 'legal.print' | t }}</button>
       </p>
-      <div class="card doc"><kf-legal-sections [sections]="sections()" /></div>
+      <div class="card card-body doc"><kf-legal-sections [sections]="sections()" /></div>
     </section>
   `,
   styles: LEGAL_PAGE_STYLES
@@ -94,7 +94,7 @@ export class TermsPage {
       <span class="ico"><kf-icon name="building" [size]="26" /></span>
       <h1>{{ 'legal.noticeTitle' | t }}</h1>
       <p class="meta"><span>{{ 'legal.noticeSub' | t }}</span></p>
-      <div class="card doc">
+      <div class="card card-body doc">
         @for (g of groups; track g.title) {
           <h2>{{ g.title | t }}</h2>
           <dl>
@@ -118,7 +118,7 @@ export class TermsPage {
     dl > div { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
     dt { color: var(--ink-500); font-size: .9rem; }
     dd { margin: 0; overflow-wrap: anywhere; }
-    .todo { color: #b45309; font-style: italic; }
+    .todo { color: #fd7e14; font-style: italic; }
     .muted { color: var(--ink-500); font-size: .88rem; }
     @media (max-width: 600px) { dl > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; } }
   `

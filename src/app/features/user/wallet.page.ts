@@ -15,7 +15,7 @@ import { PayLogoComponent } from '../../shared/pay-method';
   selector: 'kf-wallet',
   imports: [RouterLink, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, PayLogoComponent],
   template: `
-    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success">{{ info() }}</div> }
     @if (b(); as b) {
       <section class="balances">
@@ -98,7 +98,7 @@ import { PayLogoComponent } from '../../shared/pay-method';
     :host { display: block; }
     .balances { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: .7rem; }
     .bal { position: relative; display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem 1.15rem; border-radius: 16px; background: var(--surface);
-      border: 1px solid var(--line); box-shadow: 0 12px 32px -24px rgba(16, 45, 54, .25); min-width: 0; }
+      border: 1px solid var(--line); box-shadow: 0 12px 32px -24px rgba(33, 37, 41, .25); min-width: 0; }
     .bal-ico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; margin-bottom: .4rem; }
     .bal-ico[data-tone="blue"] { background: var(--blue-50); color: var(--blue-700); }
     .bal-ico[data-tone="amber"] { background: var(--amber-50); color: var(--amber-700); }
@@ -107,9 +107,9 @@ import { PayLogoComponent } from '../../shared/pay-method';
     .bal-val { font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink-900); font-variant-numeric: tabular-nums; }
     .bal-foot { font-size: .74rem; color: var(--ink-600); }
     .bal.main { color: #fff; border-color: transparent; overflow: hidden;
-      background: radial-gradient(90% 140% at 100% 0%, rgba(60, 196, 160, .3), transparent 55%), linear-gradient(135deg, #0E2B33, #124038 60%, #0F3A34); }
-    .bal.main .bal-ico { background: rgba(60, 196, 160, .18); color: #5DD6B5; }
-    .bal.main .bal-lbl, .bal.main .bal-foot { color: #A9CBC1; }
+      background: radial-gradient(90% 140% at 100% 0%, rgba(125, 147, 189, .3), transparent 55%), linear-gradient(135deg, #102a56, #0b1f42 60%, #07152e); }
+    .bal.main .bal-ico { background: rgba(125, 147, 189, .18); color: #a9b8d6; }
+    .bal.main .bal-lbl, .bal.main .bal-foot { color: #a9b8d6; }
     .bal.main .bal-val { color: #fff; font-size: 1.9rem; }
     .bal-actions { display: flex; gap: .5rem; margin-top: .7rem; flex-wrap: wrap; }
     .on-dark { background: rgba(255, 255, 255, .1); color: #fff; border: 1px solid rgba(255, 255, 255, .16); }

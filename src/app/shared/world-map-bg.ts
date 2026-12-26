@@ -46,8 +46,8 @@ const VB_H = +(VB_W * 134 / 348).toFixed(2);
       background:
         radial-gradient(14% 30% at var(--wx) var(--wy), color-mix(in srgb, var(--brand) 70%, transparent), transparent 75%),
         linear-gradient(100deg,
-          color-mix(in srgb, #5B8DEF 46%, transparent) 0%, color-mix(in srgb, var(--brand) 52%, transparent) 42%,
-          color-mix(in srgb, #E8A23A 42%, transparent) 62%, color-mix(in srgb, #9B7BEA 42%, transparent) 100%);
+          color-mix(in srgb, #7d93bd 46%, transparent) 0%, color-mix(in srgb, var(--brand) 52%, transparent) 42%,
+          color-mix(in srgb, #fd7e14 42%, transparent) 62%, color-mix(in srgb, #102a56 42%, transparent) 100%);
       animation: wm-scan 22s ease-in-out infinite alternate; }
 
     .arcs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -72,7 +72,7 @@ const VB_H = +(VB_W * 134 / 348).toFixed(2);
     .lbl { position: absolute; left: 15px; top: 50%; translate: 0 -50%; white-space: nowrap; display: inline-flex; align-items: center;
       padding: .18rem .5rem; border-radius: 999px; font-size: .66rem; font-weight: 600; letter-spacing: .02em; color: var(--ink-800);
       background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line));
-      box-shadow: 0 6px 16px -10px rgba(16, 45, 54, .45); animation: wm-label .5s var(--ease-out) calc(1.3s + var(--i) * .15s) both; }
+      box-shadow: 0 6px 16px -10px rgba(33, 37, 41, .45); animation: wm-label .5s var(--ease-out) calc(1.3s + var(--i) * .15s) both; }
     .left .lbl { left: auto; right: 15px; }
     .home .lbl { left: 22px; font-size: .74rem; font-weight: 700; color: var(--c); padding: .26rem .65rem;
       border-color: color-mix(in srgb, var(--c) 50%, var(--line)); }
@@ -103,14 +103,14 @@ export class WorldMapBg {
   readonly vbH = VB_H;
   private readonly home: Place = { code: 'cm', ...pos(11.5, 3.9), color: 'var(--brand)', home: true };
   readonly others: Place[] = [
-    { code: 'sn', ...pos(-15, 14.5), color: '#E8A23A', left: true },
-    { code: 'fr', ...pos(2.35, 46.8), color: '#5B8DEF' },
-    { code: 'us', ...pos(-96, 39), color: '#9B7BEA' },
-    { code: 'br', ...pos(-47.9, -15.8), color: '#3BB4D8' },
-    { code: 'ae', ...pos(54.4, 24.5), color: '#EF7A6B' },
-    { code: 'cn', ...pos(116.4, 39.9), color: '#E8A23A' },
-    { code: 'ke', ...pos(36.8, -1.3), color: '#3BB4D8' },
-    { code: 'za', ...pos(28.0, -26.2), color: '#9B7BEA' }
+    { code: 'sn', ...pos(-15, 14.5), color: '#fd7e14', left: true },
+    { code: 'fr', ...pos(2.35, 46.8), color: '#7d93bd' },
+    { code: 'us', ...pos(-96, 39), color: '#102a56' },
+    { code: 'br', ...pos(-47.9, -15.8), color: '#0dcaf0' },
+    { code: 'ae', ...pos(54.4, 24.5), color: '#ea868f' },
+    { code: 'cn', ...pos(116.4, 39.9), color: '#fd7e14' },
+    { code: 'ke', ...pos(36.8, -1.3), color: '#0dcaf0' },
+    { code: 'za', ...pos(28.0, -26.2), color: '#102a56' }
   ];
   readonly places: Place[] = [this.home, ...this.others];
 

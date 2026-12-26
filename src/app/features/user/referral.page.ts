@@ -12,7 +12,7 @@ interface ReferralView { referralCode: string; directReferrals: number; referees
   selector: 'kf-referral',
   imports: [TranslatePipe, FcfaPipe, DateTimePipe],
   template: `
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @if (r(); as r) {
       <div class="grid grid-3">
         <div class="stat"><div class="label">{{ 'referral.myCode' | t }}</div><div class="value mono">{{ r.referralCode }}</div></div>
@@ -20,7 +20,7 @@ interface ReferralView { referralCode: string; directReferrals: number; referees
         <div class="stat"><div class="label">{{ 'wallet.referral' | t }}</div><div class="value">{{ r.referralBalance | fcfa }}</div></div>
       </div>
       @if (!r.rewardsActive) { <div class="alert alert-info" style="margin-top:1rem">{{ 'referral.notActive' | t }}</div> }
-      <div class="card" style="margin-top:1rem">
+      <div class="card card-body" style="margin-top:1rem">
         <h2>{{ 'referral.referees' | t }}</h2>
         <ul>
           @for (x of r.referees; track $index) { <li>{{ x.displayName }} — {{ x.joinedAt | dt }}</li> }

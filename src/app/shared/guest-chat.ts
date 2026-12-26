@@ -53,7 +53,7 @@ const POLL_MS = 4000;
             <p class="notice"><kf-icon name="lock" [size]="12" />{{ 'chat.supportNotice' | t }}</p>
             @for (m of session()!.messages; track m.id) {
               @if (dayLabel($index); as d) { <p class="day"><span>{{ d }}</span></p> }
-              <div class="row" [class.mine]="m.mine">
+              <div class="kf-row" [class.mine]="m.mine">
                 <div class="bubble">
                   @if (!m.mine) { <small class="sender">{{ m.senderName }}</small> }
                   <p>{{ m.body }}</p>
@@ -70,7 +70,7 @@ const POLL_MS = 4000;
           </div>
           @if (session()!.closed) {
             <div class="closedbar"><span>{{ 'guestChat.closedText' | t }}</span>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="reset()">{{ 'guestChat.newChat' | t }}</button></div>
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="reset()">{{ 'guestChat.newChat' | t }}</button></div>
           } @else {
             <form class="composer" (ngSubmit)="send()">
               <textarea name="body" rows="1" [(ngModel)]="body" maxlength="2000" [placeholder]="'chat.placeholder' | t"
@@ -84,10 +84,10 @@ const POLL_MS = 4000;
     }
   `,
   styles: [`
-    .backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(10, 25, 30, .35); }
+    .backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(33, 37, 41, .35); }
     .gpanel { position: fixed; z-index: 81; right: 1.2rem; bottom: 1.2rem; width: min(400px, calc(100vw - 2rem)); height: min(620px, calc(100dvh - 2.4rem));
       display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--surface); border: 1px solid var(--line);
-      box-shadow: 0 24px 60px rgba(10, 30, 36, .3); animation: up .3s ease-out; }
+      box-shadow: 0 24px 60px rgba(33, 37, 41, .3); animation: up .3s ease-out; }
     @keyframes up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .gpanel { animation: none; } }
     @media (max-width: 560px) { .gpanel { inset: 0; width: 100%; height: 100dvh; border-radius: 0; border: 0; } }
@@ -105,13 +105,13 @@ const POLL_MS = 4000;
     .hello { display: flex; }
     .bubble-in { margin: 0 0 .3rem; max-width: 90%; padding: .55rem .75rem; border-radius: 4px 12px 12px 12px; background: var(--surface); box-shadow: 0 1px 1px rgba(0,0,0,.08); font-size: .9rem; }
     .legal, .notice { display: flex; gap: .35rem; align-items: flex-start; font-size: .72rem; color: var(--ink-500); margin: 0; line-height: 1.4; }
-    .notice { align-self: center; text-align: center; background: #fff8dc; color: #6b5a1e; padding: .4rem .7rem; border-radius: 8px; margin-bottom: .4rem; }
+    .notice { align-self: center; text-align: center; background: #f8f0d8; color: #7d6420; padding: .4rem .7rem; border-radius: 8px; margin-bottom: .4rem; }
     .msgs { flex: 1; overflow-y: auto; padding: .9rem; display: flex; flex-direction: column; gap: .3rem;
       background: var(--bg) radial-gradient(color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px) 0 0 / 18px 18px; }
     .day { text-align: center; margin: .4rem 0; font-size: .72rem; font-weight: 600; color: var(--ink-500); }
     .day span { background: var(--surface); padding: .2rem .7rem; border-radius: 8px; }
-    .row { display: flex; }
-    .row.mine { justify-content: flex-end; }
+    .kf-row { display: flex; }
+    .kf-row.mine { justify-content: flex-end; }
     .bubble { max-width: 82%; padding: .4rem .6rem .3rem; border-radius: 4px 12px 12px 12px; background: var(--surface); box-shadow: 0 1px 1px rgba(0,0,0,.08); }
     .mine .bubble { border-radius: 12px 4px 12px 12px; background: color-mix(in srgb, var(--brand) 16%, var(--surface)); }
     .sender { display: block; font-size: .72rem; font-weight: 700; color: var(--brand); }
@@ -119,7 +119,7 @@ const POLL_MS = 4000;
     .stamp { display: flex; justify-content: flex-end; align-items: center; gap: .2rem; font-size: .66rem; color: var(--ink-500); }
     .ticks { display: inline-flex; }
     .ticks kf-icon + kf-icon { margin-left: -9px; }
-    .ticks.read { color: #2b8ae2; }
+    .ticks.read { color: #102a56; }
     .wait { align-self: center; font-size: .75rem; color: var(--ink-500); margin: .5rem 0 0; text-align: center; }
     .composer { display: flex; gap: .5rem; align-items: flex-end; padding: .55rem .7rem; border-top: 1px solid var(--line); background: var(--surface); }
     .composer textarea { flex: 1; resize: none; max-height: 120px; border: 1px solid var(--line); border-radius: 22px; padding: .55rem .9rem; font: inherit; background: var(--bg); }
@@ -127,7 +127,7 @@ const POLL_MS = 4000;
     .send:disabled { opacity: .45; cursor: default; }
     .closedbar { display: flex; gap: .6rem; align-items: center; justify-content: space-between; padding: .7rem .9rem; font-size: .82rem;
       color: var(--ink-500); border-top: 1px solid var(--line); background: var(--surface); }
-    .err { color: var(--red-600, #c0392b); font-size: .8rem; margin: 0; }
+    .err { color: var(--red-600, #dc3545); font-size: .8rem; margin: 0; }
     .err.pad { padding: .3rem .9rem .6rem; background: var(--surface); }
   `]
 })

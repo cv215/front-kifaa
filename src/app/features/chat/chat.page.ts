@@ -112,11 +112,11 @@ type Tab = 'mine' | 'support' | 'guests';
               }
             </div>
             @if (c.kind === 'GUEST' && c.canWrite) {
-              <button type="button" class="btn btn-ghost btn-sm" (click)="closeGuest()" [disabled]="closing()">
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="closeGuest()" [disabled]="closing()">
                 <kf-icon name="lock" [size]="15" /><span>{{ 'chat.guestClose' | t }}</span></button>
             }
             @if (c.kind === 'DIRECT' && c.other.kind !== 'STAFF' && !staff()) {
-              <button type="button" class="btn btn-ghost btn-sm" (click)="blockOpen.set(true)">
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="blockOpen.set(true)">
                 <kf-icon name="shield" [size]="15" /><span>{{ (c.blockedByMe ? 'chat.unblock' : 'chat.block') | t }}</span></button>
             }
           </header>
@@ -159,7 +159,7 @@ type Tab = 'mine' | 'support' | 'guests';
           }
           @if (error()) { <p class="err" role="alert"><kf-icon name="alert" [size]="14" />{{ error() }}</p> }
         } @else {
-          <div class="placeholder">
+          <div class="chat-empty">
             <span class="big"><kf-icon name="message" [size]="34" /></span>
             <h3>{{ 'chat.pickTitle' | t }}</h3>
             <p>{{ (staff() ? 'chat.pickStaff' : 'chat.pickUser') | t }}</p>
@@ -216,18 +216,18 @@ type Tab = 'mine' | 'support' | 'guests';
     .av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem;
       background: var(--blue-50); color: var(--blue-700); }
     .av.sup { background: var(--brand); color: #fff; }
-    .av.guest { background: var(--surface-2, #eef1f5); color: var(--ink-2, #475467); border: 1px dashed var(--line, #d0d5dd); }
-    .peer .contact { display: block; color: var(--ink-3, #667085); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dot { position: absolute; right: 1px; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: #22a35a; border: 2px solid var(--surface); }
+    .av.guest { background: var(--surface-2, #e9ecef); color: var(--ink-2, #495057); border: 1px dashed var(--line, #ced4da); }
+    .peer .contact { display: block; color: var(--ink-3, #6c757d); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { position: absolute; right: 1px; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: #198754; border: 2px solid var(--surface); }
     .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
     .meta small { color: var(--ink-500); font-size: .8rem; }
     .row1, .row2 { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
     .row1 strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .92rem; }
     .row1 time { font-size: .72rem; color: var(--ink-500); flex: none; }
     .row2 small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; gap: .25rem; align-items: center; }
-    .unread .row1 time { color: #22a35a; font-weight: 700; }
+    .unread .row1 time { color: #198754; font-weight: 700; }
     .unread .row2 small { color: inherit; font-weight: 600; }
-    .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #22a35a; color: #fff; font-size: .72rem;
+    .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #198754; color: #fff; font-size: .72rem;
       display: inline-grid; place-items: center; font-weight: 700; }
     .empty { text-align: center; color: var(--ink-500); padding: 2rem 1rem; display: grid; justify-items: center; gap: .4rem; }
     .empty p { margin: 0; font-size: .88rem; }
@@ -240,7 +240,7 @@ type Tab = 'mine' | 'support' | 'guests';
     .peer small { color: var(--ink-500); font-size: .76rem; }
     .msgs { flex: 1; overflow-y: auto; padding: 1rem 5%; display: flex; flex-direction: column; gap: .3rem; min-height: 0; }
     .older { align-self: center; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: .3rem .9rem; font-size: .78rem; cursor: pointer; }
-    .notice { align-self: center; max-width: 520px; text-align: center; font-size: .76rem; background: #fff8dc; color: #6b5a1e; padding: .4rem .8rem;
+    .notice { align-self: center; max-width: 520px; text-align: center; font-size: .76rem; background: #f8f0d8; color: #7d6420; padding: .4rem .8rem;
       border-radius: 8px; display: inline-flex; gap: .35rem; align-items: center; margin: 0 0 .5rem; }
     .day { text-align: center; margin: .5rem 0; font-size: .72rem; font-weight: 600; color: var(--ink-500); }
     .day span { background: var(--surface); padding: .2rem .7rem; border-radius: 8px; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
@@ -254,16 +254,16 @@ type Tab = 'mine' | 'support' | 'guests';
     .stamp { display: flex; justify-content: flex-end; align-items: center; gap: .2rem; font-size: .66rem; color: var(--ink-500); margin-top: .1rem; }
     .ticks { display: inline-flex; color: var(--ink-500); }
     .ticks kf-icon + kf-icon { margin-left: -9px; }
-    .ticks.read { color: #2b8ae2; }
+    .ticks.read { color: #102a56; }
     .composer { display: flex; gap: .5rem; align-items: flex-end; padding: .6rem .8rem; background: var(--surface); border-top: 1px solid var(--line); }
     .composer textarea { flex: 1; resize: none; max-height: 140px; border: 1px solid var(--line); border-radius: 22px; padding: .6rem 1rem; font: inherit; background: var(--bg); }
     .send { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: var(--brand); color: #fff; display: grid; place-items: center; cursor: pointer; }
     .send:disabled { opacity: .45; cursor: default; }
     .locked { margin: 0; padding: .8rem; text-align: center; font-size: .85rem; color: var(--ink-500); background: var(--surface); border-top: 1px solid var(--line);
       display: flex; gap: .4rem; justify-content: center; align-items: center; }
-    .err { color: var(--red-600, #c0392b); font-size: .82rem; margin: .4rem .8rem; display: flex; gap: .3rem; align-items: center; }
-    .placeholder { margin: auto; text-align: center; max-width: 360px; padding: 2rem; color: var(--ink-500); }
-    .placeholder h3 { color: var(--ink-900, inherit); margin: .8rem 0 .3rem; }
+    .err { color: var(--red-600, #dc3545); font-size: .82rem; margin: .4rem .8rem; display: flex; gap: .3rem; align-items: center; }
+    .chat-empty { margin: auto; text-align: center; max-width: 360px; padding: 2rem; color: var(--ink-500); }
+    .chat-empty h3 { color: var(--ink-900, inherit); margin: .8rem 0 .3rem; }
     .big { width: 72px; height: 72px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--surface); color: var(--brand); }
     .fld { display: grid; gap: .35rem; font-weight: 600; font-size: .88rem; }
     .fld input { padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; }

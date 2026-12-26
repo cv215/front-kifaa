@@ -14,7 +14,7 @@ import { DeliveryProofsComponent } from '../user/delivery-proofs';
   selector: 'kf-admin-transactions',
   imports: [TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, DeliveryProofsComponent],
   template: `
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     <section class="panel">
       <div class="toolbar">
         <div class="chips" role="group" [attr.aria-label]="'common.status' | t">
@@ -35,7 +35,7 @@ import { DeliveryProofsComponent } from '../user/delivery-proofs';
                 <td>{{ 'tx.types.' + t.type | t }}</td><td class="num strong">{{ t.amount | fcfa }}</td>
                 <td><span class="pill" [attr.data-tone]="statusTone(t.status)">{{ 'tx.status.' + t.status | t }}</span></td>
                 <td class="muted nowrap">{{ t.createdAt | dt }}</td>
-                <td><button type="button" class="btn btn-ghost btn-sm pr" (click)="toggle(t.id)" [attr.aria-expanded]="open() === t.id">
+                <td><button type="button" class="btn btn-outline-primary btn-sm pr" (click)="toggle(t.id)" [attr.aria-expanded]="open() === t.id">
                   <kf-icon name="image" [size]="15" />{{ (open() === t.id ? 'admin.hideProofs' : 'admin.showProofs') | t }}</button></td></tr>
               @if (open() === t.id) {
                 <tr class="proof-row"><td colspan="6"><kf-delivery-proofs [txId]="t.id" /></td></tr>
@@ -49,8 +49,8 @@ import { DeliveryProofsComponent } from '../user/delivery-proofs';
       @if ((page()?.totalPages ?? 0) > 1) {
         <div class="pager"><span>{{ 'admin.pageOf' | t: { p: (page()?.page ?? 0) + 1, n: page()?.totalPages ?? 1 } }}</span>
           <span class="btns">
-            <button class="btn btn-ghost btn-sm" [disabled]="(page()?.page ?? 0) === 0" (click)="load((page()?.page ?? 0) - 1)" aria-label="‹">‹</button>
-            <button class="btn btn-ghost btn-sm" [disabled]="(page()?.page ?? 0) + 1 >= (page()?.totalPages ?? 0)" (click)="load((page()?.page ?? 0) + 1)" aria-label="›">›</button>
+            <button class="btn btn-outline-primary btn-sm" [disabled]="(page()?.page ?? 0) === 0" (click)="load((page()?.page ?? 0) - 1)" aria-label="‹">‹</button>
+            <button class="btn btn-outline-primary btn-sm" [disabled]="(page()?.page ?? 0) + 1 >= (page()?.totalPages ?? 0)" (click)="load((page()?.page ?? 0) + 1)" aria-label="›">›</button>
           </span></div>
       }
     </section>
@@ -62,10 +62,10 @@ import { DeliveryProofsComponent } from '../user/delivery-proofs';
     .chips { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1; }
     .chip { display: inline-flex; align-items: center; gap: .4rem; padding: .42rem .8rem; border-radius: 999px; border: 1px solid var(--line);
       background: var(--surface); font: inherit; font-size: .78rem; font-weight: 500; color: var(--ink-600); cursor: pointer; }
-    .chip:hover { color: var(--ink-900); border-color: #C3D4CD; }
+    .chip:hover { color: var(--ink-900); border-color: #a9b8d6; }
     .chip.on { background: var(--ink-900); border-color: var(--ink-900); color: var(--surface); }
     .sw { width: 8px; height: 8px; border-radius: 50%; }
-    .sw[data-tone="amber"] { background: #D69A2D; } .sw[data-tone="blue"] { background: #3B6FD4; } .sw[data-tone="red"] { background: #D2554B; }
+    .sw[data-tone="amber"] { background: #d4af37; } .sw[data-tone="blue"] { background: #102a56; } .sw[data-tone="red"] { background: #dc3545; }
     .sw[data-tone="green"] { background: var(--brand); } .sw[data-tone="gray"] { background: var(--ink-400); }
   `
 })

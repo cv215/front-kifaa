@@ -15,14 +15,14 @@ import { IconComponent } from './icon';
   `,
   styles: `
     :host { position: relative; width: min(100%, 340px); aspect-ratio: 1; justify-self: center; display: grid; place-items: center; }
-    .r { position: absolute; border-radius: 50%; border: 1px solid rgba(143, 217, 194, .35); animation: s-pulse 4s ease-out infinite; }
+    .r { position: absolute; border-radius: 50%; border: 1px solid rgba(169, 184, 214, .35); animation: s-pulse 4s ease-out infinite; }
     .r1 { inset: 30%; } .r2 { inset: 16%; animation-delay: 1.3s; } .r3 { inset: 2%; animation-delay: 2.6s; }
-    .orbit { position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed rgba(143, 217, 194, .3); animation: s-spin 16s linear infinite; }
+    .orbit { position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed rgba(169, 184, 214, .3); animation: s-spin 16s linear infinite; }
     .orbit.o2 { inset: 23%; animation-duration: 11s; animation-direction: reverse; }
     .sat { position: absolute; top: -17px; left: calc(50% - 17px); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-      background: #13403A; color: #8FD9C2; border: 1px solid rgba(143, 217, 194, .4); box-shadow: 0 0 18px rgba(60, 196, 160, .45); }
+      background: #0d503c; color: #a9b8d6; border: 1px solid rgba(169, 184, 214, .4); box-shadow: 0 0 18px rgba(125, 147, 189, .45); }
     .core { position: relative; width: 112px; height: 112px; border-radius: 30px; display: grid; place-items: center; color: #fff;
-      background: linear-gradient(135deg, #2AAE8C, #087F68); box-shadow: 0 0 0 10px rgba(42, 174, 140, .15), 0 24px 50px -10px rgba(42, 174, 140, .7);
+      background: linear-gradient(135deg, #102a56, #102a56); box-shadow: 0 0 0 10px rgba(16, 42, 86, .15), 0 24px 50px -10px rgba(16, 42, 86, .7);
       animation: s-float 5s ease-in-out infinite; }
     @keyframes s-pulse { 0% { transform: scale(.9); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.12); opacity: 0; } }
     @keyframes s-spin { to { transform: rotate(1turn); } }

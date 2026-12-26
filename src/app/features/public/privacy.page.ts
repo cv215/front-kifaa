@@ -32,18 +32,18 @@ const ITEMS: { name: string; kind: 'cookie' | 'local' | 'session'; key: string; 
       <p class="ver">{{ 'legal.version' | t:{ v: legal.info()?.termsVersion ?? '…' } }} ·
         <a routerLink="/terms">{{ 'legal.termsTitle' | t }}</a> · <a routerLink="/legal">{{ 'legal.noticeTitle' | t }}</a></p>
 
-      <div class="card policy"><kf-legal-sections [sections]="policy()" /></div>
+      <div class="card card-body policy"><kf-legal-sections [sections]="policy()" /></div>
 
       <h2 id="cookies">{{ 'privacy.cookiesTitle' | t }}</h2>
 
-      <div class="choice card">
+      <div class="choice card card-body">
         <div>
           <strong>{{ 'privacy.choiceTitle' | t }}</strong>
           <p>{{ ('privacy.choice.' + (tracker.blockedByBrowser() ? 'browser' : (tracker.consent() ?? 'none'))) | t }}</p>
         </div>
         @if (!tracker.blockedByBrowser()) {
           <div class="acts">
-            <button type="button" class="btn btn-ghost btn-sm" (click)="tracker.setConsent('no')" [disabled]="tracker.consent() === 'no'">{{ 'invite.refuse' | t }}</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="tracker.setConsent('no')" [disabled]="tracker.consent() === 'no'">{{ 'invite.refuse' | t }}</button>
             <button type="button" class="btn btn-primary btn-sm" (click)="tracker.setConsent('yes')" [disabled]="tracker.consent() === 'yes'">{{ 'invite.accept' | t }}</button>
           </div>
         }
@@ -93,7 +93,7 @@ const ITEMS: { name: string; kind: 'cookie' | 'local' | 'session'; key: string; 
     code { font-size: .8rem; white-space: nowrap; }
     .pill { display: inline-block; margin-left: .35rem; padding: .05rem .5rem; border-radius: 999px; font-size: .7rem; font-weight: 600;
       background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); }
-    .pill.opt { background: color-mix(in srgb, #d98a00 16%, transparent); color: #a36400; }
+    .pill.opt { background: color-mix(in srgb, #a8862a 16%, transparent); color: #7d6420; }
     @media (max-width: 640px) {
       table, thead, tbody, tr, th, td { display: block; }
       thead { display: none; }

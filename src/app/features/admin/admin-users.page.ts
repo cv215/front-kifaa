@@ -19,7 +19,7 @@ interface AdminUser { id: number; userCode: string; email: string; phone: string
   selector: 'kf-admin-users',
   imports: [FormsModule, RouterLink, TranslatePipe, DateTimePipe, IconComponent],
   template: `
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @if (created(); as c) {
       <div class="panel created">
         <span class="created-ico"><kf-icon name="check" [size]="20" /></span>
@@ -60,13 +60,13 @@ interface AdminUser { id: number; userCode: string; email: string; phone: string
                   @if (canManage && (u.loginBlocked || isLocked(u))) {
                     <button class="btn btn-sm btn-primary" (click)="unblock(u)">{{ 'admin.unblockLogin' | t }}</button> }
                   @if (canManage && !u.roles.includes('SUPER_ADMIN')) {
-                    @if (u.status === 'ACTIVE') { <button class="btn btn-sm btn-ghost danger-txt" (click)="setStatus(u, 'SUSPENDED')">{{ 'admin.suspend' | t }}</button> }
-                    @else { <button class="btn btn-sm btn-ghost" (click)="setStatus(u, 'ACTIVE')">{{ 'admin.reactivate' | t }}</button> } }
+                    @if (u.status === 'ACTIVE') { <button class="btn btn-sm btn-outline-primary danger-txt" (click)="setStatus(u, 'SUSPENDED')">{{ 'admin.suspend' | t }}</button> }
+                    @else { <button class="btn btn-sm btn-outline-primary" (click)="setStatus(u, 'ACTIVE')">{{ 'admin.reactivate' | t }}</button> } }
                   @if (canWrite(u)) {
-                    <a class="btn btn-sm btn-ghost" [routerLink]="'/admin/messages'" [queryParams]="{ to: u.userCode }">{{ 'admin.writeTo' | t }}</a> }
+                    <a class="btn btn-sm btn-outline-primary" [routerLink]="'/admin/messages'" [queryParams]="{ to: u.userCode }">{{ 'admin.writeTo' | t }}</a> }
                   @if (canCreateStaff && u.accountType === 'STAFF' && !u.roles.includes('SUPER_ADMIN')) {
                     <a class="btn btn-sm btn-primary" [routerLink]="['/admin/staff', u.id]">{{ 'admin.manageStaff' | t }}</a>
-                    <button class="btn btn-sm btn-ghost" (click)="resetPassword(u)" [disabled]="busy()" [attr.title]="'admin.newPasswordHint' | t">{{ 'admin.newPassword' | t }}</button> }
+                    <button class="btn btn-sm btn-outline-primary" (click)="resetPassword(u)" [disabled]="busy()" [attr.title]="'admin.newPasswordHint' | t">{{ 'admin.newPassword' | t }}</button> }
                 </td>
               </tr>
             } @empty {
@@ -78,8 +78,8 @@ interface AdminUser { id: number; userCode: string; email: string; phone: string
       @if ((page()?.totalPages ?? 0) > 1) {
         <div class="pager"><span>{{ 'admin.pageOf' | t: { p: (page()?.page ?? 0) + 1, n: page()?.totalPages ?? 1 } }}</span>
           <span class="btns">
-            <button class="btn btn-ghost btn-sm" [disabled]="(page()?.page ?? 0) === 0" (click)="load((page()?.page ?? 0) - 1)" aria-label="‹">‹</button>
-            <button class="btn btn-ghost btn-sm" [disabled]="(page()?.page ?? 0) + 1 >= (page()?.totalPages ?? 0)" (click)="load((page()?.page ?? 0) + 1)" aria-label="›">›</button>
+            <button class="btn btn-outline-primary btn-sm" [disabled]="(page()?.page ?? 0) === 0" (click)="load((page()?.page ?? 0) - 1)" aria-label="‹">‹</button>
+            <button class="btn btn-outline-primary btn-sm" [disabled]="(page()?.page ?? 0) + 1 >= (page()?.totalPages ?? 0)" (click)="load((page()?.page ?? 0) + 1)" aria-label="›">›</button>
           </span></div>
       }
     </section>
@@ -125,7 +125,7 @@ interface AdminUser { id: number; userCode: string; email: string; phone: string
     .role-opt .box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--ink-400); display: grid; place-items: center; color: transparent; }
     .role-opt.on { background: var(--brand-50); border-color: var(--brand); color: var(--brand); font-weight: 600; }
     .role-opt.on .box { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-    .role-opt:has(input:focus-visible) { outline: 3px solid rgba(8, 127, 104, .35); outline-offset: 2px; }
+    .role-opt:has(input:focus-visible) { outline: 3px solid rgba(16, 42, 86, .35); outline-offset: 2px; }
   `
 })
 export class AdminUsersPage {

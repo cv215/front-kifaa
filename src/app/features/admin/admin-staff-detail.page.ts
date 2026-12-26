@@ -38,8 +38,8 @@ const PAGES: [string, string][] = [
   selector: 'kf-admin-staff-detail',
   imports: [FormsModule, RouterLink, TranslatePipe, DateTimePipe, IconComponent, ConfirmDialogComponent],
   template: `
-    <a class="btn btn-ghost btn-sm back" routerLink="/admin/users"><kf-icon name="arrowLeft" [size]="15" />{{ 'admin.nav.users' | t }}</a>
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    <a class="btn btn-outline-primary btn-sm back" routerLink="/admin/users"><kf-icon name="arrowLeft" [size]="15" />{{ 'admin.nav.users' | t }}</a>
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @if (notice()) { <div class="alert alert-success">{{ notice() }}</div> }
 
     @if (d(); as d) {
@@ -56,10 +56,10 @@ const PAGES: [string, string][] = [
         </div>
         @if (d.user.status !== 'CLOSED') {
           <div class="acts">
-            <a class="btn btn-ghost btn-sm" routerLink="/admin/messages" [queryParams]="{ to: d.user.userCode }"><kf-icon name="message" [size]="15" />{{ 'admin.writeTo' | t }}</a>
-            <button class="btn btn-ghost btn-sm" (click)="ask('reset')"><kf-icon name="key" [size]="15" />{{ 'admin.newPassword' | t }}</button>
-            @if (d.user.status === 'ACTIVE') { <button class="btn btn-ghost btn-sm danger-txt" (click)="ask('suspend')"><kf-icon name="lock" [size]="15" />{{ 'admin.staff.block' | t }}</button> }
-            @else { <button class="btn btn-ghost btn-sm" (click)="ask('reactivate')"><kf-icon name="check" [size]="15" />{{ 'admin.staff.unblock' | t }}</button> }
+            <a class="btn btn-outline-primary btn-sm" routerLink="/admin/messages" [queryParams]="{ to: d.user.userCode }"><kf-icon name="message" [size]="15" />{{ 'admin.writeTo' | t }}</a>
+            <button class="btn btn-outline-primary btn-sm" (click)="ask('reset')"><kf-icon name="key" [size]="15" />{{ 'admin.newPassword' | t }}</button>
+            @if (d.user.status === 'ACTIVE') { <button class="btn btn-outline-primary btn-sm danger-txt" (click)="ask('suspend')"><kf-icon name="lock" [size]="15" />{{ 'admin.staff.block' | t }}</button> }
+            @else { <button class="btn btn-outline-primary btn-sm" (click)="ask('reactivate')"><kf-icon name="check" [size]="15" />{{ 'admin.staff.unblock' | t }}</button> }
             <button class="btn btn-danger btn-sm" (click)="ask('remove')"><kf-icon name="trash" [size]="15" />{{ 'admin.staff.remove' | t }}</button>
           </div>
         } @else {
@@ -126,8 +126,8 @@ const PAGES: [string, string][] = [
         @if ((activity()?.totalPages ?? 0) > 1) {
           <div class="pager"><span>{{ 'admin.pageOf' | t: { p: (activity()?.page ?? 0) + 1, n: activity()?.totalPages ?? 1 } }}</span>
             <span class="btns">
-              <button class="btn btn-ghost btn-sm" [disabled]="(activity()?.page ?? 0) === 0" (click)="loadActivity((activity()?.page ?? 0) - 1)" aria-label="‹">‹</button>
-              <button class="btn btn-ghost btn-sm" [disabled]="(activity()?.page ?? 0) + 1 >= (activity()?.totalPages ?? 0)" (click)="loadActivity((activity()?.page ?? 0) + 1)" aria-label="›">›</button>
+              <button class="btn btn-outline-primary btn-sm" [disabled]="(activity()?.page ?? 0) === 0" (click)="loadActivity((activity()?.page ?? 0) - 1)" aria-label="‹">‹</button>
+              <button class="btn btn-outline-primary btn-sm" [disabled]="(activity()?.page ?? 0) + 1 >= (activity()?.totalPages ?? 0)" (click)="loadActivity((activity()?.page ?? 0) + 1)" aria-label="›">›</button>
             </span></div>
         }
       </section>
@@ -149,12 +149,12 @@ const PAGES: [string, string][] = [
   styles: `
     .back { margin-bottom: .8rem; }
     .head { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
-    .big-av { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; background: var(--ink-900, #13262c); color: #fff; }
+    .big-av { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; background: var(--ink-900, #212529); color: #fff; }
     .id { flex: 1; min-width: 240px; }
     .id h2 { margin: 0 0 .15rem; font-size: 1.25rem; }
     .id p { margin: 0 0 .45rem; font-size: .86rem; }
     .acts { display: flex; gap: .4rem; flex-wrap: wrap; }
-    .closed { display: flex; gap: .4rem; align-items: center; color: var(--red-600, #c0392b); font-weight: 600; margin: 0; }
+    .closed { display: flex; gap: .4rem; align-items: center; color: var(--red-600, #dc3545); font-weight: 600; margin: 0; }
     .grid { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; margin: 1rem 0; }
     @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
     .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .5rem; }

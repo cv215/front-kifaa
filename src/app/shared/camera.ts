@@ -43,9 +43,9 @@ function preferNative(): boolean {
           <div class="overlay err" role="alert">
             <kf-icon name="alert" [size]="28" />
             <p>{{ errorKey() | t }}</p>
-            <div class="row">
+            <div class="kf-row">
               <button type="button" class="btn btn-primary btn-sm" (click)="start()">{{ 'camera.retry' | t }}</button>
-              <label class="btn btn-ghost btn-sm file">
+              <label class="btn btn-outline-primary btn-sm file">
                 <kf-icon name="upload" [size]="15" />{{ 'camera.useFile' | t }}
                 <input type="file" accept="image/*" (change)="onFile($event)" />
               </label>
@@ -62,7 +62,7 @@ function preferNative(): boolean {
       @if (state() !== 'error') {
       <footer class="cam-foot" [class.two]="state() === 'shot'">
         @if (state() === 'shot') {
-          <button type="button" class="btn btn-ghost" (click)="retake()"><kf-icon name="swap" [size]="16" />{{ 'camera.retake' | t }}</button>
+          <button type="button" class="btn btn-outline-primary" (click)="retake()"><kf-icon name="swap" [size]="16" />{{ 'camera.retake' | t }}</button>
           <button type="button" class="btn btn-primary" (click)="use()"><kf-icon name="tick" [size]="16" />{{ 'camera.use' | t }}</button>
         } @else {
           <span class="side">
@@ -83,13 +83,13 @@ function preferNative(): boolean {
     .cam { width: min(720px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 20px;
       background: var(--surface); color: var(--ink-900); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); overflow: hidden; }
     .cam[open] { display: flex; flex-direction: column; }
-    .cam::backdrop { background: rgba(6, 18, 24, .72); backdrop-filter: blur(3px); }
+    .cam::backdrop { background: rgba(33, 37, 41, .72); backdrop-filter: blur(3px); }
     .cam-head { display: flex; align-items: center; justify-content: space-between; padding: .8rem 1rem; border-bottom: 1px solid var(--line); }
     .cam-head h2 { margin: 0; font-size: 1rem; display: inline-flex; align-items: center; gap: .5rem; }
     .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line);
       background: var(--surface); color: var(--ink-700); cursor: pointer; }
     .icon-btn:hover, .icon-btn:focus-visible { border-color: var(--brand); color: var(--brand); }
-    .stage-wrap { background: #0b1418; display: flex; justify-content: center; }
+    .stage-wrap { background: #212529; display: flex; justify-content: center; }
     /* La zone d'aperçu prend exactement le format de la caméra : le cadre d'aide tombe juste sur l'image. */
     .stage { --r: 1.3333; position: relative; aspect-ratio: var(--r); width: min(100%, calc(60dvh * var(--r))); overflow: hidden; }
     video, .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -104,11 +104,11 @@ function preferNative(): boolean {
     .guide[data-guide="selfie"] .g1 { left: 16%; top: 12%; width: 28%; aspect-ratio: 3 / 4; border-radius: 50%; }
     .guide[data-guide="selfie"] .g2 { display: block; right: 12%; top: 40%; width: 36%; aspect-ratio: 1.586; border-radius: 10px; }
     .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem;
-      padding: 1.5rem; text-align: center; color: #e8f1f3; }
+      padding: 1.5rem; text-align: center; color: #cff4fc; }
     .overlay p { margin: 0; max-width: 420px; line-height: 1.45; }
-    .overlay.err kf-icon { color: #ffb74d; }
-    .overlay .row { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
-    .overlay .file.btn-ghost, .overlay .file.btn-ghost:hover { background: rgba(255, 255, 255, .08); color: #fff; border: 1px solid rgba(255, 255, 255, .45); }
+    .overlay.err kf-icon { color: #fd9843; }
+    .overlay .kf-row { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+    .overlay .file.btn-outline-primary, .overlay .file.btn-outline-primary:hover { background: rgba(255, 255, 255, .08); color: #fff; border: 1px solid rgba(255, 255, 255, .45); }
     .file { position: relative; overflow: hidden; cursor: pointer; }
     .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); border-top-color: #fff; animation: spin .8s linear infinite; }

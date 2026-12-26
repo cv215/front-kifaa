@@ -29,26 +29,26 @@ interface DeviceRow { id: number; deviceId: string; label: string | null; create
     ConfirmDialogComponent, IconComponent, RevealToggleComponent],
   template: `
     @if (welcome()) { <div class="alert alert-success">{{ 'security.welcome' | t }}</div> }
-    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success">{{ info() }}</div> }
 
     @if (session.user(); as u) {
       <kf-profile-photo />
       <kf-profile-info />
       <div class="grid grid-2">
-        <div class="card">
+        <div class="card card-body">
           <h2>{{ 'security.contacts' | t }}</h2>
           <!-- Seule l'adresse e-mail est vérifiée : le numéro est une simple coordonnée (pas de code SMS). -->
           @for (target of ['EMAIL']; track target) {
             <div style="margin-bottom:1rem">
               <strong>{{ 'auth.email' | t }}</strong> : {{ u.email }}
-              @if (u.emailVerified) { <span class="badge badge-green">{{ 'security.verified' | t }}</span> }
+              @if (u.emailVerified) { <span class="badge bg-success-subtle text-success-emphasis">{{ 'security.verified' | t }}</span> }
               @else {
-                <span class="badge badge-amber">{{ 'security.notVerified' | t }}</span>
-                <div class="row" style="margin-top:.4rem">
+                <span class="badge bg-warning-subtle text-warning-emphasis">{{ 'security.notVerified' | t }}</span>
+                <div class="d-flex flex-wrap align-items-center gap-2" style="margin-top:.4rem">
                   <input style="width:8rem" inputmode="numeric" maxlength="6" [placeholder]="'auth.code' | t" [(ngModel)]="codes[target]">
                   <button class="btn btn-sm btn-primary" (click)="verify(target)" [disabled]="busy()">{{ 'common.confirm' | t }}</button>
-                  <button class="btn btn-sm btn-ghost" (click)="resend(target)" [disabled]="busy()">{{ 'security.resend' | t }}</button>
+                  <button class="btn btn-sm btn-outline-primary" (click)="resend(target)" [disabled]="busy()">{{ 'security.resend' | t }}</button>
                 </div>
               }
             </div>
@@ -57,10 +57,10 @@ interface DeviceRow { id: number; deviceId: string; label: string | null; create
           <p class="hint">{{ 'security.otpHint' | t }}</p>
         </div>
 
-        <div class="card">
+        <div class="card card-body">
           <h2>{{ 'security.pin' | t }}</h2>
           <p class="muted small">{{ 'security.pinExplain' | t }}</p>
-          @if (u.pinSet) { <p><span class="badge badge-green">{{ 'security.pinSet' | t }}</span></p> }
+          @if (u.pinSet) { <p><span class="badge bg-success-subtle text-success-emphasis">{{ 'security.pinSet' | t }}</span></p> }
           <div class="field"><label for="cp">{{ 'auth.currentPassword' | t }}</label>
             <div class="input-icon"><kf-icon name="lock" [size]="18" />
               <input id="cp" [type]="showPinPw() ? 'text' : 'password'" [(ngModel)]="pinPassword" autocomplete="current-password">
@@ -69,15 +69,15 @@ interface DeviceRow { id: number; deviceId: string; label: string | null; create
             <div class="input-icon"><kf-icon name="key" [size]="18" />
               <input id="np" [type]="showPin() ? 'text' : 'password'" inputmode="numeric" maxlength="6" [(ngModel)]="pin" autocomplete="off" class="pin-input">
               <kf-reveal-toggle [(shown)]="showPin" controls="np" showKey="security.showPin" hideKey="security.hidePin" /></div></div>
-          <button class="btn btn-navy" (click)="setPin()" [disabled]="busy() || !pinPassword || pin.length < 4">{{ 'common.save' | t }}</button>
+          <button class="btn btn-outline-primary" (click)="setPin()" [disabled]="busy() || !pinPassword || pin.length < 4">{{ 'common.save' | t }}</button>
           <p style="margin-top:1rem"><a routerLink="/change-password">{{ 'auth.changePasswordTitle' | t }}</a></p>
         </div>
       </div>
 
       <kf-push-settings />
 
-      <div class="card table-wrap">
-        <div class="row spread"><h2>{{ 'security.sessions' | t }}</h2>
+      <div class="card card-body table-wrap">
+        <div class="d-flex flex-wrap align-items-center gap-2 spread"><h2>{{ 'security.sessions' | t }}</h2>
           <button class="btn btn-danger btn-sm" (click)="logoutAll()" [disabled]="busy()">{{ 'security.logoutAll' | t }}</button></div>
         <table>
           <thead><tr><th>{{ 'security.device' | t }}</th><th>IP</th><th>{{ 'security.created' | t }}</th><th>{{ 'security.lastUsed' | t }}</th><th>{{ 'common.status' | t }}</th></tr></thead>
@@ -85,27 +85,27 @@ interface DeviceRow { id: number; deviceId: string; label: string | null; create
             @for (s of sessions(); track s.id) {
               <tr><td class="small">{{ s.userAgent ?? s.deviceId }}</td><td class="mono small">{{ s.ipAddress }}</td>
                 <td>{{ s.createdAt | dt }}</td><td>{{ s.lastUsedAt | dt }}</td>
-                <td>@if (s.current) { <span class="badge badge-green">{{ 'security.current' | t }}</span> }
+                <td>@if (s.current) { <span class="badge bg-success-subtle text-success-emphasis">{{ 'security.current' | t }}</span> }
                     @else if (s.revokedAt) { <span class="badge">{{ 'security.revoked' | t }}</span> }
-                    @else { <span class="badge badge-navy">{{ 'security.active' | t }}</span> }</td></tr>
+                    @else { <span class="badge bg-primary-subtle text-primary-emphasis">{{ 'security.active' | t }}</span> }</td></tr>
             }
           </tbody>
         </table>
       </div>
 
-      <div class="card table-wrap">
+      <div class="card card-body table-wrap">
         <h2>{{ 'security.devices' | t }}</h2>
         <table><tbody>
           @for (d of devices(); track d.id) {
             <tr><td class="small">{{ d.label ?? d.deviceId }}</td><td>{{ d.lastSeenAt | dt }}</td>
-              <td>@if (d.trusted) { <button class="btn btn-sm btn-ghost" (click)="revokeDevice(d.id)">{{ 'security.revokeDevice' | t }}</button> }
+              <td>@if (d.trusted) { <button class="btn btn-sm btn-outline-primary" (click)="revokeDevice(d.id)">{{ 'security.revokeDevice' | t }}</button> }
                   @else { <span class="badge">{{ 'security.revoked' | t }}</span> }</td></tr>
           }
         </tbody></table>
       </div>
 
       @if (u.accountType !== 'STAFF') {
-        <section class="card danger-zone" aria-labelledby="dz-title">
+        <section class="card card-body danger-zone" aria-labelledby="dz-title">
           <div class="dz-text">
             <h2 id="dz-title"><kf-icon name="trash" [size]="20" />{{ 'deletion.title' | t }}</h2>
             <p class="muted small">{{ 'deletion.intro' | t }}</p>
@@ -137,14 +137,14 @@ interface DeviceRow { id: number; deviceId: string; label: string | null; create
             </ul>
           }
         }
-        @if (dialogError()) { <div class="alert alert-error" role="alert">{{ dialogError() }}</div> }
+        @if (dialogError()) { <div class="alert alert-danger" role="alert">{{ dialogError() }}</div> }
       </kf-confirm-dialog>
     }
   `,
   styles: `
     .danger-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
-      border: 1px solid color-mix(in srgb, var(--red-700, #B42318) 28%, transparent); }
-    .danger-zone h2 { display: flex; align-items: center; gap: .5rem; color: var(--red-700, #B42318); margin-bottom: .3rem; }
+      border: 1px solid color-mix(in srgb, var(--red-700, #dc3545) 28%, transparent); }
+    .danger-zone h2 { display: flex; align-items: center; gap: .5rem; color: var(--red-700, #dc3545); margin-bottom: .3rem; }
     .dz-text { flex: 1 1 320px; }
     .dz-text p { margin: 0; }
     .pin-input { letter-spacing: .3em; }

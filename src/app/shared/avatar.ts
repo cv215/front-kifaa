@@ -12,7 +12,7 @@ import { PhotoService } from '../core/photo.service';
   template: `@if (src(); as s) { <img [src]="s" alt="" decoding="async" /> } @else { {{ initials() }} }`,
   styles: [`
     :host { overflow: hidden; }
-    :host(.has-photo) { background: var(--bg, #eef2f1); }
+    :host(.has-photo) { background: var(--bg, #e9ecef); }
     img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
   `]
 })

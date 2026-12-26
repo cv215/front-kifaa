@@ -32,7 +32,7 @@ type Action = 'submit' | 'approve' | 'reject' | 'activate';
   selector: 'kf-admin-finance',
   imports: [FormsModule, TranslatePipe, DateTimePipe, FcfaPipe, ConfirmDialogComponent, IconComponent],
   template: `
-    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success" role="status">{{ info() }}</div> }
 
     @if (active(); as a) {
@@ -92,8 +92,8 @@ type Action = 'submit' | 'approve' | 'reject' | 'activate';
               </td>
               <td class="acts">
                 @if (isSuper) {
-                  @if (v.editable) { <button class="btn btn-sm btn-ghost" (click)="edit(v)">{{ 'admin.modify' | t }}</button> }
-                  @if (v.status === 'DRAFT') { <button class="btn btn-sm btn-navy" (click)="ask('submit', v)">{{ 'finance.submit' | t }}</button> }
+                  @if (v.editable) { <button class="btn btn-sm btn-outline-primary" (click)="edit(v)">{{ 'admin.modify' | t }}</button> }
+                  @if (v.status === 'DRAFT') { <button class="btn btn-sm btn-outline-primary" (click)="ask('submit', v)">{{ 'finance.submit' | t }}</button> }
                   @if (v.status === 'PENDING_APPROVAL') { <button class="btn btn-sm btn-primary" (click)="ask('approve', v)" [disabled]="v.missing.length > 0">{{ 'finance.approve' | t }}</button> }
                   @if (v.status === 'APPROVED') { <button class="btn btn-sm btn-primary" (click)="ask('activate', v)">{{ 'finance.activate' | t }}</button> }
                   @if (v.status === 'DRAFT' || v.status === 'PENDING_APPROVAL' || v.status === 'APPROVED') {
@@ -127,9 +127,9 @@ type Action = 'submit' | 'approve' | 'reject' | 'activate';
           <span>{{ 'finance.conditionLabel' | t }}</span></label>
         <div class="field"><label for="nt">{{ 'admin.note' | t }}</label><textarea id="nt" rows="2" maxlength="2000" [(ngModel)]="form.notes"></textarea></div>
         <p class="small muted">{{ 'finance.locked' | t }}</p>
-        <div class="row">
+        <div class="kf-row">
           <button class="btn btn-primary" (click)="save()" [disabled]="busy()">{{ 'common.save' | t }}</button>
-          <button class="btn btn-ghost" (click)="editing.set(null)">{{ 'common.cancel' | t }}</button>
+          <button class="btn btn-outline-primary" (click)="editing.set(null)">{{ 'common.cancel' | t }}</button>
         </div>
       </section>
     }
@@ -152,8 +152,8 @@ type Action = 'submit' | 'approve' | 'reject' | 'activate';
           <form class="lookup" (ngSubmit)="lookup()">
             <div class="field"><label for="uid">{{ 'finance.userId' | t }}</label>
               <input id="uid" name="uid" type="number" min="1" inputmode="numeric" [(ngModel)]="userId"></div>
-            <button class="btn btn-navy" type="submit" [disabled]="busy()">{{ 'finance.lookup' | t }}</button>
-            @if (filtered()) { <button class="btn btn-ghost" type="button" (click)="clearLookup()">{{ 'finance.allOps' | t }}</button> }
+            <button class="btn btn-outline-primary" type="submit" [disabled]="busy()">{{ 'finance.lookup' | t }}</button>
+            @if (filtered()) { <button class="btn btn-outline-primary" type="button" (click)="clearLookup()">{{ 'finance.allOps' | t }}</button> }
             @if (bal(); as b) {
               <div class="bal"><span>SD <b>{{ b.sd | fcfa }}</b></span><span>SP <b>{{ b.sp | fcfa }}</b></span>
                 <span class="muted">{{ 'finance.uncovered' | t }} {{ b.uncoveredProviderFees | fcfa }}</span></div>
@@ -162,7 +162,7 @@ type Action = 'submit' | 'approve' | 'reject' | 'activate';
         }
         <table class="adm-table small">
           <thead><tr><th>{{ 'common.date' | t }}</th><th>{{ 'finance.type' | t }}</th><th>{{ 'tx.reference' | t }}</th><th class="num">{{ 'common.amount' | t }}</th>
-            <th class="num">Notch Pay</th><th class="num">{{ 'finance.debited' | t }}</th><th class="num">CP</th><th>SD</th><th>SP</th><th>{{ 'common.status' | t }}</th></tr></thead>
+            <th class="num">SasPay</th><th class="num">{{ 'finance.debited' | t }}</th><th class="num">CP</th><th>SD</th><th>SP</th><th>{{ 'common.status' | t }}</th></tr></thead>
           <tbody>
             @for (o of ops(); track o['id']) {
               <tr><td class="nowrap">{{ str(o['created_at']) | dt }}</td>
@@ -212,7 +212,7 @@ type Action = 'submit' | 'approve' | 'reject' | 'activate';
     .acts { white-space: normal; min-width: 180px; }
     .acts .btn { margin: .15rem .3rem .15rem 0; }
     tr.sel { background: var(--brand-50); }
-    .row { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .kf-row { display: flex; flex-wrap: wrap; gap: .6rem; }
     .check { display: flex; gap: .6rem; align-items: flex-start; margin: .6rem 0 1rem; }
     .check input { margin-top: .25rem; }
     .history { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .7rem; }

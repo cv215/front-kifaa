@@ -20,13 +20,13 @@ const LATER_KEY = 'kifaa.push.later';
   `,
   styles: `
     .np { display: flex; gap: .65rem; align-items: flex-start; padding: .7rem .8rem; border-radius: 18px; width: 100%; max-width: 340px;
-      background: rgba(255,255,255,.96); color: #14231D; box-shadow: 0 10px 30px -12px rgba(5,20,40,.45), 0 1px 3px rgba(5,20,40,.12); }
+      background: rgba(255,255,255,.96); color: #212529; box-shadow: 0 10px 30px -12px rgba(33, 37, 41,.45), 0 1px 3px rgba(33, 37, 41,.12); }
     .np img { border-radius: 9px; flex: none; }
     .np-t { display: flex; flex-direction: column; min-width: 0; font-size: .8rem; line-height: 1.3; }
-    .np-h { display: flex; justify-content: space-between; gap: .5rem; font-size: .72rem; color: #5C6B66; }
-    .np-h strong { color: #14231D; letter-spacing: .02em; }
+    .np-h { display: flex; justify-content: space-between; gap: .5rem; font-size: .72rem; color: #6c757d; }
+    .np-h strong { color: #212529; letter-spacing: .02em; }
     .np-s { font-size: .84rem; }
-    .np-b { color: #33433D; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .np-b { color: #343a40; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   `
 })
 export class PushPreviewComponent {}
@@ -49,7 +49,7 @@ export class PushPreviewComponent {}
           @if (push.state() === 'off') {
             <button class="btn btn-primary" (click)="enable()" [disabled]="push.busy()"><kf-icon name="bell" [size]="16" />{{ 'push.enable' | t }}</button>
           }
-          <button class="btn btn-ghost" (click)="later()">{{ 'push.later' | t }}</button>
+          <button class="btn btn-outline-primary" (click)="later()">{{ 'push.later' | t }}</button>
         </div>
       </section>
     }
@@ -62,7 +62,7 @@ export class PushPreviewComponent {}
     .pb-txt { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
     .pb-txt strong { font-size: .98rem; }
     .pb-txt span { font-size: .84rem; color: var(--ink-600); }
-    .pb-err { color: var(--red-700, #B42318) !important; font-weight: 600; }
+    .pb-err { color: var(--red-700, #dc3545) !important; font-weight: 600; }
     .pb-act { display: flex; gap: .5rem; flex-wrap: wrap; }
     .pb-act .btn { display: inline-flex; align-items: center; gap: .4rem; }
     @media (max-width: 1100px) { .pb-prev { display: none; } .pb { grid-template-columns: auto 1fr auto; } }
@@ -93,7 +93,7 @@ export class PushBannerComponent {
   selector: 'kf-push-settings',
   imports: [TranslatePipe, IconComponent, PushPreviewComponent],
   template: `
-    <div class="card ps">
+    <div class="card card-body ps">
       <h2><kf-icon name="bell" [size]="20" />{{ 'push.settingsTitle' | t }}</h2>
       <p class="muted small">{{ 'push.settingsText' | t }}</p>
       <kf-push-preview />
@@ -102,9 +102,9 @@ export class PushBannerComponent {
       </div>
       @switch (push.state()) {
         @case ('on') {
-          <div class="row">
-            <button class="btn btn-ghost" (click)="test()" [disabled]="push.busy() || testing()"><kf-icon name="send" [size]="16" />{{ 'push.test' | t }}</button>
-            <button class="btn btn-ghost" (click)="push.disable()" [disabled]="push.busy()">{{ 'push.disable' | t }}</button>
+          <div class="kf-row">
+            <button class="btn btn-outline-primary" (click)="test()" [disabled]="push.busy() || testing()"><kf-icon name="send" [size]="16" />{{ 'push.test' | t }}</button>
+            <button class="btn btn-outline-primary" (click)="push.disable()" [disabled]="push.busy()">{{ 'push.disable' | t }}</button>
           </div>
           @if (sent()) { <p class="small ok">{{ 'push.testSent' | t }}</p> }
         }
@@ -123,11 +123,11 @@ export class PushBannerComponent {
     .st { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .75rem; border-radius: 999px; border: 1px solid var(--line); font-size: .85rem; }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-400); }
     .st[data-s="on"] .dot { background: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent); }
-    .st[data-s="denied"] .dot { background: #D2554B; }
-    .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .st[data-s="denied"] .dot { background: #dc3545; }
+    .kf-row { display: flex; gap: .5rem; flex-wrap: wrap; }
     .btn { display: inline-flex; align-items: center; gap: .4rem; }
     .ok { color: var(--brand); font-weight: 600; }
-    .err { color: var(--red-700, #B42318); font-weight: 600; }
+    .err { color: var(--red-700, #dc3545); font-weight: 600; }
     .help { padding: .6rem .8rem; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
   `
 })

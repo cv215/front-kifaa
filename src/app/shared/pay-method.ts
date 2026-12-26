@@ -29,8 +29,8 @@ export function payLogos(method: string): string[] {
   `,
   styles: [`
     :host { display: inline-flex !important; align-items: center; justify-content: center; gap: 3px; flex: none; box-sizing: border-box;
-      overflow: hidden; border-radius: 10px; background: #fff; color: #1d4a57; line-height: 0;
-      box-shadow: 0 0 0 1px rgba(16, 45, 54, .1), 0 4px 10px -6px rgba(16, 45, 54, .35); }
+      overflow: hidden; border-radius: 10px; background: #fff; color: #055160; line-height: 0;
+      box-shadow: 0 0 0 1px rgba(33, 37, 41, .1), 0 4px 10px -6px rgba(33, 37, 41, .35); }
     img { display: block; min-width: 0; max-width: 100%; max-height: 100%; height: 100%; width: auto; object-fit: contain; flex: 0 1 auto; }
     :host([data-m="CARD"]) img { flex: 1 1 0; }
   `],
@@ -125,7 +125,7 @@ export class PayLogoComponent {
     .ms-btn.open .ms-chev { rotate: 180deg; }
     .ms-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: .35rem; list-style: none;
       background: var(--surface); border: 1px solid var(--line); border-radius: 14px; outline: none;
-      box-shadow: 0 22px 44px -18px rgba(10, 30, 40, .45), 0 2px 6px rgba(10, 30, 40, .08);
+      box-shadow: 0 22px 44px -18px rgba(33, 37, 41, .45), 0 2px 6px rgba(33, 37, 41, .08);
       animation: ms-in .16s ease-out; }
     @keyframes ms-in { from { opacity: 0; translate: 0 -4px; } }
     .ms-opt { display: flex; align-items: center; gap: .75rem; padding: .55rem .6rem; border-radius: 10px; cursor: pointer; }

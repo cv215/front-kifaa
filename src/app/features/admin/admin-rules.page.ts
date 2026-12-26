@@ -31,7 +31,7 @@ interface PendingAction { kind: 'commission'; action: 'activate' | 'deactivate' 
   imports: [FormsModule, RouterLink, TranslatePipe, DateTimePipe, ConfirmDialogComponent],
   template: `
     <div class="alert alert-info">{{ (isSuper ? 'admin.rulesExplainSuper' : 'admin.rulesExplain') | t }}</div>
-    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success" role="status">{{ info() }}</div> }
 
     <div class="panel table-wrap">
@@ -57,23 +57,23 @@ interface PendingAction { kind: 'commission'; action: 'activate' | 'deactivate' 
                       {{ (r.status === 'RETIRED' ? 'admin.reactivate' : 'admin.activate') | t }}</button>
                   }
                   @if (hasSplit(r)) {
-                    <button class="btn btn-sm btn-ghost" (click)="prefill(r)">{{ 'admin.modify' | t }}</button>
+                    <button class="btn btn-sm btn-outline-primary" (click)="prefill(r)">{{ 'admin.modify' | t }}</button>
                   } @else {
-                    <button class="btn btn-sm btn-ghost" (click)="prefill(r)" [attr.title]="'admin.defineSplitHint' | t">{{ 'admin.defineSplit' | t }}</button>
+                    <button class="btn btn-sm btn-outline-primary" (click)="prefill(r)" [attr.title]="'admin.defineSplitHint' | t">{{ 'admin.defineSplit' | t }}</button>
                   }
                   @if (r.status !== 'RETIRED') {
                     <button class="btn btn-sm btn-danger" (click)="ask('commission', 'deactivate', r.id, r.category + ' v' + r.version, false, r.status !== 'ACTIVE')">
                       {{ (r.status === 'ACTIVE' ? 'admin.deactivate' : 'admin.block') | t }}</button>
                   }
                   @if (r.status !== 'ACTIVE') {
-                    <button class="btn btn-sm btn-ghost danger-txt" (click)="ask('commission', 'delete', r.id, r.category + ' v' + r.version, false)"
+                    <button class="btn btn-sm btn-outline-primary danger-txt" (click)="ask('commission', 'delete', r.id, r.category + ' v' + r.version, false)"
                             [attr.title]="'admin.deleteRuleHint' | t">{{ 'admin.deleteRule' | t }}</button>
                   }
                 } @else if (r.status === 'PENDING_VALIDATION' && canRequest) {
                   @if (hasSplit(r)) {
-                    <button class="btn btn-sm btn-navy" (click)="requestActivation('ACTIVATE_COMMISSION_RULE', r.id)">{{ 'admin.requestActivation' | t }}</button>
+                    <button class="btn btn-sm btn-outline-primary" (click)="requestActivation('ACTIVATE_COMMISSION_RULE', r.id)">{{ 'admin.requestActivation' | t }}</button>
                   } @else {
-                    <button class="btn btn-sm btn-ghost" (click)="prefill(r)" [attr.title]="'admin.defineSplitHint' | t">{{ 'admin.defineSplit' | t }}</button>
+                    <button class="btn btn-sm btn-outline-primary" (click)="prefill(r)" [attr.title]="'admin.defineSplitHint' | t">{{ 'admin.defineSplit' | t }}</button>
                   }
                 }
               </td></tr>
@@ -101,10 +101,10 @@ interface PendingAction { kind: 'commission'; action: 'activate' | 'deactivate' 
         </div>
         <div class="field"><label for="cn">{{ 'admin.note' | t }}</label><input id="cn" [(ngModel)]="c.note"></div>
         @if (!splitOk()) { <p class="hint" style="color:var(--red-700)">{{ 'admin.splitMustTotal' | t }}</p> }
-        <div class="row">
+        <div class="kf-row">
           @if (isSuper) {
             <button class="btn btn-primary" (click)="createCommission(true)" [disabled]="busy() || !commissionOk()">{{ 'admin.saveAndActivate' | t }}</button>
-            <button class="btn btn-ghost" (click)="createCommission(false)" [disabled]="busy() || !commissionOk()">{{ 'admin.createDraft' | t }}</button>
+            <button class="btn btn-outline-primary" (click)="createCommission(false)" [disabled]="busy() || !commissionOk()">{{ 'admin.createDraft' | t }}</button>
           } @else {
             <button class="btn btn-primary" (click)="createCommission(false)" [disabled]="busy() || !commissionOk()">{{ 'admin.createDraft' | t }}</button>
           }
@@ -114,7 +114,7 @@ interface PendingAction { kind: 'commission'; action: 'activate' | 'deactivate' 
 
     <div class="panel table-wrap" id="fees">
       <header class="panel-head"><div><h3>{{ 'admin.feeRules' | t }}</h3><p>{{ 'admin.feeRulesReplaced' | t }}</p></div>
-        <a class="btn btn-sm btn-navy" routerLink="/admin/finance">{{ 'finance.title' | t }}</a></header>
+        <a class="btn btn-sm btn-outline-primary" routerLink="/admin/finance">{{ 'finance.title' | t }}</a></header>
       <table class="adm-table">
         <thead><tr><th>{{ 'admin.operation' | t }}</th><th>{{ 'payment.method' | t }}</th><th>v</th><th>{{ 'admin.fixed' | t }}</th>
           <th>{{ 'pricing.rate' | t }}</th><th>min / max</th><th>{{ 'common.status' | t }}</th></tr></thead>
@@ -143,7 +143,7 @@ interface PendingAction { kind: 'commission'; action: 'activate' | 'deactivate' 
   styles: `
     .acts { white-space: nowrap; }
     .acts .btn + .btn { margin-left: .4rem; }
-    .row { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .kf-row { display: flex; flex-wrap: wrap; gap: .6rem; }
   `
 })
 export class AdminRulesPage {

@@ -113,7 +113,7 @@ const POLL_MS = 15000;
     .av { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700;
       background: var(--blue-50); color: var(--blue-700); }
     .bubble { padding: .55rem .75rem .4rem; border-radius: 16px 16px 16px 4px; background: var(--surface); border: 1px solid var(--line);
-      box-shadow: 0 1px 2px rgba(16, 45, 54, .05); min-width: 0; }
+      box-shadow: 0 1px 2px rgba(33, 37, 41, .05); min-width: 0; }
     .mine .bubble { border-radius: 16px 16px 4px 16px; background: var(--brand); border-color: var(--brand); color: #fff; }
     .who { display: block; font-size: .7rem; font-weight: 700; color: var(--brand); margin-bottom: .15rem; }
     .text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92rem; line-height: 1.45; }

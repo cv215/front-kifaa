@@ -30,7 +30,7 @@ const POLL_MS = 4000;
   imports: [FormsModule, RouterLink, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, PayLogoComponent, MethodSelectComponent,
     OpTrackerComponent, CardFormComponent],
   template: `
-    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
 
     <section class="hero">
       <div class="hero-main">
@@ -65,11 +65,11 @@ const POLL_MS = 4000;
             <p class="small muted center">{{ 'payment.checkoutHint' | t }}</p>
           }
           @if (p.status === 'FAILED') {
-            <div class="alert alert-error" role="alert">{{ 'payment.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div>
+            <div class="alert alert-danger" role="alert">{{ 'payment.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div>
           }
-          <div class="row center after">
+          <div class="d-flex flex-wrap align-items-center gap-2 center after">
             <button type="button" class="btn btn-primary" (click)="reset()"><kf-icon name="plus" [size]="15" />{{ 'deposit.another' | t }}</button>
-            <a routerLink="/app/wallet" class="btn btn-ghost">{{ 'nav.wallet' | t }}</a>
+            <a routerLink="/app/wallet" class="btn btn-outline-primary">{{ 'nav.wallet' | t }}</a>
           </div>
         } @else {
           <form (ngSubmit)="deposit()" novalidate>
@@ -168,15 +168,15 @@ const POLL_MS = 4000;
     :host { display: block; }
     .hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; align-items: center;
       padding: 1.3rem 1.4rem; margin-bottom: 1.2rem; border-radius: 18px; color: #fff; overflow: hidden;
-      background: radial-gradient(90% 140% at 100% 0%, rgba(60, 196, 160, .3), transparent 55%), linear-gradient(135deg, #0E2B33, #124038 60%, #0F3A34); }
+      background: radial-gradient(90% 140% at 100% 0%, rgba(125, 147, 189, .3), transparent 55%), linear-gradient(135deg, #102a56, #0b1f42 60%, #07152e); }
     .hero-main { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
-    .hero-lbl { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 600; color: #A9CBC1; }
+    .hero-lbl { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 600; color: #a9b8d6; }
     .hero-val { font-family: var(--font-display); font-size: 2rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-    .hero-sub { font-size: .78rem; color: #A9CBC1; }
+    .hero-sub { font-size: .78rem; color: #a9b8d6; }
     .hero-side { display: flex; gap: .7rem; flex-wrap: wrap; }
     .mini { display: flex; flex-direction: column; gap: .15rem; padding: .65rem .85rem; border-radius: 12px; background: rgba(255, 255, 255, .07);
       border: 1px solid rgba(255, 255, 255, .12); min-width: 130px; }
-    .mini span { font-size: .72rem; color: #A9CBC1; }
+    .mini span { font-size: .72rem; color: #a9b8d6; }
     .mini strong { font-family: var(--font-display); font-size: 1.05rem; }
     .cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     .cols .panel { margin-bottom: 1.2rem; }
@@ -198,7 +198,7 @@ const POLL_MS = 4000;
     .card-safe kf-icon { color: var(--brand); flex: none; }
     .validate { width: 100%; margin-top: 1.1rem; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: .55rem;
       border: 0; border-radius: 14px; font: inherit; font-size: 1rem; font-weight: 700; color: #fff; cursor: pointer;
-      background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 70%, #0E2B33));
+      background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 70%, #212529));
       box-shadow: 0 14px 28px -16px var(--brand); transition: transform .15s, box-shadow .15s, filter .15s; }
     .validate:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 18px 32px -16px var(--brand); filter: brightness(1.05); }
     .validate:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 3px; }

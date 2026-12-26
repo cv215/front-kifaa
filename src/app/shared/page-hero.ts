@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, signal } from '@angular/core';
-import { touchParallax } from './touch-motion';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
  * En-tête illustré des pages vitrines (Fonctionnement, Sécurité, Tarifs, FAQ).
@@ -11,16 +10,15 @@ import { touchParallax } from './touch-motion';
   selector: 'kf-page-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="ph" (pointermove)="tilt($event)" (pointerleave)="leave($event)"
-             [style.--mx]="mx()" [style.--my]="my()">
+    <section class="ph" [class.wide]="wide()">
       <span class="aurora a1" aria-hidden="true"></span>
       <span class="aurora a2" aria-hidden="true"></span>
-      <div class="container ph-grid">
+      <div class="container py-4 ph-grid">
         <div class="ph-text"><ng-content /></div>
         <div class="ph-visual">
           <span class="ring" aria-hidden="true"></span>
           <span class="dots" aria-hidden="true"></span>
-          <div class="frame"><img [src]="photo()" alt="" width="760" height="880" fetchpriority="high"></div>
+          <div class="frame"><img [src]="photo()" alt="" [attr.width]="wide() ? 1000 : 760" [attr.height]="wide() ? 640 : 880" fetchpriority="high"></div>
           <div class="float"><ng-content select="[float]" /></div>
         </div>
       </div>
@@ -47,10 +45,10 @@ import { touchParallax } from './touch-motion';
     /* Visuel */
     .ph-visual { position: relative; justify-self: center; width: min(100%, 430px); }
     .frame { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 760 / 880;
-      box-shadow: 0 40px 80px -40px rgba(16, 45, 54, .55); animation: ph-unveil 1.3s var(--ease-out) .15s both;
+      box-shadow: 0 40px 80px -40px rgba(33, 37, 41, .55); animation: ph-unveil 1.3s var(--ease-out) .15s both;
       translate: calc(var(--mx, 0) * -10px) calc(var(--my, 0) * -10px); transition: translate .8s var(--ease-out); }
     .frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25);
-      background: linear-gradient(180deg, transparent 60%, rgba(16, 45, 54, .35)); pointer-events: none; }
+      background: linear-gradient(180deg, transparent 60%, rgba(33, 37, 41, .35)); pointer-events: none; }
     .frame img { display: block; width: 100%; height: 100%; object-fit: cover; animation: ph-zoom 20s ease-in-out .15s infinite alternate; }
     .ring { position: absolute; inset: -9%; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--brand) 40%, transparent);
       animation: ph-spin 50s linear infinite; pointer-events: none; }
@@ -66,7 +64,7 @@ import { touchParallax } from './touch-motion';
 
     .aurora { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; opacity: .5; }
     .a1 { width: 520px; height: 520px; right: -140px; top: -160px; background: color-mix(in srgb, var(--brand) 36%, transparent); animation: ph-drift1 18s ease-in-out infinite alternate; }
-    .a2 { width: 420px; height: 420px; left: 20%; bottom: -260px; background: color-mix(in srgb, #6C93E6 24%, transparent); animation: ph-drift2 22s ease-in-out infinite alternate; }
+    .a2 { width: 420px; height: 420px; left: 20%; bottom: -260px; background: color-mix(in srgb, #7d93bd 24%, transparent); animation: ph-drift2 22s ease-in-out infinite alternate; }
 
     @keyframes ph-rise { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } }
     @keyframes ph-unveil { from { clip-path: inset(100% 0 0 0 round 28px); } to { clip-path: inset(0 0 0 0 round 28px); } }
@@ -76,6 +74,15 @@ import { touchParallax } from './touch-motion';
     @keyframes ph-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
     @keyframes ph-drift1 { to { transform: translate(-150px, 100px) scale(1.18); } }
     @keyframes ph-drift2 { to { transform: translate(170px, -90px) scale(.88); } }
+
+    /* Variante « large » (maquette KIFAA violette) : photo paysage fondue sur la gauche, sans anneau */
+    .wide .ph-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+    .wide .ph-visual { width: 100%; }
+    .wide .ring, .wide .dots { display: none; }
+    .wide .frame { aspect-ratio: 1000 / 640; border-radius: 24px;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%); mask-image: linear-gradient(90deg, transparent 0, #000 18%); }
+    .wide .frame::after { background: none; box-shadow: none; }
+    .wide .float { left: 4%; bottom: 1.2rem; }
 
     @media (max-width: 900px) {
       .ph-grid { grid-template-columns: minmax(0, 1fr); }
@@ -91,23 +98,6 @@ import { touchParallax } from './touch-motion';
 })
 export class PageHero {
   readonly photo = input.required<string>();
-  readonly mx = signal(0);
-  readonly my = signal(0);
-
-  constructor() {
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    touchParallax(() => host.querySelector<HTMLElement>('.ph'), (x, y) => { this.mx.set(x); this.my.set(y); });
-  }
-
-  /** Sur écran tactile, lever le doigt ne remet pas à zéro : touchParallax gère le retour. */
-  leave(e: PointerEvent): void {
-    if (e.pointerType === 'mouse') { this.mx.set(0); this.my.set(0); }
-  }
-
-  tilt(e: PointerEvent): void {
-    if (e.pointerType !== 'mouse' || window.innerWidth < 900) { return; }
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    this.mx.set(+(((e.clientX - r.left) / r.width - .5) * 2).toFixed(3));
-    this.my.set(+(((e.clientY - r.top) / r.height - .5) * 2).toFixed(3));
-  }
+  /** Photo paysage fondue sur la gauche (pages Fonctionnalités, À propos). */
+  readonly wide = input(false);
 }

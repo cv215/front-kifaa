@@ -110,13 +110,13 @@ export function luhnOk(digits: string): boolean {
     .card3d.flip { transform: rotateY(180deg); }
     .face { position: absolute; inset: 0; border-radius: 16px; padding: 1.1rem 1.2rem; color: #fff; backface-visibility: hidden;
       display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
-      box-shadow: 0 22px 40px -22px rgba(8, 25, 35, .75), inset 0 0 0 1px rgba(255, 255, 255, .08);
-      background: radial-gradient(120% 120% at 100% 0%, rgba(78, 163, 240, .35), transparent 55%), linear-gradient(135deg, #12313D, #0B1F28 70%); }
-    .front[data-b="VISA"] { background: radial-gradient(120% 120% at 100% 0%, rgba(120, 150, 255, .4), transparent 55%), linear-gradient(135deg, #1A1F71, #0D1240 75%); }
-    .front[data-b="MASTERCARD"] { background: radial-gradient(120% 120% at 100% 0%, rgba(247, 158, 27, .35), transparent 55%), linear-gradient(135deg, #2B2B2B, #111 75%); }
+      box-shadow: 0 22px 40px -22px rgba(33, 37, 41, .75), inset 0 0 0 1px rgba(255, 255, 255, .08);
+      background: radial-gradient(120% 120% at 100% 0%, rgba(125, 147, 189, .35), transparent 55%), linear-gradient(135deg, #055160, #212529 70%); }
+    .front[data-b="VISA"] { background: radial-gradient(120% 120% at 100% 0%, rgba(125, 147, 189, .4), transparent 55%), linear-gradient(135deg, #102a56, #0b1f42 75%); }
+    .front[data-b="MASTERCARD"] { background: radial-gradient(120% 120% at 100% 0%, rgba(253, 126, 20, .35), transparent 55%), linear-gradient(135deg, #212529, #212529 75%); }
     .row1 { display: flex; align-items: center; gap: .6rem; }
-    .chip { width: 40px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #E9C46A, #B8913A); display: grid; gap: 3px; padding: 5px; box-sizing: border-box; }
-    .chip i { display: block; border-radius: 2px; background: rgba(90, 60, 10, .25); }
+    .chip { width: 40px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #e8cd78, #d4af37); display: grid; gap: 3px; padding: 5px; box-sizing: border-box; }
+    .chip i { display: block; border-radius: 2px; background: rgba(102, 77, 3, .25); }
     .brand { margin-left: auto; height: 30px; min-width: 52px; display: flex; justify-content: flex-end; }
     .brand img { height: 100%; width: auto; max-width: 70px; padding: 4px 6px; box-sizing: border-box; border-radius: 6px; background: #fff; }
     .pan { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(1rem, 4.6vw, 1.32rem); letter-spacing: .08em;
@@ -127,27 +127,27 @@ export function luhnOk(digits: string): boolean {
     .col small { font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
     .col b { font-size: .86rem; font-weight: 600; letter-spacing: .05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .back { transform: rotateY(180deg); padding: 1.1rem 0; justify-content: flex-start; gap: 1rem; }
-    .strip { height: 40px; background: #050c10; }
+    .strip { height: 40px; background: #212529; }
     .sig { display: flex; align-items: center; margin: 0 1.2rem; height: 36px; border-radius: 4px; overflow: hidden;
-      background: repeating-linear-gradient(135deg, #f4f4f4 0 6px, #e6e6e6 6px 12px); }
+      background: repeating-linear-gradient(135deg, #f8f9fa 0 6px, #dee2e6 6px 12px); }
     .sig span { flex: 1; }
-    .sig b { background: #fff; color: #111; height: 100%; display: grid; place-items: center; padding: 0 .8rem; font-family: ui-monospace, monospace; letter-spacing: .15em;
-      outline: 2px solid #E0473C; outline-offset: -2px; }
+    .sig b { background: #fff; color: #212529; height: 100%; display: grid; place-items: center; padding: 0 .8rem; font-family: ui-monospace, monospace; letter-spacing: .15em;
+      outline: 2px solid #dc3545; outline-offset: -2px; }
     .back-note { margin: 0 1.2rem; font-size: .68rem; opacity: .75; }
     .fields { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem .8rem; }
     .f { display: flex; flex-direction: column; gap: .3rem; min-width: 0; margin: 0; }
     .f.full { grid-column: 1 / -1; }
     .f label { font-size: .8rem; font-weight: 600; color: var(--ink-700, var(--ink-900)); }
     .f input { margin: 0; font-variant-numeric: tabular-nums; font-size: 1rem; }
-    .f input[aria-invalid="true"] { border-color: var(--red-600, #C8372D); }
+    .f input[aria-invalid="true"] { border-color: var(--red-600, #dc3545); }
     .in-wrap { position: relative; }
     .in-wrap input { padding-right: 4.2rem; letter-spacing: .04em; font-weight: 600; }
     .in-brand { position: absolute; right: .55rem; top: 50%; translate: 0 -50%; height: 26px; padding: 3px 6px; box-sizing: border-box; border-radius: 6px;
-      background: #fff; box-shadow: 0 0 0 1px rgba(16, 45, 54, .12); display: flex; }
+      background: #fff; box-shadow: 0 0 0 1px rgba(33, 37, 41, .12); display: flex; }
     .in-brand img { height: 100%; width: auto; max-width: 44px; }
-    .ferr { font-size: .76rem; color: var(--red-600, #C8372D); font-weight: 600; }
+    .ferr { font-size: .76rem; color: var(--red-600, #dc3545); font-weight: 600; }
     .fhint { font-size: .74rem; color: var(--ink-600); }
-    .f input[aria-invalid="true"] + .fhint { color: var(--red-600, #C8372D); font-weight: 600; }
+    .f input[aria-invalid="true"] + .fhint { color: var(--red-600, #dc3545); font-weight: 600; }
     .nocvv { grid-column: 2; flex-direction: row; align-items: flex-start; gap: .4rem; align-self: end; padding: .55rem .7rem; border-radius: 10px;
       background: var(--brand-50); color: var(--ink-700, var(--ink-900)); font-size: .76rem; line-height: 1.4; }
     .nocvv kf-icon { color: var(--brand); flex: none; margin-top: .05rem; }

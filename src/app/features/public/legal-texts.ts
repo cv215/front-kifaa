@@ -17,7 +17,7 @@ export const TERMS: Record<'fr' | 'en', LegalSection[]> = {
     { h: '2. Le service KIFAA', p: [
       'KIFAA est un service de transaction sécurisée entre un client et un fournisseur : le paiement du client est bloqué sur la plateforme et n’est versé au fournisseur qu’après la confirmation de réception par le client et l’expiration d’un délai de sécurité.',
       'KIFAA propose aussi un portefeuille : dépôt, retrait et transfert entre utilisateurs.',
-      'KIFAA n’est pas une banque. Les paiements par Mobile Money (MTN Mobile Money, Orange Money) sont traités par l’intermédiaire de Notch Pay, prestataire de paiement.',
+      'KIFAA n’est pas une banque. Les paiements par Mobile Money (MTN Mobile Money, Orange Money) sont traités par l’intermédiaire de SasPay, prestataire de paiement.',
       'KIFAA n’est ni le vendeur ni l’acheteur des biens et services échangés ; leur description, leur qualité et leur conformité relèvent du fournisseur, sous réserve de la procédure de litige prévue à l’article 7.'] },
     { h: '3. Compte utilisateur', p: [
       'Le compte est ouvert par une personne physique majeure et capable, ou par une entreprise représentée par une personne habilitée. Les informations fournies doivent être exactes et tenues à jour.',
@@ -34,7 +34,7 @@ export const TERMS: Record<'fr' | 'en', LegalSection[]> = {
       'Les montants sont exprimés en francs CFA (XAF). Les frais et commissions applicables sont publiés sur la page Tarifs et affichés avant chaque confirmation ; aucun frais n’est prélevé sans avoir été affiché.',
       'Les règles de frais sont versionnées et approuvées avant d’entrer en vigueur ; une opération est soumise aux règles en vigueur au moment de sa confirmation.'] },
     { h: '6. Portefeuille : dépôts, retraits, transferts', p: [
-      'Les dépôts et retraits passent par Mobile Money via Notch Pay. Le retrait minimal est de {min} FCFA.',
+      'Les dépôts et retraits passent par Mobile Money via SasPay. Le retrait minimal est de {min} FCFA.',
       'Un retrait ou un transfert est confirmé par le PIN financier ; un nouveau moyen de retrait est vérifié par un code envoyé par e-mail.',
       'Une opération peut être refusée si le solde est insuffisant, si les règles financières ne sont pas actives ou si l’opérateur la refuse. Les délais de traitement dépendent de l’opérateur.'] },
     { h: '7. Litiges entre client et fournisseur', p: [
@@ -45,7 +45,7 @@ export const TERMS: Record<'fr' | 'en', LegalSection[]> = {
       'Il est interdit d’utiliser KIFAA pour des biens ou services illicites, pour frauder, pour blanchir des capitaux ou financer le terrorisme, sous une fausse identité, ou pour contourner les frais de la plateforme.',
       'KIFAA peut demander des justificatifs, suspendre une opération ou un compte et informer les autorités compétentes lorsque la loi l’impose.'] },
     { h: '9. Responsabilité', p: [
-      'KIFAA fournit le service avec diligence mais ne répond pas de la qualité des biens et services échangés, ni des interruptions des opérateurs (Notch Pay, MTN, Orange, réseaux) ou des cas de force majeure.',
+      'KIFAA fournit le service avec diligence mais ne répond pas de la qualité des biens et services échangés, ni des interruptions des opérateurs (SasPay, MTN, Orange, réseaux) ou des cas de force majeure.',
       'La responsabilité de chaque partie s’apprécie dans les limites prévues par la loi applicable.'] },
     { h: '10. Données personnelles', p: [
       'Les données sont traitées conformément à la politique de confidentialité, conformément à la loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel.'] },
@@ -70,7 +70,7 @@ export const TERMS: Record<'fr' | 'en', LegalSection[]> = {
     { h: '2. The KIFAA service', p: [
       'KIFAA is a secured transaction service between a client and a supplier: the client’s payment is held on the platform and released to the supplier only after the client confirms receipt and a security period expires.',
       'KIFAA also provides a wallet: deposits, withdrawals and transfers between users.',
-      'KIFAA is not a bank. Mobile Money payments (MTN Mobile Money, Orange Money) are processed through Notch Pay, a payment service provider.',
+      'KIFAA is not a bank. Mobile Money payments (MTN Mobile Money, Orange Money) are processed through SasPay, a payment service provider.',
       'KIFAA is neither the seller nor the buyer of the goods and services exchanged; their description, quality and conformity are the supplier’s responsibility, subject to the dispute procedure in section 7.'] },
     { h: '3. User account', p: [
       'An account is opened by an adult with legal capacity, or by a business represented by an authorised person. The information provided must be accurate and kept up to date.',
@@ -87,7 +87,7 @@ export const TERMS: Record<'fr' | 'en', LegalSection[]> = {
       'Amounts are in CFA francs (XAF). Applicable fees and commissions are published on the Pricing page and shown before each confirmation; no fee is charged without being displayed.',
       'Fee rules are versioned and approved before taking effect; an operation is subject to the rules in force when it is confirmed.'] },
     { h: '6. Wallet: deposits, withdrawals, transfers', p: [
-      'Deposits and withdrawals go through Mobile Money via Notch Pay. The minimum withdrawal is {min} FCFA.',
+      'Deposits and withdrawals go through Mobile Money via SasPay. The minimum withdrawal is {min} FCFA.',
       'A withdrawal or transfer is confirmed with the financial PIN; a new withdrawal method is verified with a code sent by email.',
       'An operation may be refused if the balance is insufficient, if the financial rules are not active, or if the operator refuses it. Processing times depend on the operator.'] },
     { h: '7. Disputes between client and supplier', p: [
@@ -98,7 +98,7 @@ export const TERMS: Record<'fr' | 'en', LegalSection[]> = {
       'KIFAA must not be used for illegal goods or services, fraud, money laundering or terrorist financing, under a false identity, or to bypass platform fees.',
       'KIFAA may request supporting documents, suspend an operation or an account, and inform the competent authorities where required by law.'] },
     { h: '9. Liability', p: [
-      'KIFAA provides the service with due care but is not liable for the quality of the goods and services exchanged, nor for outages of operators (Notch Pay, MTN, Orange, networks) or force majeure.',
+      'KIFAA provides the service with due care but is not liable for the quality of the goods and services exchanged, nor for outages of operators (SasPay, MTN, Orange, networks) or force majeure.',
       'Each party’s liability is assessed within the limits set by applicable law.'] },
     { h: '10. Personal data', p: [
       'Data is processed as described in the privacy policy, in accordance with Law No. 2024/017 of 23 December 2024 on the protection of personal data.'] },
@@ -134,7 +134,7 @@ export const PRIVACY: Record<'fr' | 'en', LegalSection[]> = {
       'Mesurer l’audience, vous recontacter ou vous envoyer des notifications : uniquement avec votre consentement, retirable à tout moment.'] },
     { h: 'Destinataires', p: [
       'Le personnel KIFAA habilité, selon son rôle ; chaque consultation d’une pièce d’identité est journalisée.',
-      'Les prestataires nécessaires au service : Notch Pay (paiements), l’hébergeur ({host}), le prestataire d’envoi des e-mails et les services de notification des navigateurs.',
+      'Les prestataires nécessaires au service : SasPay (paiements), l’hébergeur ({host}), le prestataire d’envoi des e-mails et les services de notification des navigateurs.',
       'Les autorités, lorsque la loi l’exige. Vos données ne sont jamais vendues ni louées.'] },
     { h: 'Transferts hors du Cameroun', p: [
       'Certains prestataires (envoi d’e-mails, notifications) peuvent traiter des données hors du Cameroun. Ces transferts sont limités au nécessaire et réalisés dans les conditions prévues par la loi n° 2024/017.'] },
@@ -169,7 +169,7 @@ export const PRIVACY: Record<'fr' | 'en', LegalSection[]> = {
       'Measuring audience, contacting you or sending notifications: only with your consent, which can be withdrawn at any time.'] },
     { h: 'Recipients', p: [
       'Authorised KIFAA staff, according to their role; every access to an identity document is logged.',
-      'Providers needed for the service: Notch Pay (payments), the host ({host}), the email delivery provider and browser notification services.',
+      'Providers needed for the service: SasPay (payments), the host ({host}), the email delivery provider and browser notification services.',
       'Authorities, where required by law. Your data is never sold or rented.'] },
     { h: 'Transfers outside Cameroon', p: [
       'Some providers (email delivery, notifications) may process data outside Cameroon. These transfers are limited to what is necessary and carried out under the conditions of Law No. 2024/017.'] },

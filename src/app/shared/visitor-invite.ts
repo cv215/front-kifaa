@@ -32,7 +32,7 @@ const DELAY_MS = 25000;
       <div class="banner" role="region" [attr.aria-label]="'invite.bannerTitle' | t">
         <p><strong>{{ 'invite.bannerTitle' | t }}</strong> {{ 'invite.bannerText' | t }} <a routerLink="/privacy">{{ 'invite.learnMore' | t }}</a></p>
         <div class="b-acts">
-          <button type="button" class="btn btn-ghost btn-sm" (click)="tracker.setConsent('no')">{{ 'invite.refuse' | t }}</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="tracker.setConsent('no')">{{ 'invite.refuse' | t }}</button>
           <button type="button" class="btn btn-primary btn-sm" (click)="tracker.setConsent('yes')">{{ 'invite.accept' | t }}</button>
         </div>
       </div>
@@ -66,12 +66,12 @@ const DELAY_MS = 25000;
   `,
   styles: [`
     .banner { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 60; max-width: 760px; margin: 0 auto; display: flex; gap: 1rem; align-items: center;
-      padding: .9rem 1.1rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(10, 30, 36, .18); }
+      padding: .9rem 1.1rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(33, 37, 41, .18); }
     .banner p { margin: 0; font-size: .85rem; line-height: 1.45; flex: 1; }
     .b-acts { display: flex; gap: .4rem; flex: none; }
     @media (max-width: 640px) { .banner { flex-direction: column; align-items: stretch; } .b-acts { justify-content: flex-end; } }
     .card { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 60; width: min(360px, calc(100vw - 2rem)); padding: 1.2rem 1.2rem 1rem; border-radius: 18px;
-      background: var(--surface); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(10, 30, 36, .22); animation: up .35s ease-out; }
+      background: var(--surface); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(33, 37, 41, .22); animation: up .35s ease-out; }
     @keyframes up { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
     .x { position: absolute; top: .6rem; right: .6rem; border: 0; background: none; cursor: pointer; color: var(--ink-500); padding: .3rem; border-radius: 8px; }
@@ -83,11 +83,11 @@ const DELAY_MS = 25000;
     form input:not([type=checkbox]) { padding: .55rem .75rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--bg); }
     .chk { display: flex; gap: .45rem; align-items: center; font-size: .8rem; margin-bottom: .2rem; }
     .legal { font-size: .72rem; color: var(--ink-500); margin: .2rem 0; line-height: 1.4; }
-    .err { font-size: .8rem; color: var(--red-600, #c0392b); margin: 0; }
+    .err { font-size: .8rem; color: var(--red-600, #dc3545); margin: 0; }
     .reg { text-align: center; font-size: .8rem; }
     .done { text-align: center; display: grid; gap: .4rem; justify-items: center; padding: .5rem 0; }
     .done p { margin: 0 0 .4rem; font-size: .85rem; color: var(--ink-500); }
-    .ok { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #22a35a; color: #fff; }
+    .ok { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #198754; color: #fff; }
   `]
 })
 export class VisitorInviteComponent {

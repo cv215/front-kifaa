@@ -10,10 +10,11 @@ import { PushService } from './push.service';
 
 const REFRESH_KEY = 'kifaa.refresh';
 const DEVICE_KEY = 'kifaa.deviceId';
+const REMEMBER_KEY = 'kifaa.remember';
 
 /**
  * État d'authentification. Le jeton d'accès reste en mémoire ; le jeton de rafraîchissement est conservé
- * en sessionStorage (limité à l'onglet). Les permissions affichées ne sont qu'une commodité d'interface :
+ * en sessionStorage (limité à l'onglet), ou en localStorage si l'utilisateur a coché « Se souvenir de moi ». Les permissions affichées ne sont qu'une commodité d'interface :
  * toutes les autorisations sont contrôlées côté serveur.
  */
 @Injectable({ providedIn: 'root' })
@@ -88,7 +89,7 @@ export class SessionService {
 
   /** Tente de restaurer la session au chargement de l'application. */
   async restore(): Promise<void> {
-    const refresh = this.storage(sessionStorage)?.getItem(REFRESH_KEY);
+    const refresh = this.refreshStore()?.getItem(REFRESH_KEY);
     if (!refresh) { return; }
     try {
       await firstValueFrom(this.refresh());
@@ -98,7 +99,7 @@ export class SessionService {
   }
 
   refresh(): Observable<TokenResponse> {
-    const refreshToken = this.storage(sessionStorage)?.getItem(REFRESH_KEY) ?? '';
+    const refreshToken = this.refreshStore()?.getItem(REFRESH_KEY) ?? '';
     return this.http.post<TokenResponse>(`${environment.apiBase}/auth/refresh`, { refreshToken })
       .pipe(tap(t => this.apply(t)));
   }
@@ -127,16 +128,28 @@ export class SessionService {
     this.user.set(null);
     this.mustChangePassword.set(false);
     this.storage(sessionStorage)?.removeItem(REFRESH_KEY);
+    this.storage(localStorage)?.removeItem(REFRESH_KEY);
+    this.storage(localStorage)?.removeItem(REMEMBER_KEY);
     this.storage(sessionStorage)?.removeItem('kf-ops'); // opérations suivies (OperationWatcher) : propres à ce compte
     this.photos.clear();
   }
 
   private apply(t: TokenResponse): void {
     this.accessToken = t.accessToken;
-    this.storage(sessionStorage)?.setItem(REFRESH_KEY, t.refreshToken);
+    this.refreshStore()?.setItem(REFRESH_KEY, t.refreshToken);
     this.user.set(t.user);
     this.mustChangePassword.set(t.mustChangePassword);
     if (t.user.preferredLanguage) { this.i18n.use(t.user.preferredLanguage); }
+  }
+
+  /** « Se souvenir de moi » : à appeler avant la connexion. Décoché, la session se termine avec l'onglet. */
+  setRemember(remember: boolean): void {
+    const ls = this.storage(localStorage);
+    if (remember) { ls?.setItem(REMEMBER_KEY, '1'); } else { ls?.removeItem(REMEMBER_KEY); ls?.removeItem(REFRESH_KEY); }
+  }
+
+  private refreshStore(): Storage | null {
+    return this.storage(localStorage)?.getItem(REMEMBER_KEY) === '1' ? this.storage(localStorage) : this.storage(sessionStorage);
   }
 
   private storage(s: Storage): Storage | null {

@@ -14,7 +14,7 @@ import { DateTimePipe, TranslatePipe } from '../../shared/pipes';
   selector: 'kf-admin-verifications',
   imports: [FormsModule, TranslatePipe, DateTimePipe, IconComponent, BackButtonComponent],
   template: `
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     <div class="split" [class.has-sel]="!!selected()">
       <section class="panel list">
         <header class="panel-head"><div><h3>{{ 'admin.pendingKyc' | t }}</h3>
@@ -52,7 +52,7 @@ import { DateTimePipe, TranslatePipe } from '../../shared/pipes';
           <p class="hint log"><kf-icon name="lock" [size]="14" />{{ 'admin.docAccessLogged' | t }}</p>
           <div class="field"><label for="rr">{{ 'admin.rejectReason' | t }}</label><textarea id="rr" rows="3" [(ngModel)]="reason"></textarea></div>
           <div class="decide">
-            <button class="btn btn-ghost reject" (click)="decide(v, false)" [disabled]="busy() || !reason">{{ 'admin.reject' | t }}</button>
+            <button class="btn btn-outline-primary reject" (click)="decide(v, false)" [disabled]="busy() || !reason">{{ 'admin.reject' | t }}</button>
             <button class="btn btn-primary" (click)="decide(v, true)" [disabled]="busy()"><kf-icon name="check" [size]="16" />{{ 'admin.approve' | t }}</button>
           </div>
         } @else {

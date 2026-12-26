@@ -24,7 +24,7 @@ type Kind = 'ALL' | 'CLIENT' | 'SUPPLIER' | 'BUSINESS';
   selector: 'kf-admin-activity',
   imports: [FormsModule, RouterLink, TranslatePipe, DateTimePipe, IconComponent],
   template: `
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @if (data(); as d) {
       <div class="kpis">
         @for (w of kpiWindows; track w) {
@@ -81,14 +81,14 @@ type Kind = 'ALL' | 'CLIENT' | 'SUPPLIER' | 'BUSINESS';
     .kpi.on { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 15%, transparent); }
     .kpi strong { font-size: 1.8rem; line-height: 1.1; }
     .kpi small, .k-label { color: var(--ink-500); font-size: .8rem; display: inline-flex; gap: .35rem; align-items: center; }
-    .live { width: 8px; height: 8px; border-radius: 50%; background: #22a35a; display: inline-block; box-shadow: 0 0 0 3px rgba(34, 163, 90, .2); }
+    .live { width: 8px; height: 8px; border-radius: 50%; background: #198754; display: inline-block; box-shadow: 0 0 0 3px rgba(25, 135, 84, .2); }
     .filters { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .8rem; }
     .seg { display: inline-flex; gap: .2rem; padding: .2rem; background: var(--bg); border-radius: 10px; }
     .seg button { border: 0; background: none; padding: .35rem .7rem; border-radius: 8px; font-weight: 600; font-size: .8rem; cursor: pointer; color: var(--ink-500); }
     .seg button.on { background: var(--surface); color: inherit; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
     .q { flex: 1; min-width: 200px; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
     .who-av { position: relative; }
-    .dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: #22a35a; border: 2px solid var(--surface); }
+    .dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: #198754; border: 2px solid var(--surface); }
     .note { display: flex; gap: .35rem; align-items: center; margin: .8rem 0 0; }
   `
 })

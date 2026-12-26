@@ -15,7 +15,7 @@ import { CardFormComponent } from '../../shared/card-form';
 
 interface Destination { id: number; method: string; holderName: string; accountMasked: string; verified: boolean; primary: boolean; createdAt: string; }
 interface PayoutView { reference: string; amount: number; fee: number; realAmount: number | null; debited: number | null; status: string; destinationId: number; createdAt: string; failureReason?: string | null; }
-/** Aperçu du moteur financier : MP, commission Notch Pay, MR, retenue de 1 % de SD, débit et solde après (jamais SP). */
+/** Aperçu du moteur financier : MP, commission SasPay, MR, retenue de 1 % de SD, débit et solde après (jamais SP). */
 interface WithdrawalQuote { amount: number; providerFee: number; realAmount: number; onePercent: number; debited: number; balanceAfter: number; allowed: boolean; refusalReason: string | null; maxAmount: number; }
 
 /** Montants proposés en un clic (raccourcis de saisie, sans effet sur les règles). */
@@ -34,7 +34,7 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
   imports: [FormsModule, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, RevealToggleComponent, PayLogoComponent, MethodSelectComponent,
     OpTrackerComponent, CardFormComponent],
   template: `
-    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success" role="status">{{ info() }}</div> }
 
     <section class="hero">
@@ -58,9 +58,9 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
           <kf-op-tracker kind="payout" [status]="p.status" [amount]="p.amount" [method]="methodOf(p)"
                          [reference]="p.reference" [createdAt]="p.createdAt" (closed)="closeTrack()" />
           @if (p.status === 'FAILED') {
-            <div class="alert alert-error" role="alert">{{ 'payout.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div>
+            <div class="alert alert-danger" role="alert">{{ 'payout.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div>
           }
-          <div class="row center after">
+          <div class="d-flex flex-wrap align-items-center gap-2 center after">
             <button type="button" class="btn btn-primary" (click)="closeTrack()"><kf-icon name="plus" [size]="15" />{{ 'payout.request' | t }}</button>
           </div>
         } @else if (sentTo()) {
@@ -70,7 +70,7 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
             <span class="recap-txt"><small>{{ 'payout.recap' | t }}</small>
               <strong>{{ (fee()?.amount ?? 0) | fcfa }} → <span class="mono">{{ pendingAccount() }}</span></strong>
               <small>{{ 'payment.methods.' + pendingMethod() | t }} · {{ 'payout.received' | t }} {{ (fee()?.realAmount ?? 0) | fcfa }} · {{ 'payout.debited' | t }} {{ (fee()?.debited ?? 0) | fcfa }}</small></span>
-            <button type="button" class="btn btn-ghost btn-sm" (click)="backToForm()" [disabled]="busy()">{{ 'payout.edit' | t }}</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="backToForm()" [disabled]="busy()">{{ 'payout.edit' | t }}</button>
           </div>
 
           <div class="code-card">
@@ -223,21 +223,21 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
     :host { display: block; }
     .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; align-items: center;
       padding: 1.3rem 1.4rem; margin-bottom: 1.2rem; border-radius: 18px; color: #fff; overflow: hidden;
-      background: radial-gradient(90% 140% at 100% 0%, rgba(78, 163, 240, .28), transparent 55%), linear-gradient(135deg, #0E2B33, #12364A 60%, #0F2F44); }
+      background: radial-gradient(90% 140% at 100% 0%, rgba(125, 147, 189, .28), transparent 55%), linear-gradient(135deg, #102a56, #0b1f42 60%, #07152e); }
     .hero-main { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
-    .hero-lbl { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 600; color: #A9C3D6; }
+    .hero-lbl { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 600; color: #a9b8d6; }
     .hero-val { font-family: var(--font-display); font-size: 2rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-    .hero-sub { font-size: .78rem; color: #A9C3D6; }
+    .hero-sub { font-size: .78rem; color: #a9b8d6; }
     .hero-side { display: flex; gap: .7rem; flex-wrap: wrap; }
     .mini { display: flex; flex-direction: column; gap: .15rem; padding: .65rem .85rem; border-radius: 12px; background: rgba(255, 255, 255, .07);
       border: 1px solid rgba(255, 255, 255, .12); min-width: 130px; }
-    .mini span { font-size: .72rem; color: #A9C3D6; }
+    .mini span { font-size: .72rem; color: #a9b8d6; }
     .mini strong { font-family: var(--font-display); font-size: 1.05rem; }
     .cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     .cols .panel { margin-bottom: 1.2rem; }
     .side { min-width: 0; }
     .panel-head > div { flex: 1; min-width: 0; }
-    .head-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #E8F1FB; color: #1D5FA8; }
+    .head-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #e2e8f3; color: #102a56; }
     .step { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 .55rem; font-size: .8rem; font-weight: 700; color: var(--ink-700);
       text-transform: uppercase; letter-spacing: .05em; }
     .step:first-of-type { margin-top: .3rem; }
@@ -268,23 +268,23 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
       font-size: .86rem; font-weight: 600; color: var(--ink-800, var(--ink-900)); }
     .pin-box { position: relative; display: flex; gap: .55rem; justify-content: center; padding: .85rem; border-radius: 14px;
       border: 1.5px solid var(--line); background: var(--bg); }
-    .pin-box:focus-within { border-color: #2F7FD1; box-shadow: 0 0 0 3px rgba(47, 127, 209, .18); }
+    .pin-box:focus-within { border-color: #102a56; box-shadow: 0 0 0 3px rgba(16, 42, 86, .18); }
     .pin-box input, .code-box input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: text; }
     .pin-row { display: flex; align-items: center; gap: .5rem; }
     .pin-row .pin-box { flex: 1; }
     .pin-eye { position: relative; width: 40px; height: 40px; flex: none; }
     .pin-eye .reveal { right: 2px; }
-    .pin-digit { width: 16px; height: 16px; display: grid; place-items: center; font: 700 1.05rem/1 var(--font-mono, monospace); color: #1D5FA8; transform: scale(1.1); }
+    .pin-digit { width: 16px; height: 16px; display: grid; place-items: center; font: 700 1.05rem/1 var(--font-mono, monospace); color: #102a56; transform: scale(1.1); }
     .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); transition: all .2s; }
-    .pin-dot.on { border-color: #1D5FA8; background: linear-gradient(135deg, #4EA3F0, #1D5FA8); transform: scale(1.1); }
+    .pin-dot.on { border-color: #102a56; background: linear-gradient(135deg, #7d93bd, #102a56); transform: scale(1.1); }
     .validate { width: 100%; margin-top: 1.1rem; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: .55rem;
       border: 0; border-radius: 14px; font: inherit; font-size: 1rem; font-weight: 700; color: #fff; cursor: pointer;
-      background: linear-gradient(135deg, #2F7FD1, #1D5FA8); box-shadow: 0 14px 28px -16px #1D5FA8;
+      background: linear-gradient(135deg, #102a56, #102a56); box-shadow: 0 14px 28px -16px #102a56;
       transition: transform .15s, box-shadow .15s, filter .15s; }
-    .validate:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 18px 32px -16px #1D5FA8; filter: brightness(1.06); }
-    .validate:focus-visible { outline: 3px solid rgba(47, 127, 209, .45); outline-offset: 3px; }
+    .validate:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 18px 32px -16px #102a56; filter: brightness(1.06); }
+    .validate:focus-visible { outline: 3px solid rgba(16, 42, 86, .45); outline-offset: 3px; }
     .validate:disabled { cursor: not-allowed; background: var(--line); color: var(--ink-600); box-shadow: none; }
-    .validate[aria-busy="true"] { background: #1D5FA8; color: #fff; opacity: .85; cursor: progress; }
+    .validate[aria-busy="true"] { background: #102a56; color: #fff; opacity: .85; cursor: progress; }
     .v-amt { padding: .15rem .55rem; border-radius: 999px; background: rgba(255, 255, 255, .18); font-variant-numeric: tabular-nums; }
     .validate:disabled .v-amt { background: rgba(0, 0, 0, .06); }
     .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: spin .8s linear infinite; }
@@ -293,24 +293,24 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
     .center { justify-content: center; }
     .center-t { text-align: center; justify-content: center; }
     .recap { display: flex; align-items: center; gap: .8rem; padding: .85rem 1rem; border-radius: 16px; border: 1px solid var(--line);
-      background: linear-gradient(135deg, color-mix(in srgb, #4EA3F0 8%, var(--surface)), var(--surface)); }
+      background: linear-gradient(135deg, color-mix(in srgb, #7d93bd 8%, var(--surface)), var(--surface)); }
     .recap-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
     .recap-txt strong { font-family: var(--font-display); font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .recap-txt small { font-size: .74rem; color: var(--ink-600); }
     .code-card { margin-top: 1rem; padding: 1.3rem 1.1rem 1rem; border-radius: 18px; text-align: center; border: 1px solid var(--line);
-      background: radial-gradient(120% 80% at 50% 0%, rgba(78, 163, 240, .12), transparent 60%), var(--surface); animation: rise .45s cubic-bezier(.2, .8, .2, 1); }
+      background: radial-gradient(120% 80% at 50% 0%, rgba(125, 147, 189, .12), transparent 60%), var(--surface); animation: rise .45s cubic-bezier(.2, .8, .2, 1); }
     .code-ico { width: 50px; height: 50px; border-radius: 16px; display: inline-grid; place-items: center; color: #fff;
-      background: linear-gradient(135deg, #4EA3F0, #1D5FA8); box-shadow: 0 10px 22px -10px #1D5FA8; }
+      background: linear-gradient(135deg, #7d93bd, #102a56); box-shadow: 0 10px 22px -10px #102a56; }
     .code-card h4 { margin: .7rem 0 .25rem; font-size: 1.05rem; }
     .code-card > p { margin: 0 auto .9rem; max-width: 380px; font-size: .86rem; color: var(--ink-600); }
     .code-box { position: relative; display: flex; justify-content: center; gap: .45rem; padding: .3rem; border-radius: 14px; border: 1.5px solid transparent; }
     .code-cell { width: 46px; height: 56px; border-radius: 12px; display: grid; place-items: center; border: 1.5px solid var(--line); background: var(--bg);
       font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--ink-900); transition: all .15s; }
-    .code-cell.on { border-color: #2F7FD1; background: color-mix(in srgb, #4EA3F0 10%, var(--surface)); }
-    .code-box:focus-within .code-cell.cur { border-color: #2F7FD1; box-shadow: 0 0 0 3px rgba(47, 127, 209, .2); }
-    .link-btn { margin-top: .3rem; border: 0; background: none; color: #1D5FA8; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+    .code-cell.on { border-color: #102a56; background: color-mix(in srgb, #7d93bd 10%, var(--surface)); }
+    .code-box:focus-within .code-cell.cur { border-color: #102a56; box-shadow: 0 0 0 3px rgba(16, 42, 86, .2); }
+    .link-btn { margin-top: .3rem; border: 0; background: none; color: #102a56; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
     .link-btn:hover { text-decoration: underline; }
-    :host-context([data-theme="dark"]) .link-btn { color: #7DBDF5; }
+    :host-context([data-theme="dark"]) .link-btn { color: #7d93bd; }
     .secure { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: .7rem 0 0; font-size: .76rem; color: var(--ink-600); text-align: center; }
     .secure kf-icon { color: var(--brand); flex: none; }
     .how { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
@@ -318,7 +318,7 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
     .how li > span:last-child { display: flex; flex-direction: column; }
     .how strong { font-size: .9rem; color: var(--ink-900); }
     .how small { font-size: .8rem; color: var(--ink-600); line-height: 1.45; }
-    .how-ico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; background: #E8F1FB; color: #1D5FA8; }
+    .how-ico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; background: #e2e8f3; color: #102a56; }
     .trust { display: flex; gap: .45rem; align-items: flex-start; margin: 1.1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--line); font-size: .78rem; color: var(--ink-600); }
     .trust kf-icon { color: var(--brand); flex: none; margin-top: .1rem; }
     .hint { display: flex; align-items: flex-start; gap: .4rem; }
@@ -359,7 +359,7 @@ export class PayoutsPage {
   readonly pinSlots = [0, 1, 2, 3, 4, 5];
   readonly codeSlots = [0, 1, 2, 3, 4, 5];
   /** Doit rester aligné sur PayoutService.MIN_AMOUNT (le serveur fait foi). */
-  readonly minAmount = 2000;
+  readonly minAmount = 5000;
 
   readonly destinations = signal<Destination[]>([]);
   readonly payouts = signal<PayoutView[]>([]);
@@ -384,7 +384,7 @@ export class PayoutsPage {
   readonly loaded = computed(() => this.openMethods() !== null);
   readonly unavailable = computed(() => { const o = this.openMethods(); return o ? SHOWN.filter(m => !o.includes(m)) : []; });
   readonly doneCount = computed(() => this.payouts().filter(p => p.status === 'CONFIRMED').length);
-  /** Plus grand retrait possible par le moyen choisi (calculé par le serveur, commission Notch Pay comprise). */
+  /** Plus grand retrait possible par le moyen choisi (calculé par le serveur, commission SasPay comprise). */
   readonly maxAmount = signal<number | null>(null);
   readonly quick = computed(() => {
     const max = this.maxAmount() ?? this.bal()?.available ?? 0;

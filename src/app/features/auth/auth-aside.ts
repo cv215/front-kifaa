@@ -39,8 +39,8 @@ import { TranslatePipe } from '../../shared/pipes';
       padding: clamp(1.6rem, 3vw, 2.4rem) clamp(1.4rem, 2.6vw, 2.4rem);
       display: flex; flex-direction: column;
       background:
-        radial-gradient(90% 60% at 100% 100%, rgba(42, 174, 140, .32), transparent 70%),
-        radial-gradient(60% 40% at 0% 0%, rgba(42, 174, 140, .12), transparent 70%),
+        radial-gradient(90% 60% at 100% 100%, rgba(16, 42, 86, .32), transparent 70%),
+        radial-gradient(60% 40% at 0% 0%, rgba(16, 42, 86, .12), transparent 70%),
         var(--deep);
     }
     /* Trame discrète en arrière-plan */
@@ -54,13 +54,13 @@ import { TranslatePipe } from '../../shared/pipes';
     .photo { position: relative; margin: calc(-1 * clamp(1.6rem, 3vw, 2.4rem)) calc(-1 * clamp(1.4rem, 2.6vw, 2.4rem)) 1.6rem; }
     .photo img { display: block; width: 100%; height: auto; aspect-ratio: 820 / 500; object-fit: cover; object-position: 50% 30%; }
     .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, var(--deep) 100%); }
-    .kicker { margin: 0; font-size: .7rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #8FD9C2; line-height: 1.5; }
+    .kicker { margin: 0; font-size: .7rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #a9b8d6; line-height: 1.5; }
     h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 3.2vw, 2.7rem); line-height: 1.1; letter-spacing: -.02em;
       color: #fff; margin: 1.6rem 0 1.2rem; }
     .slogan { margin: 0 0 1.8rem; font-size: 1.05rem; line-height: 1.55; color: var(--on-dark); }
     .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.1rem; }
-    .points li { display: flex; gap: .8rem; font-size: .92rem; line-height: 1.5; color: #E4F0EC; }
-    .points span { color: #8FD9C2; font-size: .75rem; font-weight: 700; padding-top: .15rem; font-variant-numeric: tabular-nums; }
+    .points li { display: flex; gap: .8rem; font-size: .92rem; line-height: 1.5; color: #d1e7dd; }
+    .points span { color: #a9b8d6; font-size: .75rem; font-weight: 700; padding-top: .15rem; font-variant-numeric: tabular-nums; }
     .legal { margin: auto 0 0; padding-top: 2rem; display: flex; gap: .5rem; align-items: flex-start; font-size: .74rem; line-height: 1.55; color: var(--on-dark); }
     .legal kf-icon { flex: none; margin-top: .1rem; }
     /* ===== Animations ===== */
@@ -88,12 +88,12 @@ import { TranslatePipe } from '../../shared/pipes';
     .points li:nth-child(2) span { animation-delay: 1.17s; }
     .points li:nth-child(3) span { animation-delay: 1.29s; }
     .legal { animation-delay: 1.3s; }
-    .kicker::after { content: ""; position: absolute; left: 0; bottom: 0; width: 42px; height: 2px; border-radius: 2px; background: #8FD9C2;
+    .kicker::after { content: ""; position: absolute; left: 0; bottom: 0; width: 42px; height: 2px; border-radius: 2px; background: #a9b8d6;
       transform: scaleX(0); transform-origin: left; animation: underline .8s var(--ease-out) 1s forwards; }
     .aside > .glow { position: absolute; width: 360px; height: 360px; right: -140px; bottom: -120px; border-radius: 50%; pointer-events: none;
-      background: radial-gradient(circle, rgba(42, 174, 140, .45), transparent 65%); filter: blur(20px); animation: drift 14s ease-in-out infinite alternate; }
+      background: radial-gradient(circle, rgba(16, 42, 86, .45), transparent 65%); filter: blur(20px); animation: drift 14s ease-in-out infinite alternate; }
     .aside > .spotlight { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s ease;
-      background: radial-gradient(260px circle at var(--px, 50%) var(--py, 50%), rgba(143, 217, 194, .16), transparent 70%); }
+      background: radial-gradient(260px circle at var(--px, 50%) var(--py, 50%), rgba(169, 184, 214, .16), transparent 70%); }
     .lit > .spotlight { opacity: 1; }
     @media (prefers-reduced-motion: reduce) {
       .aside, .aside::before, .photo, .photo img, .kicker, .kicker::after, h2, .slogan, .points li, .points span, .legal, .aside > .glow { animation: none !important; }

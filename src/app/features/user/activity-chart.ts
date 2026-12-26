@@ -84,7 +84,7 @@ const H = 300;
     .y-axis { position: relative; }
     .y-axis span { position: absolute; right: 12px; transform: translateY(50%); font-size: .74rem; color: var(--ink-faint); white-space: nowrap; }
     .plot { position: relative; outline: none; border-radius: 6px; cursor: crosshair; touch-action: pan-y; }
-    .plot:focus-visible { box-shadow: 0 0 0 3px rgba(16, 185, 129, .35); }
+    .plot:focus-visible { box-shadow: 0 0 0 3px rgba(25, 135, 84, .35); }
     .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .grid-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
     .crosshair { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--ink-400); pointer-events: none; }
@@ -93,13 +93,13 @@ const H = 300;
     .dot.in { background: var(--series-in); }
     .dot.out { background: var(--series-out); }
     .tip { position: absolute; top: 4px; margin-left: 12px; min-width: 170px; padding: .6rem .75rem; border-radius: 10px;
-      background: #0F1F33; border: 1px solid var(--line); color: #fff; font-size: .8rem; pointer-events: none; box-shadow: 0 10px 24px rgba(11, 31, 58, .25); z-index: 2; }
+      background: #212529; border: 1px solid var(--line); color: #fff; font-size: .8rem; pointer-events: none; box-shadow: 0 10px 24px rgba(11, 31, 66, .25); z-index: 2; }
     .tip.flip { transform: translateX(calc(-100% - 24px)); }
     .tip p { margin: 0; display: flex; align-items: center; gap: .45rem; line-height: 1.7; }
-    .tip span { color: #A9B6C8; }
-    .tip-title { color: #A9B6C8; font-size: .74rem; text-transform: capitalize; }
+    .tip span { color: #adb5bd; }
+    .tip-title { color: #adb5bd; font-size: .74rem; text-transform: capitalize; }
     .tkey { display: inline-block; width: 12px; border-top: 2.5px solid var(--series-in); }
-    .tkey.out { border-top: 2px dashed #8FB0F0; }
+    .tkey.out { border-top: 2px dashed #a9b8d6; }
     .x-axis { grid-column: 2; position: relative; height: 28px; }
     .x-axis span { position: absolute; top: 10px; transform: translateX(-50%); font-size: .74rem; color: var(--ink-faint); text-transform: capitalize; }
     .x-axis span:first-child { transform: none; }

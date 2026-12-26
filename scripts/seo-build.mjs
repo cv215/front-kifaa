@@ -58,6 +58,11 @@ const BODY = {
       `<h2>${esc(FR.securityPage[k + 'Title'])}</h2>${para(FR.securityPage[k + 'Text'])}`).join('')}
     ${para(FR.securityPage.warning)}`,
   faq: () => `<h1>${esc(FR.faq.title)}</h1>${para(FR.site.faqIntro)}${dl(faqPairs)}`,
+  features: () => `<h1>${esc(FR.site.features.titleA + ' ' + FR.site.features.titleB)}</h1>${para(FR.site.features.intro)}
+    ${['escrow', 'wallet', 'tracking', 'proofs', 'chat', 'dispute', 'pin', 'business'].map(k =>
+      `<h2>${esc(FR.site.features[k + 'Title'])}</h2>${para(FR.site.features[k + 'Text'])}`).join('')}`,
+  about: () => `<h1>${esc(FR.site.about.titleA + ' ' + FR.site.about.titleB)}</h1>${para(FR.site.about.intro)}
+    <h2>${esc(FR.site.about.missionTitle)}</h2>${para(FR.site.about.missionText1)}${para(FR.site.about.missionText2)}${para(FR.common.notABank)}`,
   pricing: () => `<h1>${esc(FR.pricing.title)}</h1>${para(FR.pricing.intro)}`,
   contact: () => `<h1>${esc(FR.contact.title)}</h1>${para(FR.site.contactPage.intro)}${para(FR.contact.users)}`,
   register: () => `<h1>${esc(FR.site.createAccount)}</h1>${para(FR.home.subtitle)}`,

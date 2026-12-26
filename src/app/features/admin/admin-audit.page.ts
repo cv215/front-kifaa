@@ -16,7 +16,7 @@ interface AuditRow { id: number; actorUserId: number | null; action: string; ent
   imports: [TranslatePipe, DateTimePipe, IconComponent],
   template: `
     <div class="alert alert-info imm"><kf-icon name="lock" [size]="18" /><span>{{ 'admin.auditImmutable' | t }}</span></div>
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     <section class="panel">
       <div class="table-wrap">
         <table class="adm-table">
@@ -38,8 +38,8 @@ interface AuditRow { id: number; actorUserId: number | null; action: string; ent
       </div>
       <div class="pager"><span>{{ 'admin.pageOf' | t: { p: (page()?.page ?? 0) + 1, n: page()?.totalPages || 1 } }}</span>
         <span class="btns">
-          <button class="btn btn-ghost btn-sm" [disabled]="(page()?.page ?? 0) === 0" (click)="load((page()?.page ?? 0) - 1)" aria-label="‹">‹</button>
-          <button class="btn btn-ghost btn-sm" [disabled]="(page()?.page ?? 0) + 1 >= (page()?.totalPages ?? 0)" (click)="load((page()?.page ?? 0) + 1)" aria-label="›">›</button>
+          <button class="btn btn-outline-primary btn-sm" [disabled]="(page()?.page ?? 0) === 0" (click)="load((page()?.page ?? 0) - 1)" aria-label="‹">‹</button>
+          <button class="btn btn-outline-primary btn-sm" [disabled]="(page()?.page ?? 0) + 1 >= (page()?.totalPages ?? 0)" (click)="load((page()?.page ?? 0) + 1)" aria-label="›">›</button>
         </span></div>
     </section>
   `,

@@ -16,7 +16,7 @@ import { IconComponent } from './icon';
         <h2 [id]="'cdlg-' + uid">{{ heading() }}</h2>
         <div class="body"><ng-content /></div>
         <div class="actions">
-          <button type="button" class="btn btn-ghost" (click)="cancelled.emit()" [disabled]="busy()">{{ cancelLabel() }}</button>
+          <button type="button" class="btn btn-outline-primary" (click)="cancelled.emit()" [disabled]="busy()">{{ cancelLabel() }}</button>
           @if (!hideConfirm()) {
           <button type="button" class="btn" [class.btn-danger]="tone() === 'danger'" [class.btn-primary]="tone() !== 'danger'"
                   (click)="confirmed.emit()" [disabled]="busy() || confirmDisabled()">{{ confirmLabel() }}</button>
@@ -27,15 +27,15 @@ import { IconComponent } from './icon';
   `,
   styles: `
     .cdlg { border: 0; padding: 0; border-radius: 18px; max-width: min(460px, calc(100vw - 2rem)); width: 100%;
-      background: var(--surface); color: var(--ink-900, inherit); box-shadow: 0 24px 60px rgba(10, 20, 40, .28); }
-    .cdlg::backdrop { background: rgba(10, 18, 35, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+      background: var(--surface); color: var(--ink-900, inherit); box-shadow: 0 24px 60px rgba(33, 37, 41, .28); }
+    .cdlg::backdrop { background: rgba(33, 37, 41, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
     .cdlg[open] { animation: cdlg-in .18s ease-out; }
     @keyframes cdlg-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
     @media (prefers-reduced-motion: reduce) { .cdlg[open] { animation: none; } }
     .inner { padding: 1.5rem 1.5rem 1.25rem; }
     .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: .8rem;
       color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent); }
-    .danger .ico { color: var(--red-700, #B42318); background: color-mix(in srgb, var(--red-700, #B42318) 12%, transparent); }
+    .danger .ico { color: var(--red-700, #dc3545); background: color-mix(in srgb, var(--red-700, #dc3545) 12%, transparent); }
     h2 { margin: 0 0 .5rem; font-size: 1.2rem; }
     .body { color: var(--ink-600); font-size: .93rem; line-height: 1.5; }
     .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1.3rem; }

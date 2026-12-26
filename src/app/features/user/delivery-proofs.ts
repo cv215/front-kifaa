@@ -27,8 +27,8 @@ import { IconComponent } from '../../shared/icon';
               @if (p.note) { <p class="note">« {{ p.note }} »</p> }
               <small>{{ p.createdAt | dt }} · <span class="mono">{{ p.uploadedBy }}</span></small>
               <div class="btns">
-                <button type="button" class="btn btn-ghost btn-sm" (click)="open(p)"><kf-icon name="eye" [size]="15" />{{ 'proof.view' | t }}</button>
-                <button type="button" class="btn btn-ghost btn-sm" (click)="download(p)" [disabled]="downloading() === p.id">
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="open(p)"><kf-icon name="eye" [size]="15" />{{ 'proof.view' | t }}</button>
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="download(p)" [disabled]="downloading() === p.id">
                   <kf-icon name="download" [size]="15" />{{ 'proof.download' | t }}</button>
               </div>
             </div>
@@ -47,7 +47,7 @@ import { IconComponent } from '../../shared/icon';
             <span><strong>{{ 'proof.kind.' + v.kind | t }}</strong> · {{ v.createdAt | dt }}@if (v.note) { <br><em>« {{ v.note }} »</em> }</span>
             <span class="vbtns">
               <button type="button" class="btn btn-primary btn-sm" (click)="download(v)"><kf-icon name="download" [size]="15" />{{ 'proof.download' | t }}</button>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="close()"><kf-icon name="x" [size]="15" />{{ 'common.close' | t }}</button>
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="close()"><kf-icon name="x" [size]="15" />{{ 'common.close' | t }}</button>
             </span>
           </figcaption>
         </figure>
@@ -64,18 +64,18 @@ import { IconComponent } from '../../shared/icon';
     .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-400); }
     .ph.big { position: static; width: min(80vw, 420px); height: 280px; }
     .tag { position: absolute; left: .5rem; top: .5rem; padding: .22rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 700;
-      background: rgba(255,255,255,.95); color: #14231D; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-    .tag[data-kind="ARRIVAL"] { background: #E3ECFB; color: #1F4FA8; }
-    .tag[data-kind="WITH_CLIENT"] { background: #DDF3EA; color: #0B6B4F; }
+      background: rgba(255,255,255,.95); color: #212529; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .tag[data-kind="ARRIVAL"] { background: #e2e8f3; color: #102a56; }
+    .tag[data-kind="WITH_CLIENT"] { background: #e2e8f3; color: #146c43; }
     .meta { padding: .6rem .7rem .7rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
     .note { margin: 0; font-size: .85rem; color: var(--ink-700, var(--ink-900)); overflow-wrap: anywhere; }
     .meta small { color: var(--ink-500); font-size: .74rem; }
     .btns { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: auto; }
     .btns .btn, .vbtns .btn { display: inline-flex; align-items: center; gap: .35rem; }
     .empty { display: flex; align-items: center; gap: .5rem; color: var(--ink-500); margin: 0; font-size: .9rem; }
-    .viewer { position: fixed; inset: 0; z-index: 1000; background: rgba(10, 20, 16, .82); display: grid; place-items: center; padding: 1rem; }
+    .viewer { position: fixed; inset: 0; z-index: 1000; background: rgba(33, 37, 41, .82); display: grid; place-items: center; padding: 1rem; }
     .viewer figure { margin: 0; max-width: min(96vw, 1100px); background: var(--surface); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
-    .viewer img { display: block; max-width: 100%; max-height: 76vh; object-fit: contain; background: #111; }
+    .viewer img { display: block; max-width: 100%; max-height: 76vh; object-fit: contain; background: #212529; }
     .viewer figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem .9rem; font-size: .88rem; }
     .vbtns { display: flex; gap: .4rem; }
   `

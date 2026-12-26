@@ -21,7 +21,7 @@ import { DeliveryProofsComponent } from '../user/delivery-proofs';
   selector: 'kf-admin-disputes',
   imports: [FormsModule, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, TxMessagesComponent, DeliveryProofsComponent],
   template: `
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @for (r of page()?.content ?? []; track r.dispute.id) {
       <article class="panel dispute" [class.open]="editing() === r.dispute.id">
         <header class="d-head">
@@ -54,15 +54,15 @@ import { DeliveryProofsComponent } from '../user/delivery-proofs';
             <div class="field"><label for="rs">{{ 'dispute.reasoning' | t }}</label><textarea id="rs" rows="3" [(ngModel)]="form.reason"></textarea></div>
             @if (sum() !== r.blockedAmount) { <div class="alert alert-warning">{{ 'admin.splitMustEqual' | t: { total: (r.blockedAmount | fcfa), sum: (sum() | fcfa) } }}</div> }
             <div class="actions-row">
-              <button class="btn btn-ghost" (click)="editing.set(null)">{{ 'common.cancel' | t }}</button>
+              <button class="btn btn-outline-primary" (click)="editing.set(null)">{{ 'common.cancel' | t }}</button>
               <button class="btn btn-primary" (click)="decide(r)" [disabled]="busy() || sum() !== r.blockedAmount || !form.reason">{{ 'common.confirm' | t }}</button>
             </div>
           </div>
         } @else {
           <div class="actions-row">
-            <button class="btn btn-ghost" (click)="toggleChat(r.transactionId)" [attr.aria-expanded]="chatOpen() === r.transactionId">
+            <button class="btn btn-outline-primary" (click)="toggleChat(r.transactionId)" [attr.aria-expanded]="chatOpen() === r.transactionId">
               <kf-icon name="send" [size]="16" />{{ (chatOpen() === r.transactionId ? 'admin.hideMessages' : 'admin.showMessages') | t }}</button>
-            <button class="btn btn-ghost" (click)="toggleProofs(r.transactionId)" [attr.aria-expanded]="proofsOpen() === r.transactionId">
+            <button class="btn btn-outline-primary" (click)="toggleProofs(r.transactionId)" [attr.aria-expanded]="proofsOpen() === r.transactionId">
               <kf-icon name="image" [size]="16" />{{ (proofsOpen() === r.transactionId ? 'admin.hideProofs' : 'admin.showProofs') | t }}</button>
             <button class="btn btn-dark" (click)="edit(r)"><kf-icon name="scale" [size]="16" />{{ 'admin.decide' | t }}</button></div>
         }
@@ -78,7 +78,7 @@ import { DeliveryProofsComponent } from '../user/delivery-proofs';
     }
   `,
   styles: `
-    .dispute { border-left: 3px solid #D2554B; }
+    .dispute { border-left: 3px solid #dc3545; }
     .chat-wrap { margin-top: 1rem; }
     .d-head { display: flex; align-items: flex-start; gap: .85rem; margin-bottom: .9rem; }
     .d-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--red-50); color: var(--red-700); }

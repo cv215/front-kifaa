@@ -20,9 +20,9 @@ interface Simulation { ratePercent: number; commissionTotal: number; payerFee: n
   selector: 'kf-new-transaction',
   imports: [ReactiveFormsModule, TranslatePipe, FcfaPipe, RecipientCheck, MethodSelectComponent],
   template: `
-    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     <div class="grid grid-2">
-      <form class="card" [formGroup]="form" (ngSubmit)="confirmStep.set(true)">
+      <form class="card card-body" [formGroup]="form" (ngSubmit)="confirmStep.set(true)">
         <div class="field">
           <label for="role">{{ 'tx.iAm' | t }}</label>
           <select id="role" formControlName="myRole">
@@ -59,7 +59,7 @@ interface Simulation { ratePercent: number; commissionTotal: number; payerFee: n
         <button class="btn btn-primary" type="submit" [disabled]="form.invalid || !counterparty() || !sim()">{{ 'common.continue' | t }}</button>
       </form>
 
-      <div class="card">
+      <div class="card card-body">
         <h2>{{ 'tx.summary' | t }}</h2>
         @if (sim(); as s) {
           <div class="summary">
@@ -85,9 +85,9 @@ interface Simulation { ratePercent: number; commissionTotal: number; payerFee: n
         }
         @if (confirmStep()) {
           <div class="alert alert-info" style="margin-top:1rem">{{ 'tx.confirmCreate' | t: { code: counterparty()?.userCode ?? '' } }}</div>
-          <div class="row">
+          <div class="d-flex flex-wrap align-items-center gap-2">
             <button class="btn btn-primary" (click)="create()" [disabled]="busy()">{{ 'common.confirm' | t }}</button>
-            <button class="btn btn-ghost" (click)="confirmStep.set(false)">{{ 'common.cancel' | t }}</button>
+            <button class="btn btn-outline-primary" (click)="confirmStep.set(false)">{{ 'common.cancel' | t }}</button>
           </div>
         }
       </div>

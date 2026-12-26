@@ -9,10 +9,10 @@
 .seg button { background: none; border: 0; font: inherit; font-size: .8rem; font-weight: 600; color: var(--ink-600); padding: .45rem .85rem;
   border-radius: 8px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
 .seg button:hover { color: var(--ink-900); }
-.seg button.on { background: var(--ink-900); color: var(--surface); box-shadow: 0 4px 12px -6px rgba(16, 45, 54, .6); }
+.seg button.on { background: var(--ink-900); color: var(--surface); box-shadow: 0 4px 12px -6px rgba(9, 19, 35, .6); }
 .panel-head .seg { background: var(--bg); }
 .panel-head .seg button { font-size: .76rem; padding: .38rem .75rem; }
-.panel-head .seg button.on { background: var(--surface); color: var(--ink-900); box-shadow: 0 1px 3px rgba(16, 45, 54, .14); }
+.panel-head .seg button.on { background: var(--surface); color: var(--ink-900); box-shadow: 0 1px 3px rgba(9, 19, 35, .14); }
 .live { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
   color: var(--ink-800); background: var(--surface); border: 1px solid var(--line); }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-400); }
@@ -36,9 +36,9 @@
 .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
 .kpi { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem 1.15rem 1rem; min-height: 138px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(16, 45, 54, .04), 0 12px 32px -24px rgba(16, 45, 54, .25);
+  box-shadow: 0 1px 2px rgba(9, 19, 35, .04), 0 12px 32px -24px rgba(9, 19, 35, .25);
   transition: transform .2s ease, box-shadow .2s ease; animation: rise .55s var(--ease-out, ease-out) calc(.06s + var(--i, 0) * .06s) both; }
-.kpi:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(16, 45, 54, .05), 0 18px 36px -22px rgba(16, 45, 54, .35); }
+.kpi:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(9, 19, 35, .05), 0 18px 36px -22px rgba(9, 19, 35, .35); }
 .kpi-top { display: flex; align-items: center; gap: .6rem; margin-bottom: .3rem; }
 .kpi-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
 .kpi-ico[data-tone="green"] { background: var(--brand-50); color: var(--brand); }
@@ -54,12 +54,12 @@
 .delta.up { color: var(--brand); background: var(--brand-50); }
 .delta.down { color: var(--red-700); background: var(--red-50); }
 .vs { color: var(--ink-400); font-size: .7rem; }
-.kpi.dark { background: radial-gradient(90% 120% at 100% 0%, rgba(60, 196, 160, .3), transparent 60%), linear-gradient(150deg, #0F3A34, #0D2A30); border-color: transparent; }
-.kpi.dark .kpi-ico { background: rgba(60, 196, 160, .16); color: #5DD6B5; }
-.kpi.dark .kpi-lbl, .kpi.dark .kpi-sub, .kpi.dark .kpi-foot, .kpi.dark .vs { color: #A9CBC1; }
+.kpi.dark { background: radial-gradient(90% 120% at 100% 0%, rgba(92, 155, 251, .3), transparent 60%), linear-gradient(150deg, #091932, #071222); border-color: transparent; }
+.kpi.dark .kpi-ico { background: rgba(92, 155, 251, .16); color: #9AC1FC; }
+.kpi.dark .kpi-lbl, .kpi.dark .kpi-sub, .kpi.dark .kpi-foot, .kpi.dark .vs { color: #B4CBED; }
 .kpi.dark .kpi-val { color: #fff; }
 .kpi.dark .delta { background: rgba(255, 255, 255, .08); color: #DDEFEA; }
-.kpi.dark .delta.up { color: #7DE3C3; background: rgba(60, 196, 160, .16); }
+.kpi.dark .delta.up { color: #7DE3C3; background: rgba(92, 155, 251, .16); }
 .kpi.dark .delta.down { color: #F7B0A8; background: rgba(242, 154, 144, .14); }
 .kpi.skeleton { min-height: 138px; background: linear-gradient(100deg, var(--surface) 30%, var(--bg) 50%, var(--surface) 70%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
 
@@ -223,7 +223,7 @@
 .device { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .9rem .4rem .75rem; border-radius: 14px;
   background: var(--bg); text-align: center; }
 .dv-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); color: var(--brand);
-  box-shadow: 0 4px 12px -8px rgba(16, 45, 54, .5); margin-bottom: .3rem; }
+  box-shadow: 0 4px 12px -8px rgba(9, 19, 35, .5); margin-bottom: .3rem; }
 .device strong { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink-900); }
 .device small { font-size: .72rem; color: var(--ink-600); }
 .dv-n { position: absolute; top: .45rem; right: .55rem; font-size: .64rem; font-weight: 700; color: var(--ink-400); }

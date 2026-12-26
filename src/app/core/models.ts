@@ -149,7 +149,7 @@ export interface PaymentView {
   ussdCode: string | null;
   /** Page de paiement de l'opérateur (Orange Money…) : le client doit l'ouvrir, aucune demande n'arrive sur le téléphone. */
   checkoutUrl: string | null; createdAt: string; confirmedAt: string | null;
-  /** Motif d'échec donné par le prestataire (Notch Pay), quand il en fournit un. */
+  /** Motif d'échec donné par le prestataire (SasPay), quand il en fournit un. */
   failureReason?: string | null;
 }
 

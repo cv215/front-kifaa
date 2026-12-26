@@ -16,12 +16,12 @@
             "tsConfig": "tsconfig.app.json",
             "allowedCommonJsDependencies": ["heic2any"],
             "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["@fontsource-variable/inter/index.css", "@fontsource-variable/manrope/index.css", "src/styles.css"]
+            "styles": ["bootstrap/dist/css/bootstrap.min.css", "bootstrap-icons/font/bootstrap-icons.min.css", "@fontsource-variable/inter/index.css", "@fontsource-variable/manrope/index.css", "src/styles.css"]
           },
           "configurations": {
             "production": {
               "budgets": [
-                { "type": "initial", "maximumWarning": "700kB", "maximumError": "1.5MB" }
+                { "type": "initial", "maximumWarning": "1.1MB", "maximumError": "1.5MB" }
               ],
               "outputHashing": "all",
               "optimization": {

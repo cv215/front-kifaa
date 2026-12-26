@@ -17,7 +17,7 @@ interface Change { id: number; changeType: string; targetId: number; summary: st
   selector: 'kf-admin-changes',
   imports: [FormsModule, TranslatePipe, DateTimePipe, IconComponent],
   template: `
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     <div class="alert alert-info sod"><kf-icon name="handshake" [size]="18" /><span>{{ 'admin.sodNote' | t }}</span></div>
     <section class="panel">
       <div class="table-wrap">
@@ -35,7 +35,7 @@ interface Change { id: number; changeType: string; targetId: number; summary: st
                   @if (c.status === 'PENDING' && canApprove && c.requestedBy !== me) {
                     <div class="decide">
                       <input [(ngModel)]="comments[c.id]" [placeholder]="'admin.comment' | t" [attr.aria-label]="'admin.comment' | t">
-                      <button class="btn btn-sm btn-ghost reject" (click)="decide(c, false)" [disabled]="busy()">{{ 'admin.reject' | t }}</button>
+                      <button class="btn btn-sm btn-outline-primary reject" (click)="decide(c, false)" [disabled]="busy()">{{ 'admin.reject' | t }}</button>
                       <button class="btn btn-sm btn-primary" (click)="decide(c, true)" [disabled]="busy()">{{ 'admin.approve' | t }}</button>
                     </div>
                   } @else if (c.status === 'PENDING' && c.requestedBy === me) {

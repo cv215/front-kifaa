@@ -43,7 +43,7 @@ const MAX_INPUT = 15 * 1024 * 1024;
               @if (preview()) {
                 <button type="button" class="btn btn-primary btn-sm" (click)="save()" [disabled]="busy()">
                   <kf-icon name="check" [size]="15" />{{ (busy() ? 'photo.saving' : 'photo.save') | t }}</button>
-                <button type="button" class="btn btn-ghost btn-sm" (click)="cancel()" [disabled]="busy()">{{ 'common.cancel' | t }}</button>
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="cancel()" [disabled]="busy()">{{ 'common.cancel' | t }}</button>
               } @else {
                 <label class="btn btn-primary btn-sm file-btn">
                   <kf-icon name="upload" [size]="15" />{{ (u.photoVersion ? 'photo.change' : 'photo.choose') | t }}
@@ -51,13 +51,13 @@ const MAX_INPUT = 15 * 1024 * 1024;
                 </label>
                 <kf-camera-button facing="user" guide="face" label="camera.take" (photo)="prepare($event)" [disabled]="busy()" />
                 @if (u.photoVersion && !confirmRemove()) {
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="confirmRemove.set(true)" [disabled]="busy()">
+                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="confirmRemove.set(true)" [disabled]="busy()">
                     <kf-icon name="trash" [size]="15" />{{ 'photo.remove' | t }}</button>
                 }
                 @if (confirmRemove()) {
                   <span class="confirm">{{ 'photo.removeConfirm' | t }}
                     <button type="button" class="btn btn-danger btn-sm" (click)="remove()" [disabled]="busy()">{{ 'photo.remove' | t }}</button>
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="confirmRemove.set(false)">{{ 'common.cancel' | t }}</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="confirmRemove.set(false)">{{ 'common.cancel' | t }}</button>
                   </span>
                 }
               }
@@ -96,10 +96,10 @@ const MAX_INPUT = 15 * 1024 * 1024;
       border: 1.5px dashed var(--line); border-radius: 16px; background: var(--bg); transition: border-color .2s, background .2s; }
     .drop.over { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 6%, var(--bg)); }
     .big { width: 128px; height: 128px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
-      box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px color-mix(in srgb, var(--brand) 40%, transparent), 0 18px 36px -18px rgba(16, 45, 54, .45); }
+      box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px color-mix(in srgb, var(--brand) 40%, transparent), 0 18px 36px -18px rgba(33, 37, 41, .45); }
     .big img, .seen-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .big-av { width: 100%; height: 100%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800;
-      font-size: 2.4rem; color: #fff; background: linear-gradient(135deg, #2AAE8C, #087F68); }
+      font-size: 2.4rem; color: #fff; background: linear-gradient(135deg, #102a56, #102a56); }
     .actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; align-items: center; }
     .file-btn { position: relative; overflow: hidden; cursor: pointer; }
     .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -114,7 +114,7 @@ const MAX_INPUT = 15 * 1024 * 1024;
     .seen { display: flex; align-items: center; gap: .8rem; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
     .seen-av { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; }
     .fill { width: 100%; height: 100%; display: grid; place-items: center; font-weight: 700; font-size: .9rem;
-      background: var(--brand-50, #E6F4EF); color: var(--brand); }
+      background: var(--brand-50, #e2e8f3); color: var(--brand); }
     .seen-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
     .seen-txt strong { font-size: .92rem; color: var(--ink-900); }
     .seen-txt small { font-size: .76rem; color: var(--ink-500); }

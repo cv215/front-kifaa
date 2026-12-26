@@ -12,11 +12,11 @@ import { RevealToggleComponent } from '../../shared/reveal-toggle';
   selector: 'kf-change-password',
   imports: [ReactiveFormsModule, TranslatePipe, IconComponent, RevealToggleComponent],
   template: `
-    <div class="card" style="max-width:480px;margin:2rem auto">
+    <div class="card card-body" style="max-width:480px;margin:2rem auto">
       <h1>{{ 'auth.changePasswordTitle' | t }}</h1>
       @if (session.mustChangePassword()) { <div class="alert alert-warning">{{ 'auth.mustChange' | t }}</div> }
       @if (!session.isAuthenticated()) { <div class="alert alert-info">{{ 'auth.loginFirst' | t }}</div> }
-      @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+      @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
       <form [formGroup]="form" (ngSubmit)="submit()">
         <div class="field"><label for="c">{{ 'auth.currentPassword' | t }}</label>
           <div class="input-icon"><kf-icon name="lock" [size]="18" />

@@ -24,18 +24,18 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
   imports: [FormsModule, RouterLink, TranslatePipe, FcfaPipe, DateTimePipe, AvatarComponent, TxMessagesComponent, PayLogoComponent, PayMethodsComponent, DeliveryPanelComponent, MethodSelectComponent],
   template: `
     <a routerLink="/app/transactions" class="small">‹ {{ 'nav.transactions' | t }}</a>
-    @if (error()) { <div class="alert alert-error" role="alert" style="margin-top:.8rem">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert" style="margin-top:.8rem">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success" style="margin-top:.8rem">{{ info() }}</div> }
 
     @if (d(); as d) {
-      <div class="row spread" style="margin-top:.6rem">
+      <div class="d-flex flex-wrap align-items-center gap-2 spread" style="margin-top:.6rem">
         <h2 class="mono" style="margin:0">{{ d.summary.reference }}</h2>
-        <span class="badge badge-navy" style="font-size:.9rem">{{ 'tx.status.' + d.summary.status | t }}</span>
+        <span class="badge bg-primary-subtle text-primary-emphasis" style="font-size:.9rem">{{ 'tx.status.' + d.summary.status | t }}</span>
       </div>
       @if (d.environment === 'SANDBOX') { <div class="alert alert-warning">{{ 'common.sandboxTx' | t }}</div> }
 
       <div class="grid grid-2">
-        <div class="card">
+        <div class="card card-body">
           <h2>{{ 'tx.terms' | t }} — v{{ d.currentTerms.versionNo }}</h2>
           <p>{{ d.currentTerms.description }}</p>
           <p class="small muted">{{ 'tx.types.' + d.summary.type | t }} · {{ 'tx.delivery.' + d.currentTerms.deliveryMode | t }} ·
@@ -67,18 +67,18 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
           }
         </div>
 
-        <div class="card">
+        <div class="card card-body">
           <h2>{{ 'tx.actions' | t }}</h2>
           @if (noAction()) { <p class="muted">{{ 'tx.noAction' | t }}</p> }
 
-          <div class="row">
+          <div class="d-flex flex-wrap align-items-center gap-2">
             @if (canAccept()) {
               <button class="btn btn-primary" (click)="pending.set('accept')">{{ 'tx.accept' | t }}</button>
-              <button class="btn btn-ghost" (click)="pending.set('refuse')">{{ 'tx.refuse' | t }}</button>
+              <button class="btn btn-outline-primary" (click)="pending.set('refuse')">{{ 'tx.refuse' | t }}</button>
             }
             @if (termsEditable()) {
-              <button class="btn btn-ghost" (click)="openTerms(d)">{{ 'tx.proposeTerms' | t }}</button>
-              <button class="btn btn-ghost" (click)="pending.set('cancel')">{{ 'tx.cancel' | t }}</button>
+              <button class="btn btn-outline-primary" (click)="openTerms(d)">{{ 'tx.proposeTerms' | t }}</button>
+              <button class="btn btn-outline-primary" (click)="pending.set('cancel')">{{ 'tx.cancel' | t }}</button>
             }
             @if (isClient() && d.summary.status === 'AWAITING_PAYMENT' && !pendingPayment()) {
               <button class="btn btn-primary" (click)="pending.set('pay')">{{ 'tx.pay' | t }} {{ d.currentTerms.clientTotal | fcfa }}</button>
@@ -87,10 +87,10 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
               <button class="btn btn-primary" (click)="pending.set('ship')">{{ 'tx.ship' | t }}</button>
             }
             @if (isClient() && (d.summary.status === 'FUNDED' || d.summary.status === 'SHIPPED')) {
-              <button class="btn btn-ghost" (click)="handoverCode()">{{ 'tx.generateCode' | t }}</button>
+              <button class="btn btn-outline-primary" (click)="handoverCode()">{{ 'tx.generateCode' | t }}</button>
             }
             @if (isSupplier() && (d.summary.status === 'SHIPPED' || (d.summary.status === 'FUNDED' && handMode()))) {
-              <button class="btn btn-ghost" (click)="pending.set('handover')">{{ 'tx.enterCode' | t }}</button>
+              <button class="btn btn-outline-primary" (click)="pending.set('handover')">{{ 'tx.enterCode' | t }}</button>
             }
             @if (isClient() && d.summary.status === 'SHIPPED') {
               <button class="btn btn-primary" (click)="pending.set('receive')">{{ 'tx.confirmReceipt' | t }}</button>
@@ -108,42 +108,42 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
           @switch (pending()) {
             @case ('accept') {
               <div class="alert alert-info" style="margin-top:1rem">{{ 'tx.confirmAccept' | t: { total: (d.currentTerms.clientTotal | fcfa), net: (d.currentTerms.supplierNet | fcfa) } }}</div>
-              <div class="row"><button class="btn btn-primary" (click)="act('accept', { versionNo: d.currentTerms.versionNo })" [disabled]="busy()">{{ 'common.confirm' | t }}</button>
-                <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
+              <div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-primary" (click)="act('accept', { versionNo: d.currentTerms.versionNo })" [disabled]="busy()">{{ 'common.confirm' | t }}</button>
+                <button class="btn btn-outline-primary" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('refuse') {
               <div class="field" style="margin-top:1rem"><label for="r1">{{ 'tx.reason' | t }}</label><textarea id="r1" rows="2" [(ngModel)]="reason"></textarea></div>
-              <div class="row"><button class="btn btn-danger" (click)="act('refuse', { reason })" [disabled]="busy() || !reason">{{ 'tx.refuse' | t }}</button>
-                <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
+              <div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-danger" (click)="act('refuse', { reason })" [disabled]="busy() || !reason">{{ 'tx.refuse' | t }}</button>
+                <button class="btn btn-outline-primary" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('cancel') {
               <div class="field" style="margin-top:1rem"><label for="r2">{{ 'tx.reason' | t }}</label><textarea id="r2" rows="2" [(ngModel)]="reason"></textarea></div>
-              <div class="row"><button class="btn btn-danger" (click)="act('cancel', { reason })" [disabled]="busy() || !reason">{{ 'tx.cancel' | t }}</button>
-                <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
+              <div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-danger" (click)="act('cancel', { reason })" [disabled]="busy() || !reason">{{ 'tx.cancel' | t }}</button>
+                <button class="btn btn-outline-primary" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('dispute') {
               <div class="alert alert-warning" style="margin-top:1rem">{{ 'tx.disputeWarning' | t }}</div>
               <div class="field"><label for="r3">{{ 'tx.reason' | t }}</label><textarea id="r3" rows="3" [(ngModel)]="reason"></textarea></div>
-              <div class="row"><button class="btn btn-danger" (click)="act('disputes', { reason })" [disabled]="busy() || !reason">{{ 'tx.openDispute' | t }}</button>
-                <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
+              <div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-danger" (click)="act('disputes', { reason })" [disabled]="busy() || !reason">{{ 'tx.openDispute' | t }}</button>
+                <button class="btn btn-outline-primary" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('ship') {
               <div class="field" style="margin-top:1rem"><label for="n1">{{ 'tx.shipNote' | t }}</label><input id="n1" [(ngModel)]="note"></div>
-              <div class="row"><button class="btn btn-primary" (click)="act('ship', { note })" [disabled]="busy()">{{ 'tx.ship' | t }}</button>
-                <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
+              <div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-primary" (click)="act('ship', { note })" [disabled]="busy()">{{ 'tx.ship' | t }}</button>
+                <button class="btn btn-outline-primary" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('receive') {
               <div class="alert alert-warning" style="margin-top:1rem">{{ 'tx.confirmReceiptWarning' | t }}</div>
               <div class="field"><label for="pinr">{{ 'security.pin' | t }}</label>
                 <input id="pinr" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="letter-spacing:.3em" [(ngModel)]="pin">
                 <span class="small muted">{{ 'tx.pinHint' | t }}</span></div>
-              <div class="row"><button class="btn btn-primary" (click)="act('receive', { pin })" [disabled]="busy() || pin.length < 4">{{ 'common.confirm' | t }}</button>
-                <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
+              <div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-primary" (click)="act('receive', { pin })" [disabled]="busy() || pin.length < 4">{{ 'common.confirm' | t }}</button>
+                <button class="btn btn-outline-primary" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('handover') {
               <div class="field" style="margin-top:1rem"><label for="hc">{{ 'tx.clientCode' | t }}</label><input id="hc" inputmode="numeric" maxlength="6" [(ngModel)]="handover"></div>
-              <div class="row"><button class="btn btn-primary" (click)="act('handover', { code: handover })" [disabled]="busy() || handover.length !== 6">{{ 'common.confirm' | t }}</button>
-                <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
+              <div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-primary" (click)="act('handover', { code: handover })" [disabled]="busy() || handover.length !== 6">{{ 'common.confirm' | t }}</button>
+                <button class="btn btn-outline-primary" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('pay') {
               <div class="field" style="margin-top:1rem"><span class="label">{{ 'payment.method' | t }}</span>
@@ -159,8 +159,8 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
               <div class="field"><label for="pinp">{{ 'security.pin' | t }}</label>
                 <input id="pinp" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="letter-spacing:.3em" [(ngModel)]="pin">
                 <span class="small muted">{{ 'tx.pinHint' | t }}</span></div>
-              <div class="row"><button class="btn btn-primary" (click)="pay(d)" [disabled]="busy() || !method || pin.length < 4">{{ 'common.confirm' | t }}</button>
-                <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
+              <div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-primary" (click)="pay(d)" [disabled]="busy() || !method || pin.length < 4">{{ 'common.confirm' | t }}</button>
+                <button class="btn btn-outline-primary" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
             @case ('terms') {
               <div class="alert alert-info" style="margin-top:1rem">{{ 'tx.termsExplain' | t }}</div>
@@ -170,8 +170,8 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
                 <kf-method-select inputId="tm" label="tx.deliveryMode" placeholder="tx.chooseDelivery" labelKey="tx.delivery." tagKey="proof.modeHint."
                                   phIcon="truck" [wrap]="true" [icons]="deliveryIcons" [methods]="deliveryModes" [(value)]="terms.deliveryMode" /></div>
               <div class="field"><label for="tl">{{ 'tx.shippingDelay' | t }}</label><input id="tl" type="number" min="0" max="365" [(ngModel)]="terms.shippingDelayDays"></div>
-              <div class="row"><button class="btn btn-primary" (click)="act('terms', terms)" [disabled]="busy() || !terms.amount || !terms.description">{{ 'tx.proposeTerms' | t }}</button>
-                <button class="btn btn-ghost" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
+              <div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-primary" (click)="act('terms', terms)" [disabled]="busy() || !terms.amount || !terms.description">{{ 'tx.proposeTerms' | t }}</button>
+                <button class="btn btn-outline-primary" (click)="pending.set(null)">{{ 'common.cancel' | t }}</button></div>
             }
           }
         </div>
@@ -182,7 +182,7 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
       }
 
       @if (payments().length) {
-        <div class="card table-wrap">
+        <div class="card card-body table-wrap">
           <h2>{{ 'payment.title' | t }}</h2>
           <table>
             <thead><tr><th>{{ 'tx.reference' | t }}</th><th>{{ 'payment.method' | t }}</th><th>{{ 'common.amount' | t }}</th><th>{{ 'common.status' | t }}</th><th></th></tr></thead>
@@ -191,12 +191,12 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
                 <tr>
                   <td class="mono">{{ p.reference }}</td><td><span style="display:inline-flex;align-items:center;gap:.5rem"><kf-pay-logo [method]="p.method" [size]="24" />{{ 'payment.methods.' + p.method | t }}</span></td><td>{{ p.total | fcfa }}</td>
                   <td><span class="badge">{{ 'payment.status.' + p.status | t }}</span>
-                    @if (p.status === 'FAILED') { <div class="small" style="color:var(--danger, #b42318);margin-top:.25rem">{{ 'payment.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div> }</td>
+                    @if (p.status === 'FAILED') { <div class="small" style="color:var(--danger, #dc3545);margin-top:.25rem">{{ 'payment.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div> }</td>
                   <td>
                     @if (p.method === 'SANDBOX' && p.status === 'PENDING') {
                       <span class="small muted">{{ 'payment.simulate' | t }}</span>
                       <button class="btn btn-sm btn-primary" (click)="simulate(p.reference, 'SUCCEEDED')" [disabled]="busy()">{{ 'payment.simSuccess' | t }}</button>
-                      <button class="btn btn-sm btn-ghost" (click)="simulate(p.reference, 'FAILED')" [disabled]="busy()">{{ 'payment.simFail' | t }}</button>
+                      <button class="btn btn-sm btn-outline-primary" (click)="simulate(p.reference, 'FAILED')" [disabled]="busy()">{{ 'payment.simFail' | t }}</button>
                     }
                     @if (p.status === 'PENDING' && p.checkoutUrl) {
                       <a class="btn btn-sm btn-primary" [href]="p.checkoutUrl" target="_blank" rel="noopener noreferrer">{{ 'payment.openCheckout' | t }}</a>
@@ -211,8 +211,8 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
       }
 
       @for (dp of d.disputes; track dp.id) {
-        <div class="card">
-          <h2>{{ 'dispute.title' | t }} #{{ dp.id }} <span class="badge" [class.badge-red]="dp.status === 'OPEN'">{{ 'dispute.status.' + dp.status | t }}</span></h2>
+        <div class="card card-body">
+          <h2>{{ 'dispute.title' | t }} #{{ dp.id }} <span class="badge" [class.bg-danger-subtle]="dp.status === 'OPEN'" [class.text-danger-emphasis]="dp.status === 'OPEN'">{{ 'dispute.status.' + dp.status | t }}</span></h2>
           <p><strong>{{ 'dispute.openedBy' | t }}</strong> <span class="mono">{{ dp.openedBy }}</span> — {{ dp.createdAt | dt }}</p>
           <p>{{ dp.reason }}</p>
           @if (dp.decisionType) {
@@ -233,7 +233,7 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
                       [counterpartyName]="d.summary.counterpartyName" [counterpartyPhoto]="d.summary.counterpartyPhoto" />
 
       <div class="grid grid-2">
-        <div class="card">
+        <div class="card card-body">
           <h2>{{ 'tx.timeline' | t }}</h2>
           <ul class="timeline">
             @for (e of d.timeline; track $index) {
@@ -243,7 +243,7 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
             }
           </ul>
         </div>
-        <div class="card table-wrap">
+        <div class="card card-body table-wrap">
           <h2>{{ 'tx.termsHistory' | t }}</h2>
           <table>
             <thead><tr><th>v</th><th>{{ 'common.amount' | t }}</th><th>{{ 'tx.proposedBy' | t }}</th><th>{{ 'tx.acceptances' | t }}</th></tr></thead>
@@ -266,7 +266,7 @@ type Pending = null | 'accept' | 'refuse' | 'cancel' | 'pay' | 'ship' | 'receive
     .party strong { font-size: .92rem; color: var(--ink-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .party .mono { font-size: .74rem; color: var(--ink-500); }
     .party-av { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
-      background: var(--brand-50, #E6F4EF); color: var(--brand); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line); }
+      background: var(--brand-50, #e2e8f3); color: var(--brand); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line); }
     .party-av.sup { background: var(--blue-50); color: var(--blue-700); }
     @media (max-width: 520px) { .parties { grid-template-columns: minmax(0, 1fr); } }
   `]

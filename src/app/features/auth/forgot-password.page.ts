@@ -6,8 +6,7 @@ import { SessionService } from '../../core/session.service';
 import { I18nService } from '../../core/i18n.service';
 import { errorMessage } from '../../core/api';
 import { TranslatePipe } from '../../shared/pipes';
-import { IconComponent } from '../../shared/icon';
-import { AuthAside } from './auth-aside';
+import { AuthBrand } from './auth-brand';
 
 type Step = 'request' | 'code' | 'done';
 
@@ -22,157 +21,184 @@ const RESEND_SECONDS = 60;
  */
 @Component({
   selector: 'kf-forgot-password',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, IconComponent, AuthAside],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, AuthBrand],
   template: `
-    <div class="auth-grid">
-      <kf-auth-aside titleKey="site.auth.forgotAsideTitle" photo="photos/auth-login.webp" />
-
-      <div class="auth-col">
-        <section class="auth-card">
-          <ol class="chips steps-chips" [attr.aria-label]="'site.auth.stepsLabel' | t">
-            <li class="chip" [class.on]="step() === 'request'" [class.passed]="step() !== 'request'"
-                [attr.aria-current]="step() === 'request' ? 'step' : null">01 {{ 'site.auth.chipRequest' | t }}</li>
-            <li class="chip" [class.on]="step() === 'code'" [class.passed]="step() === 'done'"
-                [attr.aria-current]="step() === 'code' ? 'step' : null">02 {{ 'site.auth.chipCode' | t }}</li>
-            <li class="chip" [class.on]="step() === 'done'" [attr.aria-current]="step() === 'done' ? 'step' : null">03 {{ 'site.auth.chipDone' | t }}</li>
-          </ol>
+    <div class="kfa-shell">
+      <kf-auth-brand mode="forgot" photo="photos/kf-auth-forgot.webp" focus="50% 30%" />
+      <div class="kfa-left">
+        <section class="kfa-pane">
+          <!-- Étapes : barre de progression Bootstrap + 3 repères -->
+          <div class="fp-steps mb-4" [attr.aria-label]="'site.auth.stepsLabel' | t">
+            <div class="progress fp-progress" role="progressbar" [attr.aria-valuenow]="stepIndex() * 50" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" [style.width.%]="stepIndex() * 50"></div>
+            </div>
+            <ol class="list-unstyled d-flex justify-content-between mb-0">
+              @for (s of stepList; track s.key; let i = $index) {
+                <li class="fp-step" [class.on]="i === stepIndex()" [class.passed]="i < stepIndex()" [attr.aria-current]="i === stepIndex() ? 'step' : null">
+                  <span class="fp-dot"><i class="bi" [class]="'bi bi-' + (i < stepIndex() ? 'check-lg' : s.bi)" aria-hidden="true"></i></span>
+                  <span class="fp-lbl">{{ s.label | t }}</span>
+                </li>
+              }
+            </ol>
+          </div>
 
           @switch (step()) {
             @case ('request') {
-              <div class="pane">
-                <span class="tag">{{ 'site.auth.forgotTag' | t }}</span>
-                <h1>{{ 'site.auth.forgotTitle' | t }}</h1>
-                <p class="lead">{{ 'site.auth.forgotLead' | t }}</p>
-                @if (error()) { <div class="alert alert-error" role="alert"><kf-icon name="alert" [size]="18" />{{ error() }}</div> }
+              <div class="fp-pane">
+                <span class="fp-badge mb-3"><i class="bi bi-key-fill" aria-hidden="true"></i></span>
+                <h1 class="fp-title">{{ 'site.auth.forgotTitle' | t }}</h1>
+                <p class="text-body-secondary mb-4">{{ 'site.auth.forgotLead' | t }}</p>
+                @if (error()) {
+                  <div class="alert alert-danger d-flex align-items-start gap-2" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>{{ error() }}</span></div>
+                }
                 <form [formGroup]="idForm" (ngSubmit)="send()" novalidate>
-                  <div class="field">
-                    <label for="fp-id">{{ 'auth.identifier' | t }}</label>
-                    <div class="input-icon">
-                      <kf-icon name="user" [size]="18" />
-                      <input id="fp-id" formControlName="identifier" autocomplete="username" [placeholder]="'site.auth.idPlaceholder' | t">
-                    </div>
+                  <label for="fp-id" class="form-label fw-semibold">{{ 'auth.identifier' | t }}</label>
+                  <div class="input-group input-group-lg mb-4">
+                    <span class="input-group-text"><i class="bi bi-person-fill" aria-hidden="true"></i></span>
+                    <input id="fp-id" class="form-control" formControlName="identifier" autocomplete="username" [placeholder]="'site.auth.idPlaceholder' | t">
                   </div>
-                  <button class="btn btn-primary btn-lg submit" type="submit" [disabled]="idForm.invalid || busy()">
-                    {{ (busy() ? 'site.auth.forgotSending' : 'site.auth.forgotSend') | t }} <kf-icon name="send" [size]="18" [stroke]="2.2" />
+                  <button class="btn btn-primary btn-lg w-100" type="submit" [disabled]="idForm.invalid || busy()">
+                    @if (busy()) { <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> } @else { <i class="bi bi-send-fill" aria-hidden="true"></i> }
+                    {{ (busy() ? 'site.auth.forgotSending' : 'site.auth.forgotSend') | t }}
                   </button>
                 </form>
-                <p class="switch">{{ 'site.auth.rememberPw' | t }} <a routerLink="/login" class="link-strong">{{ 'site.auth.backLogin' | t }} →</a></p>
+                <p class="kfa-alt">{{ 'site.auth.rememberPw' | t }} <a routerLink="/login">{{ 'site.auth.backLogin' | t }}</a></p>
               </div>
             }
 
             @case ('code') {
-              <div class="pane">
-                <span class="tag">{{ 'site.auth.forgotTag' | t }}</span>
-                <h1>{{ 'site.auth.codeTitle' | t }}</h1>
-                <div class="sent">
-                  <span class="sent-icon"><kf-icon [name]="channel() === 'SMS' ? 'smartphone' : 'message'" [size]="20" /></span>
-                  <p>{{ ('site.auth.codeSent' + channel()) | t: { id: idForm.controls.identifier.value } }}</p>
+              <div class="fp-pane">
+                <h1 class="fp-title">{{ 'site.auth.codeTitle' | t }}</h1>
+                <div class="alert fp-sent d-flex align-items-start gap-3 mb-4" role="status">
+                  <span class="fp-sent-ico"><i class="bi" [class]="channel() === 'SMS' ? 'bi bi-phone-fill' : 'bi bi-envelope-paper-fill'" aria-hidden="true"></i></span>
+                  <span class="text-break">{{ ('site.auth.codeSent' + channel()) | t: { id: idForm.controls.identifier.value } }}</span>
                 </div>
-                @if (error()) { <div class="alert alert-error" role="alert"><kf-icon name="alert" [size]="18" />{{ error() }}</div> }
-                @if (info()) { <div class="alert alert-success" role="status"><kf-icon name="tick" [size]="18" />{{ info() }}</div> }
+                @if (error()) {
+                  <div class="alert alert-danger d-flex align-items-start gap-2" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>{{ error() }}</span></div>
+                }
+                @if (info()) {
+                  <div class="alert alert-success d-flex align-items-start gap-2" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>{{ info() }}</span></div>
+                }
 
                 <form [formGroup]="resetForm" (ngSubmit)="reset()" novalidate>
-                  <div class="field">
-                    <label for="fp-code">{{ 'site.auth.codeLabel' | t }}</label>
-                    <input id="fp-code" class="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"
-                           formControlName="code">
+                  <label for="fp-code" class="form-label fw-semibold">{{ 'site.auth.codeLabel' | t }}</label>
+                  <input id="fp-code" class="form-control form-control-lg fp-otp mb-4" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+                         placeholder="••••••" formControlName="code">
+
+                  <label for="fp-pw" class="form-label fw-semibold">{{ 'site.auth.newPwLabel' | t }}</label>
+                  <div class="input-group input-group-lg">
+                    <span class="input-group-text"><i class="bi bi-lock-fill" aria-hidden="true"></i></span>
+                    <input id="fp-pw" class="form-control" [type]="showPw() ? 'text' : 'password'" formControlName="password" autocomplete="new-password"
+                           [placeholder]="'site.auth.newPwPh' | t" aria-describedby="fp-rules">
+                    <button type="button" class="btn btn-outline-secondary fp-eye" (click)="showPw.set(!showPw())" [attr.aria-pressed]="showPw()"
+                            [attr.aria-label]="(showPw() ? 'site.auth.hidePw' : 'site.auth.showPw') | t">
+                      <i class="bi" [class]="showPw() ? 'bi bi-eye-slash-fill' : 'bi bi-eye-fill'" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div class="progress fp-strength mt-2" role="progressbar" [attr.aria-valuenow]="score()" aria-valuemin="0" aria-valuemax="3" aria-label="Robustesse">
+                    <div class="progress-bar" [class.bg-danger]="score() === 1" [class.bg-warning]="score() === 2" [class.bg-success]="score() === 3"
+                         [style.width.%]="score() / 3 * 100"></div>
+                  </div>
+                  <ul class="list-unstyled fp-rules mt-2 mb-4" id="fp-rules">
+                    <li [class.ok]="rules().length"><i class="bi" [class]="rules().length ? 'bi bi-check-circle-fill' : 'bi bi-circle'" aria-hidden="true"></i>{{ 'site.auth.ruleLength' | t }}</li>
+                    <li [class.ok]="rules().letter"><i class="bi" [class]="rules().letter ? 'bi bi-check-circle-fill' : 'bi bi-circle'" aria-hidden="true"></i>{{ 'site.auth.ruleLetter' | t }}</li>
+                    <li [class.ok]="rules().digit"><i class="bi" [class]="rules().digit ? 'bi bi-check-circle-fill' : 'bi bi-circle'" aria-hidden="true"></i>{{ 'site.auth.ruleDigit' | t }}</li>
+                  </ul>
+
+                  <label for="fp-confirm" class="form-label fw-semibold">{{ 'site.auth.confirmPwLabel' | t }}</label>
+                  <div class="input-group input-group-lg has-validation mb-4">
+                    <span class="input-group-text"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i></span>
+                    <input id="fp-confirm" class="form-control" [class.is-invalid]="mismatch()" [type]="showPw() ? 'text' : 'password'" formControlName="confirm"
+                           autocomplete="new-password" [placeholder]="'site.auth.confirmPwPh' | t" [attr.aria-invalid]="mismatch()">
+                    @if (mismatch()) { <div class="invalid-feedback">{{ 'site.auth.pwMismatch' | t }}</div> }
                   </div>
 
-                  <div class="field">
-                    <label for="fp-pw">{{ 'site.auth.newPwLabel' | t }}</label>
-                    <div class="input-icon">
-                      <kf-icon name="lock" [size]="18" />
-                      <input id="fp-pw" [type]="showPw() ? 'text' : 'password'" formControlName="password" autocomplete="new-password"
-                             [placeholder]="'site.auth.newPwPh' | t" aria-describedby="fp-rules">
-                      <button type="button" class="reveal" (click)="showPw.set(!showPw())" [attr.aria-pressed]="showPw()"
-                              [attr.aria-label]="(showPw() ? 'site.auth.hidePw' : 'site.auth.showPw') | t">
-                        <kf-icon [name]="showPw() ? 'eyeOff' : 'eye'" [size]="18" />
-                      </button>
-                    </div>
-                    <ul class="pw-rules" id="fp-rules">
-                      <li [class.ok]="rules().length"><kf-icon [name]="rules().length ? 'tick' : 'clock'" [size]="14" [stroke]="2.4" />{{ 'site.auth.ruleLength' | t }}</li>
-                      <li [class.ok]="rules().letter"><kf-icon [name]="rules().letter ? 'tick' : 'clock'" [size]="14" [stroke]="2.4" />{{ 'site.auth.ruleLetter' | t }}</li>
-                      <li [class.ok]="rules().digit"><kf-icon [name]="rules().digit ? 'tick' : 'clock'" [size]="14" [stroke]="2.4" />{{ 'site.auth.ruleDigit' | t }}</li>
-                    </ul>
-                  </div>
-
-                  <div class="field">
-                    <label for="fp-confirm">{{ 'site.auth.confirmPwLabel' | t }}</label>
-                    <div class="input-icon">
-                      <kf-icon name="lock" [size]="18" />
-                      <input id="fp-confirm" [type]="showPw() ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password"
-                             [placeholder]="'site.auth.confirmPwPh' | t" [attr.aria-invalid]="mismatch()">
-                    </div>
-                    @if (mismatch()) { <span class="field-error">{{ 'site.auth.pwMismatch' | t }}</span> }
-                  </div>
-
-                  <button class="btn btn-primary btn-lg submit" type="submit" [disabled]="resetForm.invalid || mismatch() || busy()">
-                    {{ (busy() ? 'site.auth.resetting' : 'site.auth.resetCta') | t }} <kf-icon name="arrowRight" [size]="18" [stroke]="2.2" />
+                  <button class="btn btn-primary btn-lg w-100" type="submit" [disabled]="resetForm.invalid || mismatch() || busy()">
+                    @if (busy()) { <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> } @else { <i class="bi bi-arrow-repeat" aria-hidden="true"></i> }
+                    {{ (busy() ? 'site.auth.resetting' : 'site.auth.resetCta') | t }}
                   </button>
                 </form>
 
-                <div class="code-actions">
-                  <button type="button" class="btn-link" (click)="resend()" [disabled]="cooldown() > 0 || busy()">
-                    @if (cooldown() > 0) { {{ 'site.auth.resendIn' | t: { s: cooldown() } }} } @else { ↻ {{ 'site.auth.resend' | t }} }
+                <div class="d-flex flex-wrap justify-content-between gap-2 mt-3">
+                  <button type="button" class="btn btn-sm btn-light fp-act" (click)="resend()" [disabled]="cooldown() > 0 || busy()">
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                    @if (cooldown() > 0) { {{ 'site.auth.resendIn' | t: { s: cooldown() } }} } @else { {{ 'site.auth.resend' | t }} }
                   </button>
-                  <button type="button" class="btn-link" (click)="restart()">← {{ 'site.auth.changeId' | t }}</button>
+                  <button type="button" class="btn btn-sm btn-light fp-act" (click)="restart()"><i class="bi bi-arrow-left" aria-hidden="true"></i>{{ 'site.auth.changeId' | t }}</button>
                 </div>
 
-                <div class="note note-amber tip">
-                  <kf-icon name="shield" [size]="18" />
-                  <div><strong>{{ 'site.auth.codeTipTitle' | t }}</strong><p>{{ 'site.auth.codeTipText' | t }}</p></div>
+                <div class="alert fp-tip d-flex gap-3 align-items-start mt-4 mb-0" role="note">
+                  <i class="bi bi-shield-fill-exclamation fs-4" aria-hidden="true"></i>
+                  <div><strong>{{ 'site.auth.codeTipTitle' | t }}</strong><p class="mb-0 small">{{ 'site.auth.codeTipText' | t }}</p></div>
                 </div>
               </div>
             }
 
             @case ('done') {
-              <div class="pane done">
-                <svg class="seal" viewBox="0 0 96 96" aria-hidden="true">
-                  <circle class="seal-ring" cx="48" cy="48" r="42" />
-                  <path class="seal-tick" d="M30 49 l12 12 l24 -26" />
-                </svg>
-                <h1>{{ 'site.auth.doneTitle' | t }}</h1>
-                <p class="lead">{{ 'site.auth.doneText' | t }}</p>
-                <a routerLink="/login" class="btn btn-primary btn-lg submit">{{ 'site.auth.backLogin' | t }} <kf-icon name="arrowRight" [size]="18" [stroke]="2.2" /></a>
+              <div class="fp-pane text-center py-3">
+                <span class="fp-done mb-4"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+                <h1 class="fp-title">{{ 'site.auth.doneTitle' | t }}</h1>
+                <p class="text-body-secondary mx-auto mb-4 fp-done-text">{{ 'site.auth.doneText' | t }}</p>
+                <a routerLink="/login" class="btn btn-primary btn-lg px-5"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>{{ 'site.auth.backLogin' | t }}</a>
               </div>
             }
           }
+
+          <a routerLink="/contact" class="fp-help mt-4">
+            <span class="fp-help-ico"><i class="bi bi-headset" aria-hidden="true"></i></span>
+            <span class="flex-grow-1"><strong class="d-block">{{ 'site.auth.needHelp' | t }}</strong><small class="text-body-secondary">{{ 'site.auth.contactUs' | t }}</small></span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </a>
         </section>
       </div>
     </div>
   `,
   styles: `
-    .steps-chips { list-style: none; padding: 0; margin: 0 0 1.4rem; }
-    .pane { animation: fp-in .55s var(--ease-out) both; }
-    @keyframes fp-in { from { opacity: 0; transform: translateX(18px); filter: blur(4px); } }
-    .chip.passed { background: var(--brand-50); color: var(--brand); }
-    .sent { display: flex; gap: .8rem; align-items: flex-start; margin: 0 0 1.5rem; padding: .9rem 1rem; border-radius: 12px;
-      background: color-mix(in srgb, var(--brand) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--line)); }
-    .sent p { margin: 0; color: var(--ink-700, var(--ink-600)); font-size: .92rem; line-height: 1.55; word-break: break-word; }
-    .sent-icon { width: 38px; height: 38px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--brand); color: var(--on-brand);
-      animation: fp-ping 2.4s ease-out .6s 2; }
-    @keyframes fp-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
-    .pw-rules { list-style: none; margin: .55rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
-    .pw-rules li { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; color: var(--ink-600); }
-    .pw-rules li.ok { color: var(--brand); font-weight: 500; }
-    .code-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; }
-    .code-actions .btn-link { display: inline-block; }
-    .code-actions .btn-link:disabled { color: var(--ink-400); cursor: default; }
-    .tip { display: flex; gap: .7rem; align-items: flex-start; margin: 1.6rem 0 0; }
-    .tip kf-icon { flex: none; margin-top: .1rem; }
-    .tip p { margin: .2rem 0 0; font-size: .85rem; }
-    .done { text-align: center; display: flex; flex-direction: column; align-items: center; padding: .6rem 0; }
-    .done .lead { max-width: 46ch; }
-    .seal { width: 96px; height: 96px; margin-bottom: .4rem; }
-    .seal-ring { fill: color-mix(in srgb, var(--brand) 12%, transparent); stroke: var(--brand); stroke-width: 3; stroke-dasharray: 264; stroke-dashoffset: 264;
-      transform: rotate(-90deg); transform-origin: center; animation: fp-draw .9s var(--ease-out) .15s forwards; }
-    .seal-tick { fill: none; stroke: var(--brand); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60;
-      animation: fp-draw .5s var(--ease-out) .9s forwards; }
-    @keyframes fp-draw { to { stroke-dashoffset: 0; } }
-    @media (prefers-reduced-motion: reduce) {
-      .pane, .sent-icon { animation: none; }
-      .seal-ring, .seal-tick { animation: none; stroke-dashoffset: 0; }
+    /* Étapes */
+    .fp-steps { position: relative; }
+    .fp-progress { position: absolute; left: 22px; right: 22px; top: 21px; height: 4px; background: #e9ecef; }
+    .fp-progress .progress-bar { background: linear-gradient(90deg, #102a56, #d4af37); transition: width .4s ease; }
+    .fp-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .4rem; width: 90px; text-align: center; }
+    .fp-step:first-child { align-items: flex-start; text-align: left; }
+    .fp-step:last-child { align-items: flex-end; text-align: right; }
+    .fp-dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem;
+      color: #6c757d; background: #fff; border: 2px solid #dee2e6; transition: all .3s; }
+    .fp-step.on .fp-dot { color: #d4af37; background: linear-gradient(135deg, #24467f, #07152e); border-color: transparent;
+      box-shadow: 0 0 0 5px rgba(16, 42, 86, .12), 0 10px 20px -10px rgba(16, 42, 86, .8); }
+    .fp-step.passed .fp-dot { color: #fff; background: #102a56; border-color: #102a56; }
+    .fp-lbl { font-size: .78rem; font-weight: 600; color: #6c757d; }
+    .fp-step.on .fp-lbl, .fp-step.passed .fp-lbl { color: #102a56; }
+
+    /* Contenu */
+    .fp-pane { animation: fp-in .35s ease both; }
+    @keyframes fp-in { from { opacity: 0; transform: translateY(8px); } }
+    .fp-badge { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; font-size: 1.8rem; color: #d4af37;
+      background: linear-gradient(135deg, #24467f, #07152e); box-shadow: 0 14px 28px -14px rgba(16, 42, 86, .9); }
+    .fp-title { margin: 0 0 .5rem; font-family: var(--font-display); font-size: clamp(1.6rem, 2.4vw, 2rem); font-weight: 900; letter-spacing: -.02em; color: #212529; }
+    .input-group-text { min-width: 52px; justify-content: center; color: #102a56; background: #f3f6fb; }
+    .fp-eye { border-color: var(--bs-border-color); }
+    .fp-otp { text-align: center; font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; letter-spacing: .6em; padding-left: 1.2em; }
+    .fp-strength { height: 6px; }
+    .fp-rules { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; font-size: .82rem; color: #6c757d; }
+    .fp-rules li { display: inline-flex; align-items: center; gap: .35rem; }
+    .fp-rules li.ok { color: #198754; font-weight: 600; }
+    .fp-sent { color: #102a56; background: #e2e8f3; border: 1px solid #bcc8de; border-radius: 14px; }
+    .fp-sent-ico { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; font-size: 1.15rem; color: #d4af37; background: #102a56; }
+    .fp-act { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; color: #102a56; }
+    .fp-tip { color: #4d3d10; background: #f8f0d8; border: 1px solid #ecd99a; border-radius: 14px; }
+    .fp-tip .bi { color: #a8862a; }
+    .fp-done { width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-size: 3rem; color: #fff;
+      background: linear-gradient(135deg, #20a36b, #198754); box-shadow: 0 0 0 10px rgba(25, 135, 84, .12), 0 20px 40px -18px rgba(25, 135, 84, .8); }
+    .fp-done-text { max-width: 44ch; }
+    .fp-help { display: flex; align-items: center; gap: .9rem; padding: .9rem 1.1rem; border-radius: 14px; text-decoration: none; color: #212529;
+      background: #f8f9fa; border: 1px solid #e9ecef; transition: border-color .2s, background .2s; }
+    .fp-help:hover { background: #fff; border-color: #bcc8de; }
+    .fp-help-ico { width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; color: #d4af37; background: #102a56; }
+    @media (max-width: 400px) {
+      .fp-step { width: 72px; }
+      .fp-otp { font-size: 1.4rem; letter-spacing: .45em; }
     }
+    @media (prefers-reduced-motion: reduce) { .fp-pane { animation: none; } .fp-dot, .fp-progress .progress-bar { transition: none; } }
   `
 })
 export class ForgotPasswordPage {
@@ -182,6 +208,12 @@ export class ForgotPasswordPage {
   private timer?: ReturnType<typeof setInterval>;
 
   readonly step = signal<Step>('request');
+  readonly stepList = [
+    { key: 'request', bi: 'envelope-fill', label: 'site.auth.chipRequest' },
+    { key: 'code', bi: 'shield-lock-fill', label: 'site.auth.chipCode' },
+    { key: 'done', bi: 'check-circle-fill', label: 'site.auth.chipDone' }
+  ];
+  readonly stepIndex = computed(() => ({ request: 0, code: 1, done: 2 })[this.step()]);
   readonly channel = signal<'EMAIL' | 'SMS'>('EMAIL');
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
@@ -202,6 +234,8 @@ export class ForgotPasswordPage {
     const v = this.values().password ?? '';
     return { length: v.length >= 10, letter: /[A-Za-z]/.test(v), digit: /\d/.test(v) };
   });
+  /** Robustesse affichée (0 à 3) : nombre de règles du serveur respectées. */
+  readonly score = computed(() => { const r = this.rules(); return Number(r.length) + Number(r.letter) + Number(r.digit); });
   readonly mismatch = computed(() => {
     const { password, confirm } = this.values();
     return !!confirm && confirm !== password;

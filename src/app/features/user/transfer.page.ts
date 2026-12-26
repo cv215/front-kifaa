@@ -22,18 +22,18 @@ interface TransferView { reference: string; direction: 'IN' | 'OUT'; counterpart
   selector: 'kf-transfer',
   imports: [FormsModule, TranslatePipe, FcfaPipe, DateTimePipe, RecipientCheck, IconComponent, RevealToggleComponent],
   template: `
-    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     @if (done(); as t) {
       <div class="alert alert-success" role="status">{{ 'transfer.doneFull' | t: { amount: (t.amount | fcfa), to: t.counterpartyCode, ref: t.reference } }}</div>
     }
     <div class="grid grid-2">
-      <div class="card">
+      <div class="card card-body">
         <kf-recipient-check (confirmed)="recipient.set($event); preview.set(null)" />
         <div class="field"><label for="amt">{{ 'common.amount' | t }}</label>
           <input id="amt" type="number" min="1" [(ngModel)]="amount" (input)="preview.set(null)"></div>
-        <button class="btn btn-navy" (click)="getPreview()" [disabled]="!recipient() || !amount || busy()">{{ 'transfer.computeFees' | t }}</button>
+        <button class="btn btn-outline-primary" (click)="getPreview()" [disabled]="!recipient() || !amount || busy()">{{ 'transfer.computeFees' | t }}</button>
       </div>
-      <div class="card">
+      <div class="card card-body">
         <h2>{{ 'tx.summary' | t }}</h2>
         @if (preview(); as p) {
           <div class="summary">
@@ -67,7 +67,7 @@ interface TransferView { reference: string; direction: 'IN' | 'OUT'; counterpart
       </div>
     </div>
 
-    <div class="card table-wrap">
+    <div class="card card-body table-wrap">
       <h2>{{ 'transfer.history' | t }}</h2>
       @if (list().length === 0) { <p class="muted">{{ 'common.empty' | t }}</p> }
       <table><tbody>

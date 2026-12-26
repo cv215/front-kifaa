@@ -13,7 +13,7 @@ interface Recon { ledgerGlobalImbalance: number; paymentsPendingOrUnknown: { ref
   selector: 'kf-admin-reconciliation',
   imports: [TranslatePipe, FcfaPipe, DateTimePipe, IconComponent],
   template: `
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @if (r(); as r) {
       <section class="status-band" [class.bad]="r.ledgerGlobalImbalance !== 0">
         <span class="sb-ico"><kf-icon [name]="r.ledgerGlobalImbalance === 0 ? 'shield' : 'alert'" [size]="24" /></span>

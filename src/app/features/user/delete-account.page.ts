@@ -14,14 +14,14 @@ import { IconComponent } from '../../shared/icon';
   selector: 'kf-delete-account',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe, IconComponent],
   template: `
-    <section class="card del-card">
+    <section class="card card-body del-card">
       <span class="ico"><kf-icon name="trash" [size]="24" [stroke]="2" /></span>
       <h2>{{ 'deletion.codeTitle' | t }}</h2>
       <p class="muted">
         @if (sentTo()) { {{ 'deletion.codeSentTo' | t: { to: sentTo()! } }} } @else { {{ 'deletion.codeSent' | t }} }
       </p>
       @if (info()) { <div class="alert alert-success" role="status">{{ info() }}</div> }
-      @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+      @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
 
       <form [formGroup]="form" (ngSubmit)="confirm()" novalidate>
         <div class="field">
@@ -44,7 +44,7 @@ import { IconComponent } from '../../shared/icon';
   styles: `
     .del-card { max-width: 520px; margin: 0 auto; }
     .ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; margin-bottom: .8rem;
-      color: var(--red-700, #B42318); background: color-mix(in srgb, var(--red-700, #B42318) 12%, transparent); }
+      color: var(--red-700, #dc3545); background: color-mix(in srgb, var(--red-700, #dc3545) 12%, transparent); }
     .submit { width: 100%; justify-content: center; }
     .otp { letter-spacing: .5em; font-size: 1.3rem; text-align: center; }
     .code-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; margin-top: .8rem; }
@@ -122,8 +122,8 @@ export class DeleteAccountPage {
   selector: 'kf-account-deleted',
   imports: [RouterLink, TranslatePipe, IconComponent],
   template: `
-    <main class="container gone">
-      <section class="card">
+    <main class="container py-4 gone">
+      <section class="card card-body">
         <span class="ico"><kf-icon name="clock" [size]="26" [stroke]="2" /></span>
         <h1>{{ 'deletion.doneTitle' | t }}</h1>
         <p>{{ 'deletion.doneText' | t: { date: until() } }}</p>
@@ -131,8 +131,8 @@ export class DeleteAccountPage {
           <strong>{{ 'deletion.recoverTitle' | t }}</strong>
           <p>{{ 'deletion.recoverText' | t: { date: until() } }}</p>
         </div>
-        <div class="row">
-          <a routerLink="/" class="btn btn-ghost">{{ 'deletion.home' | t }}</a>
+        <div class="kf-row">
+          <a routerLink="/" class="btn btn-outline-primary">{{ 'deletion.home' | t }}</a>
           <a routerLink="/login" class="btn btn-primary">{{ 'deletion.recoverButton' | t }}</a>
         </div>
       </section>
@@ -145,7 +145,7 @@ export class DeleteAccountPage {
     h1 { font-size: 1.5rem; margin: 0 0 .6rem; }
     .note { margin: 1.2rem 0; }
     .note p { margin: .3rem 0 0; }
-    .row { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .kf-row { display: flex; flex-wrap: wrap; gap: .6rem; }
   `
 })
 export class AccountDeletedPage {
