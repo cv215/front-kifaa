@@ -10,6 +10,8 @@ import { IconComponent } from '../../shared/icon';
 import { statusTone } from './admin-ui';
 
 interface ReconPayment { reference: string; status: string; amount: number; provider: string; createdAt: string; purpose?: string; userId?: number; failureReason?: string | null }
+interface Candidate { reference: string; userId: number; purpose: string; status: string; createdAt: string }
+interface Unmatched { id: string; reference: string | null; amount: number; phone: string | null; type: string | null; createdAt: string | null; candidates: Candidate[] }
 interface Recon { ledgerGlobalImbalance: number; paymentsPendingOrUnknown: ReconPayment[]; paymentsRecentlyFailed?: ReconPayment[]; }
 
 @Component({
@@ -56,6 +58,43 @@ interface Recon { ledgerGlobalImbalance: number; paymentsPendingOrUnknown: Recon
           </div>
         </section>
       }
+      @if (canReverify) {
+        <section class="panel mt-3">
+          <header class="panel-head"><div><h3>{{ 'admin.recon.unmatchedTitle' | t }}</h3><p>{{ 'admin.recon.unmatchedSub' | t }}</p></div></header>
+          @if (unmatched(); as list) {
+            <div class="table-wrap">
+              <table class="adm-table">
+                <thead><tr><th>{{ 'admin.recon.saspayTx' | t }}</th><th class="num">{{ 'common.amount' | t }}</th><th>{{ 'admin.recon.payer' | t }}</th><th>{{ 'common.date' | t }}</th><th>{{ 'admin.recon.attachTo' | t }}</th></tr></thead>
+                <tbody>
+                  @for (u of list; track u.id) {
+                    <tr><td><span class="ref">{{ u.reference || u.id }}</span><div class="muted small">{{ u.id }}</div></td>
+                      <td class="num strong">{{ u.amount | fcfa }}</td><td class="muted">{{ u.phone || '—' }}</td>
+                      <td class="muted nowrap">{{ u.createdAt ? (u.createdAt | dt) : '—' }}</td>
+                      <td>
+                        @if (attached()[u.id]; as done) { <span class="pill" data-tone="green">{{ 'admin.recon.credited' | t }} · {{ done }}</span> }
+                        @else if (u.candidates.length) {
+                          <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <select class="form-select form-select-sm w-auto" #sel>
+                              @for (c of u.candidates; track c.reference) { <option [value]="c.reference">{{ c.reference }} · #{{ c.userId }} · {{ 'payment.status.' + c.status | t }} · {{ c.createdAt | dt }}</option> }
+                            </select>
+                            <button type="button" class="btn btn-sm btn-primary nowrap" [disabled]="busy() === u.id" (click)="attach(sel.value, u.id)">
+                              @if (busy() === u.id) { <span class="spinner-border spinner-border-sm me-1"></span> }{{ 'admin.recon.attach' | t }}</button>
+                          </div>
+                        } @else { <span class="muted small">{{ 'admin.recon.noCandidate' | t }}</span> }
+                      </td></tr>
+                  } @empty { <tr><td colspan="5"><div class="empty-state"><kf-icon name="check" [size]="22" />{{ 'admin.recon.allMatched' | t }}</div></td></tr> }
+                </tbody>
+              </table>
+            </div>
+          } @else { <div class="empty-state">{{ 'admin.loading' | t }}</div> }
+          <form class="manual" (submit)="$event.preventDefault(); attach(mRef.value.trim(), mId.value.trim())">
+            <strong>{{ 'admin.recon.manual' | t }}</strong>
+            <input #mRef class="form-control form-control-sm" [placeholder]="'admin.recon.paymentRef' | t" required maxlength="40" />
+            <input #mId class="form-control form-control-sm" [placeholder]="'admin.recon.saspayId' | t" required maxlength="64" />
+            <button class="btn btn-sm btn-outline-primary nowrap" [disabled]="!!busy()">{{ 'admin.recon.attach' | t }}</button>
+          </form>
+        </section>
+      }
       <ng-template #rv let-p>
         @if (results()[p.reference]; as res) {
           <span class="pill" [attr.data-tone]="statusTone(res)">{{ 'payment.status.' + res | t }}</span>
@@ -78,6 +117,9 @@ interface Recon { ledgerGlobalImbalance: number; paymentsPendingOrUnknown: Recon
     .status-band strong { color: var(--ink-900); font-size: 1rem; }
     .status-band span { color: var(--ink-600); font-size: .84rem; }
     .sb-num { display: flex; flex-direction: column; align-items: flex-end; }
+    .manual { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; padding: 1rem 1.2rem; border-top: 1px solid var(--line); }
+    .manual input { max-width: 260px; }
+    .small { font-size: .74rem; }
     .sb-num strong { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; line-height: 1; }
   `
 })
@@ -93,9 +135,33 @@ export class AdminReconciliationPage {
   /** Revérification chez le prestataire : réservée au Super Admin et aux administrateurs (contrôle aussi côté serveur). */
   readonly canReverify = this.roles.includes('SUPER_ADMIN') || this.roles.includes('ADMIN');
 
+  readonly unmatched = signal<Unmatched[] | null>(null);
+  readonly attached = signal<Record<string, string>>({});
+
   constructor() {
     this.http.get<Recon>(`${environment.apiBase}/admin/reconciliation`)
       .subscribe({ next: v => this.r.set(v), error: e => this.error.set(errorMessage(e, this.i18n)) });
+    if (this.canReverify) {
+      this.http.get<Unmatched[]>(`${environment.apiBase}/admin/reconciliation/saspay-unmatched`)
+        .subscribe({ next: v => this.unmatched.set(v), error: e => { this.unmatched.set([]); this.error.set(errorMessage(e, this.i18n)); } });
+    }
+  }
+
+  /** Rattache une transaction SasPay réussie à un paiement KIFAA : le serveur la relit chez SasPay avant de créditer. */
+  attach(reference: string, saspayTransactionId: string): void {
+    if (!reference || !saspayTransactionId) { return; }
+    this.busy.set(saspayTransactionId);
+    this.error.set(null);
+    this.http.post<{ reference: string; status: string }>(
+      `${environment.apiBase}/admin/reconciliation/payments/${encodeURIComponent(reference)}/attach`, { saspayTransactionId })
+      .subscribe({
+        next: v => {
+          this.busy.set(null);
+          this.attached.update(m => ({ ...m, [saspayTransactionId]: v.reference }));
+          this.results.update(m => ({ ...m, [v.reference]: v.status }));
+        },
+        error: e => { this.busy.set(null); this.error.set(errorMessage(e, this.i18n)); }
+      });
   }
 
   reverify(reference: string): void {
