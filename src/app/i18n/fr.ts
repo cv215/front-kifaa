@@ -943,6 +943,7 @@ export const FR = {
     operation: 'Opération', fixed: 'Fixe (FCFA)', noFeeRules: 'Aucune règle : dépôts et retraits indisponibles tant qu’une règle n’est pas validée.', newFeeRule: 'Nouvelle règle de frais',
     draftCreated: 'Brouillon créé. Demandez son activation.', requestSent: 'Demande envoyée : elle doit être approuvée par une autre personne.',
     change: 'Changement', requestedBy: 'Demandé par', you: 'vous', comment: 'Commentaire', waitingSecond: 'En attente d’une seconde personne',
+    recon: { reverify: 'Revérifier chez SasPay', failedTitle: 'Paiements échoués (7 derniers jours)', failedSub: 'Si l’argent est finalement arrivé chez le prestataire, la revérification crédite le compte automatiquement.', reason: 'Motif' },
     noBlindRetry: 'Un paiement au résultat incertain n’est jamais relancé automatiquement : vérifiez auprès du prestataire.', provider: 'Prestataire',
     auditImmutable: 'Journal en ajout seul : aucune entrée ne peut être modifiée ni supprimée.', actor: 'Acteur', action: 'Action', entity: 'Objet', details: 'Détails',
     loading: 'Chargement…', copy: 'Copier', copied: 'Copié ✓', verified: 'Vérifié', resultCount: '{n} résultat(s)', pageOf: 'Page {p} sur {n}', all: 'Tous',

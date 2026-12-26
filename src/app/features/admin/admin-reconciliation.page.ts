@@ -1,4 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { SessionService } from '../../core/session.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { I18nService } from '../../core/i18n.service';
@@ -7,11 +9,12 @@ import { DateTimePipe, FcfaPipe, TranslatePipe } from '../../shared/pipes';
 import { IconComponent } from '../../shared/icon';
 import { statusTone } from './admin-ui';
 
-interface Recon { ledgerGlobalImbalance: number; paymentsPendingOrUnknown: { reference: string; status: string; amount: number; provider: string; createdAt: string }[]; }
+interface ReconPayment { reference: string; status: string; amount: number; provider: string; createdAt: string; purpose?: string; userId?: number; failureReason?: string | null }
+interface Recon { ledgerGlobalImbalance: number; paymentsPendingOrUnknown: ReconPayment[]; paymentsRecentlyFailed?: ReconPayment[]; }
 
 @Component({
   selector: 'kf-admin-reconciliation',
-  imports: [TranslatePipe, FcfaPipe, DateTimePipe, IconComponent],
+  imports: [TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, NgTemplateOutlet],
   template: `
     @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @if (r(); as r) {
@@ -25,16 +28,44 @@ interface Recon { ledgerGlobalImbalance: number; paymentsPendingOrUnknown: { ref
         <header class="panel-head"><div><h3>{{ 'admin.toReconcile' | t }}</h3><p>{{ 'admin.noBlindRetry' | t }}</p></div></header>
         <div class="table-wrap">
           <table class="adm-table">
-            <thead><tr><th>{{ 'tx.reference' | t }}</th><th>{{ 'admin.provider' | t }}</th><th class="num">{{ 'common.amount' | t }}</th><th>{{ 'common.status' | t }}</th><th>{{ 'common.date' | t }}</th></tr></thead>
+            <thead><tr><th>{{ 'tx.reference' | t }}</th><th>{{ 'admin.provider' | t }}</th><th class="num">{{ 'common.amount' | t }}</th><th>{{ 'common.status' | t }}</th><th>{{ 'common.date' | t }}</th>@if (canReverify) { <th></th> }</tr></thead>
             <tbody>
               @for (p of r.paymentsPendingOrUnknown; track p.reference) {
                 <tr><td><span class="ref">{{ p.reference }}</span></td><td>{{ p.provider }}</td><td class="num strong">{{ p.amount | fcfa }}</td>
-                  <td><span class="pill" [attr.data-tone]="statusTone(p.status)">{{ 'payment.status.' + p.status | t }}</span></td><td class="muted nowrap">{{ p.createdAt | dt }}</td></tr>
-              } @empty { <tr><td colspan="5"><div class="empty-state"><kf-icon name="check" [size]="22" />{{ 'admin.nothingToReconcile' | t }}</div></td></tr> }
+                  <td><span class="pill" [attr.data-tone]="statusTone(p.status)">{{ 'payment.status.' + p.status | t }}</span></td><td class="muted nowrap">{{ p.createdAt | dt }}</td>
+                  @if (canReverify) { <td><ng-container *ngTemplateOutlet="rv; context: { $implicit: p }" /></td> }</tr>
+              } @empty { <tr><td colspan="6"><div class="empty-state"><kf-icon name="check" [size]="22" />{{ 'admin.nothingToReconcile' | t }}</div></td></tr> }
             </tbody>
           </table>
         </div>
       </section>
+      @if (r.paymentsRecentlyFailed?.length) {
+        <section class="panel mt-3">
+          <header class="panel-head"><div><h3>{{ 'admin.recon.failedTitle' | t }}</h3><p>{{ 'admin.recon.failedSub' | t }}</p></div></header>
+          <div class="table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>{{ 'tx.reference' | t }}</th><th class="num">{{ 'common.amount' | t }}</th><th>{{ 'admin.recon.reason' | t }}</th><th>{{ 'common.date' | t }}</th>@if (canReverify) { <th></th> }</tr></thead>
+              <tbody>
+                @for (p of r.paymentsRecentlyFailed; track p.reference) {
+                  <tr><td><span class="ref">{{ p.reference }}</span></td><td class="num strong">{{ p.amount | fcfa }}</td>
+                    <td class="muted">{{ p.failureReason || '—' }}</td><td class="muted nowrap">{{ p.createdAt | dt }}</td>
+                    @if (canReverify) { <td><ng-container *ngTemplateOutlet="rv; context: { $implicit: p }" /></td> }</tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+      <ng-template #rv let-p>
+        @if (results()[p.reference]; as res) {
+          <span class="pill" [attr.data-tone]="statusTone(res)">{{ 'payment.status.' + res | t }}</span>
+        } @else {
+          <button type="button" class="btn btn-sm btn-outline-primary nowrap" [disabled]="busy() === p.reference" (click)="reverify(p.reference)">
+            @if (busy() === p.reference) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            {{ 'admin.recon.reverify' | t }}
+          </button>
+        }
+      </ng-template>
     } @else if (!error()) { <section class="panel"><div class="empty-state">{{ 'admin.loading' | t }}</div></section> }
   `,
   styles: `
@@ -54,10 +85,26 @@ export class AdminReconciliationPage {
   readonly statusTone = statusTone;
   readonly r = signal<Recon | null>(null);
   readonly error = signal<string | null>(null);
+  readonly busy = signal<string | null>(null);
+  readonly results = signal<Record<string, string>>({});
+  private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18nService);
+  private readonly roles = inject(SessionService).user()?.roles ?? [];
+  /** Revérification chez le prestataire : réservée au Super Admin et aux administrateurs (contrôle aussi côté serveur). */
+  readonly canReverify = this.roles.includes('SUPER_ADMIN') || this.roles.includes('ADMIN');
 
   constructor() {
-    const i18n = inject(I18nService);
-    inject(HttpClient).get<Recon>(`${environment.apiBase}/admin/reconciliation`)
-      .subscribe({ next: v => this.r.set(v), error: e => this.error.set(errorMessage(e, i18n)) });
+    this.http.get<Recon>(`${environment.apiBase}/admin/reconciliation`)
+      .subscribe({ next: v => this.r.set(v), error: e => this.error.set(errorMessage(e, this.i18n)) });
+  }
+
+  reverify(reference: string): void {
+    this.busy.set(reference);
+    this.error.set(null);
+    this.http.post<{ status: string }>(`${environment.apiBase}/admin/reconciliation/payments/${encodeURIComponent(reference)}/reverify`, {})
+      .subscribe({
+        next: v => { this.busy.set(null); this.results.update(m => ({ ...m, [reference]: v.status })); },
+        error: e => { this.busy.set(null); this.error.set(errorMessage(e, this.i18n)); }
+      });
   }
 }

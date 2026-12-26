@@ -945,6 +945,7 @@ export const EN = {
     operation: 'Operation', fixed: 'Fixed (FCFA)', noFeeRules: 'No rule: deposits and withdrawals are unavailable until a rule is validated.', newFeeRule: 'New fee rule',
     draftCreated: 'Draft created. Request its activation.', requestSent: 'Request sent: it must be approved by another person.',
     change: 'Change', requestedBy: 'Requested by', you: 'you', comment: 'Comment', waitingSecond: 'Waiting for a second person',
+    recon: { reverify: 'Re-check with SasPay', failedTitle: 'Failed payments (last 7 days)', failedSub: 'If the money finally reached the provider, re-checking credits the account automatically.', reason: 'Reason' },
     noBlindRetry: 'A payment with an uncertain result is never retried automatically: check with the provider.', provider: 'Provider',
     auditImmutable: 'Append-only log: no entry can be modified or deleted.', actor: 'Actor', action: 'Action', entity: 'Object', details: 'Details',
     loading: 'Loading…', copy: 'Copy', copied: 'Copied ✓', verified: 'Verified', resultCount: '{n} result(s)', pageOf: 'Page {p} of {n}', all: 'All',
