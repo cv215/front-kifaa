@@ -8,7 +8,7 @@ import { TERMINAL_STATUSES, UserDataService, actionKey, statusTone } from '../..
 import { HistoryLine, Page } from '../../core/models';
 import { TranslatePipe } from '../../shared/pipes';
 import { IconComponent } from '../../shared/icon';
-import { ActivityChart, MonthPoint } from './activity-chart';
+import { ActivityChart, ActivityPeriod, MonthPoint, PERIODS } from './activity-chart';
 import { AvatarComponent } from '../../shared/avatar';
 import { BusinessDashboard } from './business-dashboard';
 
@@ -30,7 +30,8 @@ export class DashboardPage {
 
   readonly user = this.session.user;
   readonly balances = this.data.balances;
-  readonly months = signal(6);
+  readonly period = signal<ActivityPeriod>('6m');
+  readonly periods = PERIODS;
   readonly history = signal<HistoryLine[]>([]);
   readonly historyLoading = signal(true);
 
@@ -75,21 +76,33 @@ export class DashboardPage {
     return out.slice(0, 5);
   });
 
-  /** Entrées / sorties mensuelles du solde disponible, sur la période choisie. */
+  /** Entrées / sorties du solde disponible sur la période choisie : par jour (7 ou 30 jours) ou par mois (3, 6 ou 12 mois). */
   readonly series = computed<MonthPoint[]>(() => {
-    const n = this.months();
+    const period = this.period();
     const now = new Date();
     const locale = this.i18n.lang() === 'fr' ? 'fr-FR' : 'en-GB';
-    const short = new Intl.DateTimeFormat(locale, { month: 'short' });
     const buckets: (MonthPoint & { key: string })[] = [];
-    for (let k = n - 1; k >= 0; k--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - k, 1);
-      buckets.push({ key: monthKey(d), label: capitalize(short.format(d).replace('.', '')), inflow: 0, outflow: 0 });
+    const daily = period === '7d' || period === '30d';
+    if (daily) {
+      const days = period === '7d' ? 7 : 30;
+      const fmt = new Intl.DateTimeFormat(locale, period === '7d' ? { weekday: 'short', day: 'numeric' } : { day: 'numeric', month: 'short' });
+      for (let k = days - 1; k >= 0; k--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k);
+        buckets.push({ key: dayKey(d), label: capitalize(fmt.format(d).replace('.', '')), inflow: 0, outflow: 0 });
+      }
+    } else {
+      const n = monthsOf(period);
+      const short = new Intl.DateTimeFormat(locale, { month: 'short' });
+      for (let k = n - 1; k >= 0; k--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - k, 1);
+        buckets.push({ key: monthKey(d), label: capitalize(short.format(d).replace('.', '')), inflow: 0, outflow: 0 });
+      }
     }
     const byKey = new Map(buckets.map(b => [b.key, b]));
     for (const h of this.history()) {
       if (h.account !== 'USER_AVAILABLE') { continue; }
-      const b = byKey.get(monthKey(new Date(h.createdAt)));
+      const at = new Date(h.createdAt);
+      const b = byKey.get(daily ? dayKey(at) : monthKey(at));
       if (!b) { continue; }
       if (h.direction === 'CREDIT') { b.inflow += h.amount; } else { b.outflow += h.amount; }
     }
@@ -104,11 +117,11 @@ export class DashboardPage {
   });
 
   constructor() {
-    effect(() => this.loadHistory(this.months()));
+    effect(() => this.loadHistory(this.period()));
   }
 
-  setMonths(v: string): void {
-    this.months.set(Number(v));
+  setPeriod(v: ActivityPeriod): void {
+    this.period.set(v);
   }
 
   readonly tone = statusTone;
@@ -123,16 +136,19 @@ export class DashboardPage {
   }
 
   /** Historique paginé (100 lignes par page) jusqu'au début de la période, 10 pages au plus. */
-  private loadHistory(months: number): void {
+  private loadHistory(period: ActivityPeriod): void {
     const now = new Date();
-    const from = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
+    const from = period === '7d' ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
+      : period === '30d' ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29)
+      : new Date(now.getFullYear(), now.getMonth() - (monthsOf(period) - 1), 1);
     const acc: HistoryLine[] = [];
     this.historyLoading.set(true);
     const next = (page: number) => {
       this.http.get<Page<HistoryLine>>(`${environment.apiBase}/wallet/history?page=${page}&size=100`).subscribe({
         next: p => {
-          acc.push(...p.content);
-          const oldest = p.content[p.content.length - 1];
+          const rows = p?.content ?? [];
+          acc.push(...rows);
+          const oldest = rows[rows.length - 1];
           const more = page + 1 < p.totalPages && page < 9 && oldest && new Date(oldest.createdAt) >= from;
           if (more) { next(page + 1); } else { this.history.set(acc); this.historyLoading.set(false); }
         },
@@ -154,3 +170,5 @@ const ACTION_LOOK: Record<string, { icon: string; tone: 'amber' | 'blue' | 'gree
 
 function capitalize(s: string): string { return s.charAt(0).toUpperCase() + s.slice(1); }
 function monthKey(d: Date): string { return `${d.getFullYear()}-${d.getMonth()}`; }
+function dayKey(d: Date): string { return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+function monthsOf(p: ActivityPeriod): number { return p === '3m' ? 3 : p === '12m' ? 12 : 6; }

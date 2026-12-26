@@ -7,7 +7,7 @@ import { TxSummary } from '../../core/models';
 import { TranslatePipe } from '../../shared/pipes';
 import { IconComponent } from '../../shared/icon';
 import { AvatarComponent } from '../../shared/avatar';
-import { ActivityChart, MonthPoint } from './activity-chart';
+import { ActivityChart, ActivityPeriod, MonthPoint, PERIODS } from './activity-chart';
 
 export interface BizAttention { key: string; link: string; fragment?: string; subKey?: string; sub?: string; icon: string; tone: 'amber' | 'blue' | 'green'; }
 
@@ -40,9 +40,10 @@ export class BusinessDashboard {
 
   readonly series = input.required<MonthPoint[]>();
   readonly historyLoading = input(false);
-  readonly months = input(6);
+  readonly period = input<ActivityPeriod>('6m');
+  readonly periods = PERIODS;
   readonly attention = input<BizAttention[]>([]);
-  readonly monthsChange = output<number>();
+  readonly periodChange = output<ActivityPeriod>();
 
   readonly user = this.session.user;
   readonly balances = this.data.balances;

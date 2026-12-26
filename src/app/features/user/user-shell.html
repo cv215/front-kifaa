@@ -96,7 +96,7 @@
           <button type="button" class="icon-btn" (click)="toggle('notif', $event)" [attr.aria-expanded]="menu() === 'notif'"
                   [attr.aria-label]="'shell.notifications' | t">
             <kf-icon name="bell" [size]="19" />
-            @if (bellCount() > 0) { <span class="dot-count">{{ bellCount() }}</span> }
+            @if (bellCount() > 0) { <span class="dot-count">{{ bellCount() > 99 ? "99+" : bellCount() }}</span> }
           </button>
           @if (menu() === 'notif') {
             <div class="dropdown" (click)="$event.stopPropagation()">

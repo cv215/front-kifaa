@@ -8,11 +8,12 @@ import { IconComponent } from '../../shared/icon';
 import { DateTimePipe, FcfaPipe, TranslatePipe } from '../../shared/pipes';
 import { statusTone } from './admin-ui';
 import { DeliveryProofsComponent } from '../user/delivery-proofs';
+import { DeliveryArrivalComponent } from '../user/delivery-arrival';
 
 /** Toutes les transactions, des plus récentes aux plus anciennes (lecture seule). Le filtre de statut porte sur la page affichée. */
 @Component({
   selector: 'kf-admin-transactions',
-  imports: [TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, DeliveryProofsComponent],
+  imports: [TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, DeliveryProofsComponent, DeliveryArrivalComponent],
   template: `
     @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     <section class="panel">
@@ -38,7 +39,7 @@ import { DeliveryProofsComponent } from '../user/delivery-proofs';
                 <td><button type="button" class="btn btn-outline-primary btn-sm pr" (click)="toggle(t.id)" [attr.aria-expanded]="open() === t.id">
                   <kf-icon name="image" [size]="15" />{{ (open() === t.id ? 'admin.hideProofs' : 'admin.showProofs') | t }}</button></td></tr>
               @if (open() === t.id) {
-                <tr class="proof-row"><td colspan="6"><kf-delivery-proofs [txId]="t.id" /></td></tr>
+                <tr class="proof-row"><td colspan="6"><kf-delivery-arrival [txId]="t.id" [staff]="true" /><kf-delivery-proofs [txId]="t.id" /></td></tr>
               }
             } @empty {
               <tr><td colspan="6"><div class="empty-state"><kf-icon name="receipt" [size]="22" />{{ page() ? ('admin.dash.noTx' | t) : ('admin.loading' | t) }}</div></td></tr>

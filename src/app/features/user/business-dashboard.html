@@ -147,10 +147,10 @@
   <section class="row-2">
     <article class="panel">
       <header class="panel-head">
-        <div><h3>{{ 'biz.flow.title' | t }}</h3><p>{{ 'biz.flow.sub' | t: { n: months() } }}</p></div>
+        <div><h3>{{ 'biz.flow.title' | t }}</h3><p>{{ ('biz.flow.subP.' + period()) | t }}</p></div>
         <div class="seg" role="group" [attr.aria-label]="'shell.period' | t">
-          @for (m of [3, 6, 12]; track m) {
-            <button type="button" [class.on]="months() === m" [attr.aria-pressed]="months() === m" (click)="monthsChange.emit(m)">{{ 'shell.monthsShort' | t: { n: m } }}</button>
+          @for (p of periods; track p) {
+            <button type="button" [class.on]="period() === p" [attr.aria-pressed]="period() === p" (click)="periodChange.emit(p)">{{ ('shell.periodShort.' + p) | t }}</button>
           }
         </div>
       </header>

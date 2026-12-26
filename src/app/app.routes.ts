@@ -66,6 +66,8 @@ export const routes: Routes = [
     children: [
       { path: '', data: { title: 'admin.nav.dashboard', hideHead: true },
         loadComponent: () => import('./features/admin/admin-dashboard.page').then(m => m.AdminDashboardPage) },
+      { path: 'health', canActivate: [permGuard], data: { roles: ['SUPER_ADMIN', 'ADMIN'], title: 'admin.nav.health', subtitle: 'admin.sub.health' },
+        loadComponent: () => import('./features/admin/admin-health.page').then(m => m.AdminHealthPage) },
       { path: 'analytics', canActivate: [permGuard], data: { perms: ['DASHBOARD_ADMIN'], title: 'admin.nav.analytics', subtitle: 'admin.sub.analytics' },
         loadComponent: () => import('./features/admin/admin-analytics.page').then(m => m.AdminAnalyticsPage) },
       { path: 'users', canActivate: [permGuard], data: { perms: ['USER_READ'], title: 'admin.nav.users', subtitle: 'admin.sub.users' },

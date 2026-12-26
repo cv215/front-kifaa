@@ -4,6 +4,10 @@ import { TranslatePipe } from '../../shared/pipes';
 
 export interface MonthPoint { label: string; inflow: number; outflow: number; }
 
+/** Périodes du graphique : 7 et 30 jours (un point par jour), 3, 6 et 12 mois (un point par mois). */
+export type ActivityPeriod = '7d' | '30d' | '3m' | '6m' | '12m';
+export const PERIODS: ActivityPeriod[] = ['7d', '30d', '3m', '6m', '12m'];
+
 const W = 1000;
 const H = 300;
 
@@ -59,14 +63,16 @@ const H = 300;
       </div>
 
       <div class="x-axis" aria-hidden="true">
-        @for (p of points(); track $index) { <span [style.left.%]="xPct($index)">{{ p.label }}</span> }
+        @for (p of points(); track $index) {
+          @if (showLabel($index)) { <span [style.left.%]="xPct($index)">{{ p.label }}</span> }
+        }
       </div>
     </div>
 
     <details class="data-table">
       <summary>{{ 'shell.chart.table' | t }}</summary>
       <table>
-        <thead><tr><th>{{ 'shell.chart.month' | t }}</th><th>{{ 'shell.chart.in' | t }}</th><th>{{ 'shell.chart.out' | t }}</th></tr></thead>
+        <thead><tr><th>{{ 'shell.chart.period' | t }}</th><th>{{ 'shell.chart.in' | t }}</th><th>{{ 'shell.chart.out' | t }}</th></tr></thead>
         <tbody>
           @for (p of points(); track $index) { <tr><td>{{ p.label }}</td><td>{{ fmt(p.inflow) }}</td><td>{{ fmt(p.outflow) }}</td></tr> }
         </tbody>
@@ -101,7 +107,7 @@ const H = 300;
     .tkey { display: inline-block; width: 12px; border-top: 2.5px solid var(--series-in); }
     .tkey.out { border-top: 2px dashed #a9b8d6; }
     .x-axis { grid-column: 2; position: relative; height: 28px; }
-    .x-axis span { position: absolute; top: 10px; transform: translateX(-50%); font-size: .74rem; color: var(--ink-faint); text-transform: capitalize; }
+    .x-axis span { position: absolute; top: 10px; white-space: nowrap; transform: translateX(-50%); font-size: .74rem; color: var(--ink-faint); text-transform: capitalize; }
     .x-axis span:first-child { transform: none; }
     .x-axis span:last-child { transform: translateX(-100%); }
     .data-table { margin-top: .6rem; font-size: .85rem; }
@@ -143,8 +149,15 @@ export class ActivityChart {
     const pts = this.points();
     const tin = pts.reduce((s, p) => s + p.inflow, 0);
     const tout = pts.reduce((s, p) => s + p.outflow, 0);
-    return this.i18n.t('shell.chart.aria', { months: pts.length, inflow: this.fmt(tin), outflow: this.fmt(tout) });
+    return this.i18n.t('shell.chart.aria', { n: pts.length, inflow: this.fmt(tin), outflow: this.fmt(tout) });
   });
+
+  /** Au-delà de 12 points (30 jours), une étiquette sur plusieurs pour qu'elles ne se chevauchent pas. */
+  showLabel(i: number): boolean {
+    const n = this.points().length;
+    const step = Math.ceil(n / 8);
+    return n <= 12 || i === n - 1 || (i % step === 0 && n - 1 - i >= step / 2);
+  }
 
   xPct(i: number): number {
     const n = this.points().length;

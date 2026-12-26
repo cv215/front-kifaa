@@ -103,7 +103,7 @@ function render(page) {
     const href = site + '/' + page.path;
     extra.push(`<link rel="canonical" href="${esc(href)}">`,
       `<meta property="og:url" content="${esc(href)}">`,
-      `<meta property="og:image" content="${esc(site)}/icons/icon-512.png">`);
+      `<meta property="og:image" content="${esc(site)}/icons/icon-512.png?v=2">`);
     if (page.path === '') { extra.push(`<script type="application/ld+json">${orgLd}</script>`); }
   }
   extra.push(`<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(desc)}">`);

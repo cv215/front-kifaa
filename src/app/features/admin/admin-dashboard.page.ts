@@ -1,3 +1,4 @@
+import { HealthService } from '../../core/health.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -38,6 +39,7 @@ export class AdminDashboardPage {
   private readonly i18n = inject(I18nService);
   readonly session = inject(SessionService);
   readonly data = inject(AdminDataService);
+  readonly health = inject(HealthService);
 
   readonly canDashboard = this.session.hasPermission('DASHBOARD_ADMIN');
   readonly canTx = this.session.hasPermission('TX_READ_ALL');

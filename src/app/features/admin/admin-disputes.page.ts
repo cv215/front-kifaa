@@ -17,9 +17,10 @@ interface DisputeRow { dispute: DisputeView; transactionId: number; transactionR
  */
 import { TxMessagesComponent } from '../user/tx-messages';
 import { DeliveryProofsComponent } from '../user/delivery-proofs';
+import { DeliveryArrivalComponent } from '../user/delivery-arrival';
 @Component({
   selector: 'kf-admin-disputes',
-  imports: [FormsModule, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, TxMessagesComponent, DeliveryProofsComponent],
+  imports: [FormsModule, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, TxMessagesComponent, DeliveryProofsComponent, DeliveryArrivalComponent],
   template: `
     @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @for (r of page()?.content ?? []; track r.dispute.id) {
@@ -67,7 +68,7 @@ import { DeliveryProofsComponent } from '../user/delivery-proofs';
             <button class="btn btn-dark" (click)="edit(r)"><kf-icon name="scale" [size]="16" />{{ 'admin.decide' | t }}</button></div>
         }
         @if (proofsOpen() === r.transactionId) {
-          <div class="chat-wrap"><kf-delivery-proofs [txId]="r.transactionId" /></div>
+          <div class="chat-wrap"><kf-delivery-arrival [txId]="r.transactionId" [staff]="true" /><kf-delivery-proofs [txId]="r.transactionId" /></div>
         }
         @if (chatOpen() === r.transactionId) {
           <div class="chat-wrap"><kf-tx-messages [txId]="r.transactionId" [readOnly]="true" [counterpartyName]="r.transactionReference" /></div>

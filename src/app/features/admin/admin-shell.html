@@ -53,6 +53,13 @@
       </nav>
 
       <div class="top-actions">
+        @if (health.allowed()) {
+          <a class="sys" routerLink="/admin/health" [attr.data-level]="health.level()"
+             [attr.title]="('admin.health.pill.' + health.level()) | t">
+            <span class="pulse" aria-hidden="true"></span>
+            <span class="health-lbl">{{ ('admin.health.pill.' + health.level()) | t }}</span>
+          </a>
+        }
         @if (data.dashboard(); as d) {
           <a class="health" [class.bad]="!balanced()" [routerLink]="session.hasPermission('FINANCE_READ') ? '/admin/reconciliation' : null"
              [attr.title]="(balanced() ? 'admin.balanced' : 'admin.imbalance') | t: { v: d.ledgerGlobalImbalance }">
@@ -111,6 +118,22 @@
       </div>
     </header>
 
+    @if (health.allowed() && (health.unreachable() || health.openCount() > 0)) {
+      <div class="sys-banner" role="alert" [attr.data-level]="health.unreachable() ? 'DOWN' : health.level()">
+        <i class="bi" [class.bi-wifi-off]="health.unreachable()" [class.bi-exclamation-octagon-fill]="!health.unreachable()"></i>
+        <div class="sys-text">
+          @if (health.unreachable()) {
+            <strong>{{ 'admin.health.banner.unreachable' | t }}</strong>
+            <span>{{ 'admin.health.banner.unreachableSub' | t }}</span>
+          } @else {
+            @for (i of health.summary()?.openIncidents ?? []; track i.component) {
+              <span class="sys-line"><strong>{{ i.title }}</strong>@if (i.detail) { — {{ i.detail }} }</span>
+            }
+          }
+        </div>
+        <a class="btn btn-sm btn-light" routerLink="/admin/health">{{ 'admin.health.banner.see' | t }}</a>
+      </div>
+    }
     <main class="content">
       @if (!hideHead()) {
         <header class="page-head">

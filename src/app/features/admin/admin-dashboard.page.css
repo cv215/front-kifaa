@@ -213,3 +213,19 @@
   .welcome, .kpi, .row-2 > .panel, .bar, .phase-bar span, .donut-seg, .kpi.skeleton, .spin { animation: none !important; }
   .kpi, .q-item { transition: none; }
 }
+
+/* ===== Santé de l'application ===== */
+.sys-card { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.4rem; padding: .95rem 1.2rem; border-radius: 16px; text-decoration: none;
+  color: var(--ink-900); background: var(--surface); border: 1px solid var(--line); border-left: 5px solid #198754;
+  box-shadow: 0 1px 2px rgba(11,31,66,.05), 0 8px 24px rgba(11,31,66,.07); transition: transform .15s ease, box-shadow .15s ease; }
+.sys-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(11,31,66,.06), 0 14px 30px rgba(11,31,66,.12); }
+.sys-card[data-level="DEGRADED"] { border-left-color: #ffc107; }
+.sys-card[data-level="DOWN"] { border-left-color: #dc3545; background: linear-gradient(90deg, rgba(220,53,69,.08), var(--surface) 60%); }
+.sys-ico { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 1.3rem; flex: none; background: #d1e7dd; color: #146c43; }
+.sys-card[data-level="DEGRADED"] .sys-ico { background: #fff3cd; color: #8a6100; }
+.sys-card[data-level="DOWN"] .sys-ico { background: #f8d7da; color: #b02a37; }
+.sys-card[data-level="UNKNOWN"] .sys-ico { background: var(--bg); color: var(--ink-500); }
+.sys-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.sys-body small { color: var(--ink-500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sys-go { flex: none; font-size: .85rem; font-weight: 600; color: var(--brand); }
+@media (max-width: 575px) { .sys-go { display: none; } .sys-body small { white-space: normal; } }

@@ -1,5 +1,5 @@
 import { Logo } from '../../shared/logo';
-import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter, interval, map } from 'rxjs';
@@ -7,6 +7,7 @@ import { SessionService } from '../../core/session.service';
 import { I18nService, Lang } from '../../core/i18n.service';
 import { AdminDataService } from '../../core/admin-data.service';
 import { ChatService } from '../../core/chat.service';
+import { HealthService } from '../../core/health.service';
 import { IconComponent } from '../../shared/icon';
 import { BackButtonComponent } from '../../shared/back-button';
 import { TranslatePipe } from '../../shared/pipes';
@@ -32,6 +33,7 @@ export class AdminShell {
   readonly i18n = inject(I18nService);
   readonly data = inject(AdminDataService);
   readonly chat = inject(ChatService);
+  readonly health = inject(HealthService);
 
   readonly user = this.session.user;
   readonly sidebarOpen = signal(false);
@@ -71,7 +73,8 @@ export class AdminShell {
   readonly groups: NavGroup[] = [
     { key: 'overview', items: [
       { key: 'dashboard', icon: 'grid', link: '/admin', exact: true, allowed: () => this.can('DASHBOARD_ADMIN') || this.session.isStaff() },
-      { key: 'analytics', icon: 'barChart', link: '/admin/analytics', allowed: () => this.can('DASHBOARD_ADMIN') }
+      { key: 'analytics', icon: 'barChart', link: '/admin/analytics', allowed: () => this.can('DASHBOARD_ADMIN') },
+      { key: 'health', icon: 'activity', link: '/admin/health', allowed: () => this.health.allowed(), badge: () => this.health.openCount(), tone: 'red' }
     ] },
     { key: 'operations', items: [
       { key: 'transactions', icon: 'receipt', link: '/admin/transactions', allowed: () => this.can('TX_READ_ALL') },
@@ -107,6 +110,8 @@ export class AdminShell {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => this.data.refresh());
     this.data.refresh();
     this.chat.refreshUnread();
+    this.health.start();
+    inject(DestroyRef).onDestroy(() => this.health.stop());
     interval(15000).pipe(takeUntilDestroyed()).subscribe(() => { if (!document.hidden) { this.chat.refreshUnread(); } });
   }
 

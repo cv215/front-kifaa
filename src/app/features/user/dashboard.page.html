@@ -1,6 +1,6 @@
 @if (isBusiness()) {
-  <kf-business-dashboard [series]="series()" [historyLoading]="historyLoading()" [months]="months()" [attention]="attention()"
-                         (monthsChange)="setMonths('' + $event)" />
+  <kf-business-dashboard [series]="series()" [historyLoading]="historyLoading()" [period]="period()" [attention]="attention()"
+                         (periodChange)="setPeriod($event)" />
 } @else if (user(); as u) {
   <!-- ===== Accueil : solde + actions rapides | à votre attention ===== -->
   <section class="top-grid">
@@ -103,10 +103,10 @@
   <!-- ===== Activité ===== -->
   <section class="panel">
     <header class="panel-head">
-      <div><h3>{{ 'shell.activity' | t }}</h3><p>{{ 'shell.activitySub' | t: { n: months() } }}</p></div>
+      <div><h3>{{ 'shell.activity' | t }}</h3><p>{{ ('shell.activitySubP.' + period()) | t }}</p></div>
       <div class="seg" role="group" [attr.aria-label]="'shell.period' | t">
-        @for (m of [3, 6, 12]; track m) {
-          <button type="button" [class.on]="months() === m" [attr.aria-pressed]="months() === m" (click)="setMonths('' + m)">{{ 'shell.monthsShort' | t: { n: m } }}</button>
+        @for (p of periods; track p) {
+          <button type="button" [class.on]="period() === p" [attr.aria-pressed]="period() === p" (click)="setPeriod(p)">{{ ('shell.periodShort.' + p) | t }}</button>
         }
       </div>
     </header>

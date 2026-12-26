@@ -8,6 +8,7 @@ import { ProofKind, TxDetail } from '../../core/models';
 import { TranslatePipe } from '../../shared/pipes';
 import { IconComponent } from '../../shared/icon';
 import { DeliveryProofsComponent } from './delivery-proofs';
+import { DeliveryArrivalComponent } from './delivery-arrival';
 
 /** Au-delà, la photo est réduite sur l'appareil (bord max 2560 px) : reste lisible et s'envoie vite. */
 const MAX_DIRECT_BYTES = 4 * 1024 * 1024;
@@ -25,7 +26,7 @@ interface Step { key: string; done: boolean; current: boolean; }
  */
 @Component({
   selector: 'kf-delivery-panel',
-  imports: [FormsModule, TranslatePipe, IconComponent, DeliveryProofsComponent],
+  imports: [FormsModule, TranslatePipe, IconComponent, DeliveryProofsComponent, DeliveryArrivalComponent],
   template: `
     @let d = tx();
     <section class="card card-body delivery">
@@ -126,6 +127,8 @@ interface Step { key: string; done: boolean; current: boolean; }
             @if (lastAsk() && status() === 'SHIPPED') { <br><strong>{{ 'proof.client.asked' | t }}</strong> }</span>
         </div>
       }
+
+      <kf-delivery-arrival [txId]="d.summary.id" [status]="status()" [isSupplier]="isSupplier()" />
 
       <h3 class="gal-t"><kf-icon name="image" [size]="18" />{{ 'proof.gallery' | t }} <span class="count">{{ d.proofs.length }}</span></h3>
       <kf-delivery-proofs [txId]="d.summary.id" [proofs]="d.proofs" />

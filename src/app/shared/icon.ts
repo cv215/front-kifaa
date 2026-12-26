@@ -42,6 +42,7 @@ const BI: Record<string, string> = {
   tag: 'tag-fill',
   rocket: 'rocket-takeoff-fill',
   zap: 'lightning-charge-fill',
+  activity: 'heart-pulse-fill',
   wallet: 'wallet-fill',
   box: 'box-seam-fill',
   plane: 'airplane-fill',

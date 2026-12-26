@@ -22,6 +22,22 @@
 
 @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
 
+@if (health.allowed()) {
+  <a class="sys-card" routerLink="/admin/health" [attr.data-level]="health.level()">
+    <span class="sys-ico"><i class="bi" [class.bi-heart-pulse-fill]="health.level() === 'UP'" [class.bi-exclamation-triangle-fill]="health.level() === 'DEGRADED'"
+      [class.bi-exclamation-octagon-fill]="health.level() === 'DOWN'" [class.bi-hourglass-split]="health.level() === 'UNKNOWN' || health.level() === 'DISABLED'"></i></span>
+    <span class="sys-body">
+      <strong>{{ ('admin.health.overall.' + health.level()) | t }}</strong>
+      <small>
+        @if (health.unreachable()) { {{ 'admin.health.banner.unreachableSub' | t }} }
+        @else if (health.openCount()) { {{ health.summary()!.openIncidents[0].title }}@if (health.openCount() > 1) { (+{{ health.openCount() - 1 }}) } }
+        @else { {{ 'admin.health.dashOk' | t }} }
+      </small>
+    </span>
+    <span class="sys-go">{{ 'admin.health.banner.see' | t }} <i class="bi bi-arrow-right"></i></span>
+  </a>
+}
+
 @if (d(); as d) {
   @if (d.ledgerGlobalImbalance !== 0) {
     <div class="alert alert-error ledger-alert"><kf-icon name="alert" [size]="18" /> {{ 'admin.imbalance' | t: { v: d.ledgerGlobalImbalance } }}</div>

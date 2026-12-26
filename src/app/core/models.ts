@@ -137,7 +137,7 @@ export interface TxDetail {
 }
 
 /** Photo de preuve de livraison (reçu d’expédition, colis, arrivée, remise au client). */
-export type ProofKind = 'SHIPPING_RECEIPT' | 'PARCEL' | 'ARRIVAL' | 'WITH_CLIENT';
+export type ProofKind = 'SHIPPING_RECEIPT' | 'PARCEL' | 'ARRIVAL' | 'WITH_CLIENT' | 'ON_SITE';
 export interface ProofView {
   id: number; kind: ProofKind; note: string | null; contentType: string; sizeBytes: number; uploadedBy: string; createdAt: string;
 }
