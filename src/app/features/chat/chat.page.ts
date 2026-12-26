@@ -254,7 +254,7 @@ type Tab = 'mine' | 'support' | 'guests';
     .stamp { display: flex; justify-content: flex-end; align-items: center; gap: .2rem; font-size: .66rem; color: var(--ink-500); margin-top: .1rem; }
     .ticks { display: inline-flex; color: var(--ink-500); }
     .ticks kf-icon + kf-icon { margin-left: -9px; }
-    .ticks.read { color: #102a56; }
+    .ticks.read { color: var(--brand); }
     .composer { display: flex; gap: .5rem; align-items: flex-end; padding: .6rem .8rem; background: var(--surface); border-top: 1px solid var(--line); }
     .composer textarea { flex: 1; resize: none; max-height: 140px; border: 1px solid var(--line); border-radius: 22px; padding: .6rem 1rem; font: inherit; background: var(--bg); }
     .send { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: var(--brand); color: #fff; display: grid; place-items: center; cursor: pointer; }

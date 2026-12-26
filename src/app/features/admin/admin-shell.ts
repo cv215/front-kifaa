@@ -1,3 +1,4 @@
+import { Logo } from '../../shared/logo';
 import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -21,7 +22,7 @@ interface NavGroup { key: string; items: NavItem[]; }
  */
 @Component({
   selector: 'kf-admin-shell',
-  imports: [RouterOutlet, RouterLink, IconComponent, TranslatePipe, ThemeToggle, BackButtonComponent],
+  imports: [RouterOutlet, RouterLink, IconComponent, TranslatePipe, ThemeToggle, BackButtonComponent, Logo],
   templateUrl: './admin-shell.html',
   styleUrl: './admin-shell.css'
 })

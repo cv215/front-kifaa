@@ -149,7 +149,7 @@ const PAGES: [string, string][] = [
   styles: `
     .back { margin-bottom: .8rem; }
     .head { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
-    .big-av { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; background: var(--ink-900, #212529); color: #fff; }
+    .big-av { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; background: linear-gradient(135deg, #24467f, #07152e); color: #e8cd78; }
     .id { flex: 1; min-width: 240px; }
     .id h2 { margin: 0 0 .15rem; font-size: 1.25rem; }
     .id p { margin: 0 0 .45rem; font-size: .86rem; }

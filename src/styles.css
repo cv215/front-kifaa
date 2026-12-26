@@ -68,29 +68,30 @@
 
 /* ----- Mode sombre (ThemeService → <html data-theme="dark">) : mêmes rôles, valeurs propres au fond sombre ----- */
 [data-theme="dark"] {
-  --ink-900: #e9ecef;
-  --ink-800: #dee2e6;
-  --ink-600: #adb5bd;
-  --ink-400: #495057;
+  /* Bleu nuit en plusieurs niveaux : fond < cartes < champs, bordures visibles, or en accent. */
+  --ink-900: #f1f4fa;
+  --ink-800: #dbe3f0;
+  --ink-600: #a3b2cc;
+  --ink-400: #7d8eae;
   --on-dark: #a9b8d6;
-  --brand: #7d93bd;
-  --brand-hover: #a9b8d6;
-  --brand-50: #212529;
-  --line: #212529;
-  --bg: #212529;
-  --surface: #212529;
-  --deep: #212529;
-  --on-brand: #212529;
-  --shadow-pop: 0 16px 40px rgba(0, 0, 0, .45);
-  --amber-50: #332701;
+  --brand: #8fa9dc;
+  --brand-hover: #b5c7ea;
+  --brand-50: #17284a;
+  --line: #2a3d60;
+  --bg: #0a1424;
+  --surface: #111e37;
+  --deep: #07101f;
+  --on-brand: #07152e;
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, .55);
+  --amber-50: #33290c;
   --amber-700: #e8cd78;
-  --red-50: #58151c;
-  --red-700: #ea868f;
-  --blue-50: #0b1f42;
-  --blue-700: #a9b8d6;
-  --gray-100: #212529;
-  --series-in: #102a56;   /* validé (dataviz) sur #212529 */
-  --series-out: #7d93bd;
+  --red-50: #3d1519;
+  --red-700: #f19aa2;
+  --blue-50: #15264a;
+  --blue-700: #b5c7ea;
+  --gray-100: #15243f;
+  --series-in: #8fa9dc;
+  --series-out: #e8cd78;
   color-scheme: dark;
 }
 
@@ -157,10 +158,12 @@ p { margin: 0 0 .8em; }
 /* ---------- Formulaires ---------- */
 form .field, .field { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.1rem; }
 label { font-weight: 600; font-size: .82rem; color: var(--ink-800); }
-input, select, textarea { font: inherit; font-size: .9rem; color: var(--ink-800); padding: .78rem .85rem; border: 1px solid var(--line);
-  border-radius: var(--radius-sm); background: var(--white); width: 100%; transition: border-color .15s, box-shadow .15s; }
-input::placeholder, textarea::placeholder { color: #6c757d; }
-input:hover, select:hover, textarea:hover { border-color: #ced4da; }
+input, select, textarea { font: inherit; font-size: .9rem; color: var(--ink-900); padding: .78rem .85rem; border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm); background: var(--field-bg); width: 100%; transition: border-color .15s, box-shadow .15s; }
+input::placeholder, textarea::placeholder { color: var(--field-ph); opacity: 1; }
+input:hover, select:hover, textarea:hover { border-color: var(--field-border-hover); }
+input:disabled, select:disabled, textarea:disabled, input[readonly] { background: var(--field-disabled); color: var(--ink-600); cursor: not-allowed; }
+select option { background: var(--surface); color: var(--ink-900); }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(16, 42, 86, .15); }
 input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--brand); }
 .field-error { color: var(--red-700); font-size: .78rem; }
@@ -690,3 +693,95 @@ kf-user-shell .stat { border-radius: 16px; box-shadow: 0 12px 32px -24px rgba(33
 .form-check-input:checked { background-color: #102a56; border-color: #102a56; }
 .form-range::-webkit-slider-thumb { background-color: #102a56; }
 .form-range::-moz-range-thumb { background-color: #102a56; }
+
+
+/* =====================================================================
+   Champs : variables communes (clair / sombre)
+   ===================================================================== */
+:root { --field-bg: #fff; --field-border: #ced4da; --field-border-hover: #adb5bd; --field-ph: #8a94a6; --field-disabled: #f1f3f6; }
+[data-theme="dark"] { --field-bg: #0d1930; --field-border: #354a70; --field-border-hover: #4c6490; --field-ph: #7f90b0; --field-disabled: #142340; }
+
+/* =====================================================================
+   Mode sombre Bootstrap 5.3 (ThemeService → <html data-bs-theme="dark">)
+   ===================================================================== */
+[data-bs-theme="dark"] {
+  --bs-body-bg: #0a1424; --bs-body-bg-rgb: 10, 20, 36;
+  --bs-body-color: #dbe3f0; --bs-body-color-rgb: 219, 227, 240;
+  --bs-emphasis-color: #fff; --bs-emphasis-color-rgb: 255, 255, 255;
+  --bs-secondary-color: rgba(219, 227, 240, .72); --bs-tertiary-color: rgba(219, 227, 240, .5);
+  --bs-secondary-bg: #15243f; --bs-secondary-bg-rgb: 21, 36, 63;
+  --bs-tertiary-bg: #0f1b31; --bs-tertiary-bg-rgb: 15, 27, 49;
+  --bs-border-color: #2a3d60; --bs-border-color-translucent: rgba(169, 184, 214, .18);
+  --bs-primary: #8fa9dc; --bs-primary-rgb: 143, 169, 220;
+  --bs-primary-text-emphasis: #b5c7ea; --bs-primary-bg-subtle: #17284a; --bs-primary-border-subtle: #2f4877;
+  --bs-warning: #d4af37; --bs-warning-rgb: 212, 175, 55;
+  --bs-warning-text-emphasis: #f1e0a8; --bs-warning-bg-subtle: #33290c; --bs-warning-border-subtle: #6b5419;
+  --bs-success-text-emphasis: #75d6a6; --bs-success-bg-subtle: #0e3123; --bs-success-border-subtle: #1d5c40;
+  --bs-danger-text-emphasis: #f19aa2; --bs-danger-bg-subtle: #3d1519; --bs-danger-border-subtle: #6e2a31;
+  --bs-info-text-emphasis: #8fd3e8; --bs-info-bg-subtle: #0d2c38; --bs-info-border-subtle: #1c5266;
+  --bs-link-color: #a9c1ef; --bs-link-color-rgb: 169, 193, 239;
+  --bs-link-hover-color: #d0defa; --bs-link-hover-color-rgb: 208, 222, 250;
+  --bs-focus-ring-color: rgba(212, 175, 55, .35);
+  --bs-card-bg: #111e37;
+}
+[data-bs-theme="dark"] .card { --bs-card-bg: var(--surface); --bs-card-border-color: var(--line); --bs-card-cap-bg: rgba(255, 255, 255, .03); }
+[data-bs-theme="dark"] .modal { --bs-modal-bg: #111e37; --bs-modal-border-color: #2a3d60; }
+[data-bs-theme="dark"] .dropdown-menu { --bs-dropdown-bg: #111e37; --bs-dropdown-border-color: #2a3d60; --bs-dropdown-link-color: #dbe3f0;
+  --bs-dropdown-link-hover-bg: #17284a; --bs-dropdown-link-hover-color: #fff; --bs-dropdown-link-active-bg: #d4af37; --bs-dropdown-link-active-color: #07152e; }
+[data-bs-theme="dark"] .list-group { --bs-list-group-bg: #111e37; --bs-list-group-border-color: #2a3d60; --bs-list-group-action-hover-bg: #17284a;
+  --bs-list-group-active-bg: #2b4f93; --bs-list-group-active-border-color: #2b4f93; }
+[data-bs-theme="dark"] .table { --bs-table-bg: transparent; --bs-table-color: #dbe3f0; --bs-table-border-color: #2a3d60;
+  --bs-table-striped-bg: rgba(255, 255, 255, .03); --bs-table-hover-bg: rgba(143, 169, 220, .08); }
+[data-bs-theme="dark"] .btn-primary { --bs-btn-color: #fff; --bs-btn-bg: #2b4f93; --bs-btn-border-color: #2b4f93;
+  --bs-btn-hover-bg: #345ca8; --bs-btn-hover-border-color: #345ca8; --bs-btn-active-bg: #3d68bd; --bs-btn-active-border-color: #3d68bd;
+  --bs-btn-disabled-bg: #2b4f93; --bs-btn-disabled-border-color: #2b4f93; --bs-btn-focus-shadow-rgb: 143, 169, 220; }
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: #a9c1ef; --bs-btn-border-color: #4c6490;
+  --bs-btn-hover-color: #07152e; --bs-btn-hover-bg: #a9c1ef; --bs-btn-hover-border-color: #a9c1ef;
+  --bs-btn-active-color: #07152e; --bs-btn-active-bg: #8fa9dc; --bs-btn-active-border-color: #8fa9dc; --bs-btn-disabled-color: #8193b3; --bs-btn-disabled-border-color: #3a4f78; --bs-btn-disabled-opacity: .75; }
+[data-bs-theme="dark"] .btn-light { --bs-btn-color: #dbe3f0; --bs-btn-bg: #17284a; --bs-btn-border-color: #2a3d60;
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #1f335c; --bs-btn-hover-border-color: #354a70; }
+[data-bs-theme="dark"] .btn-outline-secondary { --bs-btn-color: #c3cfe4; --bs-btn-border-color: #354a70; --bs-btn-hover-bg: #1f335c; --bs-btn-hover-border-color: #4c6490; --bs-btn-hover-color: #fff; }
+[data-bs-theme="dark"] .nav-pills { --bs-nav-pills-link-active-bg: #2b4f93; }
+[data-bs-theme="dark"] .pagination { --bs-pagination-bg: #111e37; --bs-pagination-border-color: #2a3d60; --bs-pagination-color: #a9c1ef;
+  --bs-pagination-active-bg: #2b4f93; --bs-pagination-active-border-color: #2b4f93; --bs-pagination-hover-bg: #17284a; }
+[data-bs-theme="dark"] .progress, [data-bs-theme="dark"] .progress-stacked { --bs-progress-bg: #15243f; --bs-progress-bar-bg: #8fa9dc; }
+
+/* Champs Bootstrap : même rendu que les champs natifs, lisibles dans les deux thèmes. */
+.form-control, .form-select { color: var(--ink-900); background-color: var(--field-bg); border-color: var(--field-border); border-radius: var(--radius-sm); }
+.form-control::placeholder { color: var(--field-ph); opacity: 1; }
+.form-control:hover, .form-select:hover { border-color: var(--field-border-hover); }
+.form-control:disabled, .form-select:disabled, .form-control[readonly] { background-color: var(--field-disabled); color: var(--ink-600); }
+.input-group-text { color: var(--ink-800); background-color: var(--bg); border-color: var(--field-border); }
+.form-check-input { background-color: var(--field-bg); border-color: var(--field-border); }
+[data-theme="dark"] input:focus, [data-theme="dark"] select:focus, [data-theme="dark"] textarea:focus,
+[data-theme="dark"] .form-control:focus, [data-theme="dark"] .form-select:focus {
+  border-color: #d4af37; box-shadow: 0 0 0 .22rem rgba(212, 175, 55, .22); background-color: #0f1d38; color: #fff; }
+[data-theme="dark"] .form-check-input:checked { background-color: #d4af37; border-color: #d4af37; }
+[data-theme="dark"] .form-select { --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23a3b2cc' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+[data-theme="dark"] select:not(.form-select) { color-scheme: dark; }
+[data-theme="dark"] input[type="date"], [data-theme="dark"] input[type="datetime-local"], [data-theme="dark"] input[type="time"] { color-scheme: dark; }
+[data-theme="dark"] input:-webkit-autofill { -webkit-text-fill-color: #fff; -webkit-box-shadow: 0 0 0 40px #0d1930 inset; caret-color: #fff; }
+[data-theme="dark"] label, [data-theme="dark"] .form-label { color: var(--ink-800); }
+[data-theme="dark"] .text-muted, [data-theme="dark"] .text-body-secondary { color: var(--ink-600) !important; }
+[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
+[data-theme="dark"] .bg-light, [data-theme="dark"] .bg-body-tertiary { background-color: var(--bs-tertiary-bg) !important; }
+[data-theme="dark"] .text-dark { color: var(--ink-900) !important; }
+[data-theme="dark"] .alert { --bs-alert-border-color: transparent; }
+
+/* =====================================================================
+   Espaces connectés (particulier, entreprise, administration) : finitions Bootstrap
+   ===================================================================== */
+:is(kf-user-shell, kf-admin-shell) .card {
+  border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+  box-shadow: 0 1px 2px rgba(16, 42, 86, .05), 0 10px 28px -22px rgba(16, 42, 86, .35); }
+[data-theme="dark"] :is(kf-user-shell, kf-admin-shell) .card { box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 14px 30px -22px rgba(0, 0, 0, .8); }
+:is(kf-user-shell, kf-admin-shell) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) { min-height: 46px; border-radius: 10px; }
+:is(kf-user-shell, kf-admin-shell) textarea { min-height: 96px; }
+:is(kf-user-shell, kf-admin-shell) .field > label { display: flex; align-items: center; gap: .35rem; font-size: .84rem; }
+:is(kf-user-shell, kf-admin-shell) .btn { border-radius: 10px; font-weight: 600; }
+:is(kf-user-shell, kf-admin-shell) .btn-lg { border-radius: 12px; }
+:is(kf-user-shell, kf-admin-shell) thead th { background: var(--bg); }
+[data-theme="dark"] :is(kf-user-shell, kf-admin-shell) tbody tr:hover td { background: rgba(143, 169, 220, .07); }
+[data-theme="dark"] .choice .on { background: #d4af37; border-color: #d4af37; color: #07152e; }
+[data-theme="dark"] .note { background: var(--brand-50); color: var(--ink-900); }
+[data-theme="dark"] .tag { background: var(--brand-50); color: var(--brand-hover); }

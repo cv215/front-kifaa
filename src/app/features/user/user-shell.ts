@@ -1,3 +1,4 @@
+import { Logo } from '../../shared/logo';
 import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -27,7 +28,7 @@ interface NavItem { key: string; icon: string; link: string; group: 'activity' |
  */
 @Component({
   selector: 'kf-user-shell',
-  imports: [RouterOutlet, RouterLink, IconComponent, TranslatePipe, ThemeToggle, AvatarComponent, BackButtonComponent, PushBannerComponent, OpToasterComponent],
+  imports: [RouterOutlet, RouterLink, IconComponent, TranslatePipe, ThemeToggle, AvatarComponent, BackButtonComponent, PushBannerComponent, OpToasterComponent, Logo],
   host: { '[attr.data-space]': 'space()' },
   templateUrl: './user-shell.html',
   styleUrl: './user-shell.css'
