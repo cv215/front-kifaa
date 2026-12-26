@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Logo } from '../../shared/logo';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/icon';
 import { TranslatePipe } from '../../shared/pipes';
@@ -10,12 +11,12 @@ import { TranslatePipe } from '../../shared/pipes';
  */
 @Component({
   selector: 'kf-auth-hero',
-  imports: [RouterLink, IconComponent, TranslatePipe],
+  imports: [RouterLink, IconComponent, TranslatePipe, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="hero" [class.center]="variant() === 'center'">
       <div class="top">
-        <a routerLink="/" class="logo"><kf-icon name="shield" [size]="26" [stroke]="2.2" /><span>KIFAA</span></a>
+        <a routerLink="/" class="logo"><kf-logo [size]="40" /><span>KIFAA</span></a>
         @if (linkTo()) {
           <p class="switch">
             @if (linkLead()) { <span class="lead-txt">{{ linkLead() | t }}</span> }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Logo } from '../../shared/logo';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../shared/pipes';
 import { IconComponent } from '../../shared/icon';
@@ -10,14 +11,14 @@ import { IconComponent } from '../../shared/icon';
 @Component({
   selector: 'kf-auth-brand',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslatePipe, IconComponent],
+  imports: [RouterLink, TranslatePipe, IconComponent, Logo],
   template: `
     <aside class="brand">
       <img class="bg" [src]="photo()" alt="" width="900" height="1100" [style.object-position]="focus()">
       <span class="veil" aria-hidden="true"></span>
 
       <div class="top">
-        <a routerLink="/" class="logo" aria-label="KIFAA"><span class="mark"><kf-icon name="shield" [size]="22" [stroke]="2.4" /></span>KIFAA</a>
+        <a routerLink="/" class="logo" aria-label="KIFAA"><kf-logo [size]="44" />KIFAA</a>
         <a routerLink="/" class="back"><kf-icon name="arrowLeft" [size]="15" [stroke]="2.4" />{{ 'site.ab.back' | t }}</a>
       </div>
 
@@ -53,7 +54,6 @@ import { IconComponent } from '../../shared/icon';
     .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
     .logo { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--font-display); font-size: 1.45rem; font-weight: 900; letter-spacing: .02em;
       color: #fff; text-decoration: none; }
-    .mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #212529; background: linear-gradient(135deg, #f1e0a8, #d4af37); }
     .back { display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .8rem; border-radius: 999px; font-size: .84rem; font-weight: 600;
       color: #fff; text-decoration: none; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); }
     .back:hover { background: rgba(255, 255, 255, .18); }
@@ -87,7 +87,6 @@ import { IconComponent } from '../../shared/icon';
     }
     @media (max-width: 420px) {
       .logo { font-size: 1.25rem; }
-      .mark { width: 34px; height: 34px; }
       .back { padding: .35rem .65rem; font-size: .78rem; }
       h2 { font-size: 1.32rem; }
     }

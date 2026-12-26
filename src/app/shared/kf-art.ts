@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Logo } from './logo';
 import { IconComponent } from './icon';
 import { TranslatePipe } from './pipes';
 
@@ -119,14 +120,14 @@ export class FeesArt {}
 @Component({
   selector: 'kf-phone-art',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, TranslatePipe],
+  imports: [IconComponent, TranslatePipe, Logo],
   template: `
     <div class="stage">
       <span class="ring r1" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span>
       <div class="phone" aria-hidden="true">
         <span class="notch"></span>
         <div class="screen">
-          <p class="brand"><kf-icon name="shield" [size]="20" [stroke]="2.4" />KIFAA</p>
+          <p class="brand"><kf-logo [size]="24" />KIFAA</p>
           <span class="check"><kf-icon name="tick" [size]="34" [stroke]="3.2" /></span>
           <p class="ttl">{{ 'site.mk.ph1' | t }}</p>
           <p class="sub">{{ 'site.mk.ph2' | t }}</p>

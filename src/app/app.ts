@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { Logo } from './shared/logo';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { SessionService } from './core/session.service';
 import { I18nService } from './core/i18n.service';
 import { TranslatePipe } from './shared/pipes';
-import { IconComponent } from './shared/icon';
 import { ThemeService } from './core/theme.service';
 import { VisitTrackerService } from './core/visit-tracker.service';
 import { BackNavService } from './core/back-nav.service';
@@ -24,7 +24,7 @@ type Layout = 'user' | 'admin' | 'auth' | 'public';
 @Component({
   selector: 'kf-root',
   host: { '(window:scroll)': 'onScroll()' },
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, IconComponent, VisitorInviteComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, VisitorInviteComponent, Logo],
   template: `
     @switch (layout()) {
       @case ('user') { <router-outlet /> }
@@ -53,7 +53,7 @@ type Layout = 'user' | 'admin' | 'auth' | 'public';
           <nav class="navbar navbar-expand-xl" aria-label="Navigation principale">
             <div class="container-xl">
               <a routerLink="/" class="navbar-brand kf-brand" (click)="menuOpen.set(false)">
-                <span class="brand-mark"><kf-icon name="shield" [size]="22" /></span><span class="wordmark">KIFAA</span>
+                <kf-logo [size]="44" /><span class="wordmark">KIFAA</span>
               </a>
               <button class="navbar-toggler kf-toggler" type="button" (click)="menuOpen.set(!menuOpen())"
                       [attr.aria-expanded]="menuOpen()" aria-controls="main-nav" aria-label="Menu">
@@ -101,7 +101,7 @@ type Layout = 'user' | 'admin' | 'auth' | 'public';
             <div class="row g-4">
               <div class="col-12 col-lg-5">
                 <a routerLink="/" class="foot-logo d-inline-flex align-items-center gap-2 text-white text-decoration-none">
-                  <kf-icon name="shield" [size]="30" class="foot-mark" /><span>KIFAA</span>
+                  <kf-logo [size]="40" /><span>KIFAA</span>
                 </a>
                 <p class="mt-3 mb-2 text-white-50">{{ 'common.slogan' | t }}</p>
                 <p class="small text-white-50 mb-0">{{ 'common.notABank' | t }}</p>
@@ -152,8 +152,6 @@ type Layout = 'user' | 'admin' | 'auth' | 'public';
     .site-top.scrolled { background: rgba(255, 255, 255, .97); box-shadow: 0 8px 28px -18px rgba(11, 31, 66, .45); }
     .site-top .navbar { padding: .7rem 0; }
     .kf-brand { display: inline-flex; align-items: center; gap: .6rem; margin-right: 1.5rem; }
-    .brand-mark { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--kf-gold);
-      background: linear-gradient(135deg, #24467f, #07152e); box-shadow: 0 8px 16px -8px rgba(16, 42, 86, .7); }
     .wordmark { font-family: var(--font-display); font-size: 1.65rem; font-weight: 900; letter-spacing: -.01em; color: #0b1f42; }
     .site-top .nav-link { position: relative; font-size: .97rem; font-weight: 600; color: #495057; padding: .5rem 1rem; border-radius: 999px; }
     .site-top .nav-link:hover, .site-top .nav-link:focus-visible { color: var(--bs-primary); background: var(--bs-tertiary-bg); }
