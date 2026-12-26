@@ -43,6 +43,8 @@
     <div class="alert alert-error ledger-alert"><kf-icon name="alert" [size]="18" /> {{ 'admin.imbalance' | t: { v: d.ledgerGlobalImbalance } }}</div>
   }
 
+  @if (isSuper) { <kf-platform-treasury /> }
+
   <!-- ============ Indicateurs ============ -->
   <section class="kpis">
     <article class="kpi" style="--i:0">

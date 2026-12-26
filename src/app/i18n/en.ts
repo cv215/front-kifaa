@@ -427,6 +427,16 @@ export const EN = {
       REPRESENTATION_PROOF: 'Proof of the representative’s authority', BENEFICIAL_OWNERS: 'Beneficial owners' }
   },
   wallet: {
+    track: { title: 'Track my operations', sub: 'Deposits and withdrawals, step by step, updated automatically.', running: '{n} in progress',
+      f: { all: 'All', deposits: 'Deposits', payouts: 'Withdrawals', running: 'In progress', failed: 'Failed' },
+      kind: { DEPOSIT: 'Deposit', PAYOUT: 'Withdrawal' }, stepsAria: 'Operation steps',
+      s: { requested: 'Requested', confirmPhone: 'Confirmation on your phone', credited: 'Credited to your balance', reserved: 'Amount reserved', sent: 'Sent to the operator', received: 'Received on your account' },
+      waitDeposit: 'Approve the request on your phone: your balance is credited as soon as the operator confirms.',
+      waitPayout: 'Your withdrawal is being processed by the operator. If it fails, the amount returns to your balance.',
+      failedDeposit: 'Deposit not completed: KIFAA credited and debited nothing.', failedPayout: 'Withdrawal not completed: the amount was credited back to your balance.',
+      uncertain: 'Result being checked with the operator: your balance will update automatically.',
+      empty: 'No deposits or withdrawals yet.',
+      once: 'Each operation is credited or debited only once, even if you submit several times or the connection drops.' },
     available: 'Available balance', blocked: 'Blocked balance', pendingPayout: 'Pending withdrawal', referral: 'Referral balance', sales: 'Sales revenue (view)',
     incoming: 'Ongoing sales (to receive)', ledgerNote: 'Balances are computed from the accounting ledger. “Sales revenue” is an analytical view and does not add to other balances.',
     amountToCredit: 'Amount to add', paidWith: 'Paid with', payAmount: 'Pay {total}',
@@ -834,6 +844,13 @@ export const EN = {
     doneTitle: 'Done', doneText: 'You will no longer receive messages from KIFAA.', invalidTitle: 'Invalid link', invalidText: 'This unsubscribe link is not recognised. Write to us and we will do it for you.'
   },
   admin: {
+    treasury: { eyebrow: 'Platform treasury', title: 'Total money and KIFAA profit', balanced: 'Ledger balanced', unbalanced: 'Ledger unbalanced',
+      usersTotal: 'Total user money in the app', available: 'Available', blocked: 'Blocked (escrow)', pendingPayout: 'Withdrawals in progress', referral: 'Referral',
+      profitNet: 'KIFAA net profit', commission: 'KIFAA commissions', transferFees: 'Transfer fees to allocate', providerFees: 'Provider fees absorbed',
+      profitToday: 'Profit today', profitMonth: 'This month', providerHeld: 'Funds at the provider (SasPay)', providerHeldFoot: 'Per the ledger: compare with the balance shown by SasPay.',
+      depositsToday: 'Deposits confirmed today', payoutsMonth: 'Withdrawals completed this month', count: '{n} operation(s)', month: 'Month:',
+      note: 'Amounts read live from the ledger: each deposit, withdrawal or transaction is recorded only once.',
+      uncovered: 'Uncovered provider fees: {v} FCFA.', unavailable: 'Treasury unavailable right now.' },
     health: {
       dashOk: 'Every component is checked each minute: no ongoing incident.',
       live: 'Live monitoring', lastCheck: 'Last check:', every: 'automatic check every minute',

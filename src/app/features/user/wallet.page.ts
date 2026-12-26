@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -10,7 +10,31 @@ import { DateTimePipe, FcfaPipe, TranslatePipe } from '../../shared/pipes';
 import { IconComponent } from '../../shared/icon';
 import { PayLogoComponent } from '../../shared/pay-method';
 
-/** Portefeuille : sous-soldes dérivés du grand livre, historique, dépôts. */
+interface PayoutRow { reference: string; amount: number; status: string; createdAt: string; failureReason?: string | null }
+type TrackState = 'running' | 'done' | 'failed' | 'uncertain';
+interface TrackedOp { kind: 'DEPOSIT' | 'PAYOUT'; reference: string; amount: number; createdAt: string; statusKey: string; tone: string;
+  state: TrackState; step: number; steps: string[]; reason: string | null }
+
+/** Dépôt : demandé → validation sur le téléphone → crédité sur le solde. */
+function trackDeposit(p: PaymentView): TrackedOp {
+  const s = p.status;
+  const state: TrackState = s === 'CONFIRMED' ? 'done' : s === 'FAILED' ? 'failed' : s === 'UNKNOWN' ? 'uncertain' : 'running';
+  return { kind: 'DEPOSIT', reference: p.reference, amount: p.amount, createdAt: p.createdAt, statusKey: 'payment.status.' + s,
+    tone: state === 'done' ? 'green' : state === 'failed' ? 'red' : 'amber', state, step: state === 'done' ? 2 : 1,
+    steps: ['wallet.track.s.requested', 'wallet.track.s.confirmPhone', 'wallet.track.s.credited'], reason: p.failureReason ?? null };
+}
+
+/** Retrait : montant réservé → transmis à l'opérateur → reçu sur le compte Mobile Money (ou recrédité en cas d'échec). */
+function trackPayout(p: PayoutRow): TrackedOp {
+  const s = p.status;
+  const state: TrackState = s === 'CONFIRMED' ? 'done' : s === 'FAILED' ? 'failed' : s === 'UNKNOWN' ? 'uncertain' : 'running';
+  return { kind: 'PAYOUT', reference: p.reference, amount: p.amount, createdAt: p.createdAt, statusKey: 'payout.status.' + s,
+    tone: state === 'done' ? 'green' : state === 'failed' ? 'red' : 'amber', state,
+    step: state === 'done' ? 2 : s === 'RESERVED' ? 0 : 1,
+    steps: ['wallet.track.s.reserved', 'wallet.track.s.sent', 'wallet.track.s.received'], reason: p.failureReason ?? null };
+}
+
+/** Portefeuille : sous-soldes dérivés du grand livre, suivi des opérations, historique. */
 @Component({
   selector: 'kf-wallet',
   imports: [RouterLink, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, PayLogoComponent],
@@ -55,18 +79,41 @@ import { PayLogoComponent } from '../../shared/pay-method';
         <a routerLink="/app/deposit" class="btn btn-primary full"><kf-icon name="plus" [size]="15" />{{ 'deposit.cta' | t }}</a>
       </section>
 
-      <section class="panel">
-        <header class="panel-head"><div><h3>{{ 'wallet.deposits' | t }}</h3></div></header>
-        @for (p of deposits(); track p.reference) {
-          <div class="dep">
-            <kf-pay-logo [method]="p.method" [size]="36" />
-            <span class="dep-txt"><strong>+{{ p.amount | fcfa }}</strong>
-              <small>{{ 'payment.methods.' + p.method | t }} · {{ p.createdAt | dt }}</small><small class="mono">{{ p.reference }}</small></span>
-            <span class="pill" [attr.data-tone]="payTone(p.status)">{{ 'payment.status.' + p.status | t }}</span>
+      <section class="panel track">
+        <header class="panel-head"><div><h3>{{ 'wallet.track.title' | t }}</h3><p>{{ 'wallet.track.sub' | t }}</p></div>
+          @if (running() > 0) { <span class="pill" data-tone="amber">{{ 'wallet.track.running' | t: { n: running() } }}</span> }</header>
+        <div class="filters" role="tablist">
+          @for (f of filters; track f) {
+            <button type="button" class="chip" role="tab" [class.on]="filter() === f" [attr.aria-selected]="filter() === f" (click)="filter.set(f)">{{ 'wallet.track.f.' + f | t }}</button>
+          }
+        </div>
+        @for (o of shown(); track o.kind + o.reference) {
+          <div class="trk" [attr.data-state]="o.state">
+            <div class="trk-top">
+              <span class="trk-ico" [class.in]="o.kind === 'DEPOSIT'"><kf-icon [name]="o.kind === 'DEPOSIT' ? 'arrowDownLeft' : 'arrowUpRight'" [size]="16" /></span>
+              <span class="trk-txt"><strong>{{ ('wallet.track.kind.' + o.kind) | t }} · {{ o.kind === 'DEPOSIT' ? '+' : '−' }}{{ o.amount | fcfa }}</strong>
+                <small>{{ o.createdAt | dt }} · <span class="mono">{{ o.reference }}</span></small></span>
+              <span class="pill" [attr.data-tone]="o.tone">{{ o.statusKey | t }}</span>
+            </div>
+            <ol class="trk-steps" [attr.aria-label]="'wallet.track.stepsAria' | t">
+              @for (st of o.steps; track $index) {
+                <li [class.done]="$index < o.step || (o.state === 'done' && $index === o.step)" [class.now]="$index === o.step && o.state === 'running'"
+                    [class.bad]="$index === o.step && o.state === 'failed'">
+                  <span class="trk-lbl">{{ st | t }}</span></li>
+              }
+            </ol>
+            @if (o.state === 'failed') {
+              <p class="trk-note bad"><kf-icon name="alert" [size]="14" /><span>{{ (o.kind === 'DEPOSIT' ? 'wallet.track.failedDeposit' : 'wallet.track.failedPayout') | t }}@if (o.reason) { <span class="muted"> — {{ o.reason }}</span> }</span></p>
+            } @else if (o.state === 'running') {
+              <p class="trk-note"><kf-icon name="clock" [size]="14" /><span>{{ (o.kind === 'DEPOSIT' ? 'wallet.track.waitDeposit' : 'wallet.track.waitPayout') | t }}</span></p>
+            } @else if (o.state === 'uncertain') {
+              <p class="trk-note"><kf-icon name="shield" [size]="14" /><span>{{ 'wallet.track.uncertain' | t }}</span></p>
+            }
           </div>
         } @empty {
-          <div class="empty-state"><kf-icon name="wallet" [size]="22" /><span>{{ 'shell.noDeposit' | t }}</span></div>
+          <div class="empty-state"><kf-icon name="wallet" [size]="22" /><span>{{ 'wallet.track.empty' | t }}</span></div>
         }
+        <p class="trk-safe"><kf-icon name="shield" [size]="14" /><span>{{ 'wallet.track.once' | t }}</span></p>
       </section>
     </div>
 
@@ -149,6 +196,32 @@ import { PayLogoComponent } from '../../shared/pay-method';
     .dep-txt strong { font-family: var(--font-display); font-size: .95rem; }
     .dep-txt small { font-size: .74rem; color: var(--ink-600); }
     .dep-txt strong { color: var(--brand); }
+    .filters { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.2rem 0 .6rem; }
+    .trk { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+    .trk:last-of-type { border-bottom: 0; }
+    .trk-top { display: flex; align-items: center; gap: .7rem; }
+    .trk-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--blue-50); color: var(--series-out); }
+    .trk-ico.in { background: var(--brand-50); color: var(--brand); }
+    .trk-txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .trk-txt strong { font-family: var(--font-display); font-size: .92rem; color: var(--ink-900); }
+    .trk-txt small { font-size: .74rem; color: var(--ink-600); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .trk-steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin: .65rem 0 0; padding: 0 0 0 2.6rem; }
+    .trk-steps > li { display: flex; flex-direction: column; gap: .3rem; margin: 0; padding: 0; border: 0; background: none; min-height: 0; font-size: .72rem; color: var(--ink-600); }
+    .trk-steps > li::before { content: ''; display: block; height: 4px; border-radius: 4px; background: var(--line); }
+    .trk-steps > li.done::before { background: var(--brand); }
+    .trk-steps > li.now::before { background: var(--amber-700); animation: pulse 1.6s ease-in-out infinite; }
+    .trk-steps > li.bad::before { background: var(--red-700); }
+    .trk-steps > li.done .trk-lbl { color: var(--ink-900); font-weight: 600; }
+    .trk-steps > li.now .trk-lbl { color: var(--amber-700); font-weight: 700; }
+    .trk-steps > li.bad .trk-lbl { color: var(--red-700); font-weight: 700; }
+    .trk-note kf-icon, .trk-safe kf-icon { flex: none; }
+    .trk-note > span, .trk-safe > span { flex: 1; min-width: 0; }
+    .trk-note { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; margin: .5rem 0 0 2.6rem; font-size: .76rem; color: var(--ink-600); }
+    .trk-note.bad { color: var(--red-700); }
+    .trk-safe { display: flex; gap: .4rem; align-items: center; margin: .8rem 0 0; font-size: .74rem; color: var(--ink-600); }
+    .trk-safe kf-icon { color: var(--brand); }
+    @keyframes pulse { 50% { opacity: .45; } }
+    @media (prefers-reduced-motion: reduce) { .trk-steps > li.now::before { animation: none; } }
     .op { display: flex; align-items: center; gap: .7rem; }
     .op strong { display: block; font-weight: 600; color: var(--ink-900); }
     .op-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--blue-50); color: var(--series-out); }
@@ -166,6 +239,21 @@ export class WalletPage {
   readonly b = signal<Balances | null>(null);
   readonly history = signal<HistoryLine[]>([]);
   readonly deposits = signal<PaymentView[]>([]);
+  readonly payouts = signal<PayoutRow[]>([]);
+  readonly filters = ['all', 'deposits', 'payouts', 'running', 'failed'] as const;
+  readonly filter = signal<typeof this.filters[number]>('all');
+  /** Dépôts et retraits réunis, du plus récent au plus ancien, avec leur étape de suivi. */
+  readonly ops = computed<TrackedOp[]>(() => [
+    ...this.deposits().map(p => trackDeposit(p)),
+    ...this.payouts().map(p => trackPayout(p))
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+  readonly running = computed(() => this.ops().filter(o => o.state === 'running').length);
+  readonly shown = computed(() => {
+    const f = this.filter();
+    return this.ops().filter(o => f === 'all' || (f === 'deposits' && o.kind === 'DEPOSIT') || (f === 'payouts' && o.kind === 'PAYOUT')
+      || (f === 'running' && (o.state === 'running' || o.state === 'uncertain')) || (f === 'failed' && o.state === 'failed')).slice(0, 15);
+  });
+  private poll: ReturnType<typeof setInterval> | null = null;
   /** Moyens présentés sur la carte « Déposer » (même liste que la page de dépôt). */
   readonly methods = signal<string[]>(['MTN_MOMO', 'ORANGE_MONEY', 'CARD']);
   readonly busy = signal(false);
@@ -174,6 +262,16 @@ export class WalletPage {
 
   constructor() {
     this.load();
+    // Tant qu'une opération est en cours, son statut est relu toutes les 8 secondes (onglet visible uniquement).
+    this.poll = setInterval(() => { if (!document.hidden && this.running() > 0) { this.loadOps(); } }, 8000);
+    inject(DestroyRef).onDestroy(() => { if (this.poll) { clearInterval(this.poll); } });
+  }
+
+  private loadOps(): void {
+    this.http.get<Page<PaymentView>>(`${environment.apiBase}/payments?size=30`).subscribe({
+      next: p => this.deposits.set(p.content.filter(x => x.purpose === 'DEPOSIT')), error: () => {}
+    });
+    this.http.get<Page<PayoutRow>>(`${environment.apiBase}/payouts?size=30`).subscribe({ next: p => this.payouts.set(p.content), error: () => {} });
   }
 
   payTone(status: string): string {
@@ -183,9 +281,7 @@ export class WalletPage {
   load(): void {
     this.http.get<Balances>(`${environment.apiBase}/wallet/balances`).subscribe({ next: b => this.b.set(b), error: e => this.error.set(errorMessage(e, this.i18n)) });
     this.http.get<Page<HistoryLine>>(`${environment.apiBase}/wallet/history?size=50`).subscribe({ next: p => this.history.set(p.content), error: () => {} });
-    this.http.get<Page<PaymentView>>(`${environment.apiBase}/payments?size=20`).subscribe({
-      next: p => this.deposits.set(p.content.filter(x => x.purpose === 'DEPOSIT')), error: () => {}
-    });
+    this.loadOps();
   }
 
   private run<T>(obs: Observable<T>, ok: (v: T) => void): void {

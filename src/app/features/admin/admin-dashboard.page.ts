@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { SessionService } from '../../core/session.service';
+import { PlatformTreasuryComponent } from './platform-treasury';
 import { I18nService } from '../../core/i18n.service';
 import { AdminDataService, TrendPoint } from '../../core/admin-data.service';
 import { errorMessage } from '../../core/api';
@@ -30,7 +31,7 @@ const PHASES: { key: string; tone: string; statuses: string[] }[] = [
  */
 @Component({
   selector: 'kf-admin-dashboard',
-  imports: [RouterLink, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent],
+  imports: [RouterLink, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, PlatformTreasuryComponent],
   templateUrl: './admin-dashboard.page.html',
   styleUrl: './admin-dashboard.page.css'
 })
@@ -44,6 +45,7 @@ export class AdminDashboardPage {
   readonly canDashboard = this.session.hasPermission('DASHBOARD_ADMIN');
   readonly canTx = this.session.hasPermission('TX_READ_ALL');
   readonly canAudit = this.session.hasPermission('AUDIT_READ');
+  readonly isSuper = this.session.user()?.roles.includes('SUPER_ADMIN') ?? false;
 
   readonly d = this.data.dashboard;
   readonly error = computed(() => this.data.failed() ? errorMessage(this.data.failed(), this.i18n) : null);

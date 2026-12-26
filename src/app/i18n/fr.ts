@@ -427,6 +427,16 @@ export const FR = {
       REPRESENTATION_PROOF: 'Justificatif du pouvoir du représentant', BENEFICIAL_OWNERS: 'Bénéficiaires effectifs' }
   },
   wallet: {
+    track: { title: 'Suivi de mes opérations', sub: 'Dépôts et retraits, étape par étape, mis à jour automatiquement.', running: '{n} en cours',
+      f: { all: 'Tout', deposits: 'Dépôts', payouts: 'Retraits', running: 'En cours', failed: 'Échoués' },
+      kind: { DEPOSIT: 'Dépôt', PAYOUT: 'Retrait' }, stepsAria: 'Étapes de l’opération',
+      s: { requested: 'Demandé', confirmPhone: 'Validation sur votre téléphone', credited: 'Crédité sur votre solde', reserved: 'Montant réservé', sent: 'Transmis à l’opérateur', received: 'Reçu sur votre compte' },
+      waitDeposit: 'Validez la demande sur votre téléphone : votre solde est crédité dès que l’opérateur confirme.',
+      waitPayout: 'Votre retrait est en cours chez l’opérateur. En cas d’échec, le montant revient sur votre solde.',
+      failedDeposit: 'Dépôt non abouti : rien n’a été crédité ni débité par KIFAA.', failedPayout: 'Retrait non abouti : le montant a été recrédité sur votre solde.',
+      uncertain: 'Résultat en cours de vérification auprès de l’opérateur : votre solde sera mis à jour automatiquement.',
+      empty: 'Aucun dépôt ni retrait pour le moment.',
+      once: 'Chaque opération n’est créditée ou débitée qu’une seule fois, même si vous validez plusieurs fois ou si la connexion coupe.' },
     available: 'Solde disponible', blocked: 'Solde bloqué', pendingPayout: 'En attente de retrait', referral: 'Solde de parrainage', sales: 'Revenus des ventes (vue)',
     incoming: 'Ventes en cours (à recevoir)', ledgerNote: 'Les soldes sont calculés à partir du grand livre comptable. « Revenus des ventes » est une vue analytique et ne s’ajoute pas aux autres soldes.',
     deposit: 'Déposer', amountToCredit: 'Montant à créditer', paidWith: 'Payé avec', payAmount: 'Payer {total}', deposits: 'Mes dépôts', credited: 'Montant crédité', fee: 'Frais', toPay: 'Total à payer', confirmDeposit: 'Vous allez payer {total} auprès du prestataire. Confirmer ?',
@@ -832,6 +842,13 @@ export const FR = {
     doneTitle: 'C’est fait', doneText: 'Vous ne recevrez plus de messages de KIFAA.', invalidTitle: 'Lien invalide', invalidText: 'Ce lien de désinscription n’est pas reconnu. Écrivez-nous et nous le ferons pour vous.'
   },
   admin: {
+    treasury: { eyebrow: 'Trésorerie de la plateforme', title: 'Argent total et bénéfices de KIFAA', balanced: 'Grand livre équilibré', unbalanced: 'Grand livre déséquilibré',
+      usersTotal: 'Argent total des utilisateurs dans l’application', available: 'Disponible', blocked: 'Bloqué (séquestre)', pendingPayout: 'Retraits en cours', referral: 'Parrainage',
+      profitNet: 'Bénéfice net de KIFAA', commission: 'Commissions KIFAA', transferFees: 'Frais de transfert à affecter', providerFees: 'Frais prestataire pris en charge',
+      profitToday: 'Bénéfice du jour', profitMonth: 'Ce mois-ci', providerHeld: 'Fonds chez le prestataire (SasPay)', providerHeldFoot: 'Selon le grand livre : à comparer au solde affiché par SasPay.',
+      depositsToday: 'Dépôts confirmés aujourd’hui', payoutsMonth: 'Retraits effectués ce mois-ci', count: '{n} opération(s)', month: 'Mois :',
+      note: 'Montants lus dans le grand livre en temps réel : chaque dépôt, retrait ou transaction n’y est inscrit qu’une seule fois.',
+      uncovered: 'Frais prestataire non couverts : {v} FCFA.', unavailable: 'Trésorerie indisponible pour le moment.' },
     health: {
       dashOk: 'Tous les composants sont surveillés chaque minute : aucun incident en cours.',
       live: 'Surveillance en direct', lastCheck: 'Dernier contrôle :', every: 'contrôle automatique chaque minute',

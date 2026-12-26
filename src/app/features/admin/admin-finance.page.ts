@@ -9,6 +9,7 @@ import { DateTimePipe, FcfaPipe, TranslatePipe } from '../../shared/pipes';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog';
 import { IconComponent } from '../../shared/icon';
 import { statusTone } from './admin-ui';
+import { PlatformTreasuryComponent } from './platform-treasury';
 
 interface RuleVersion {
   id: number; version: number; status: string;
@@ -30,10 +31,11 @@ type Action = 'submit' | 'approve' | 'reject' | 'activate';
  */
 @Component({
   selector: 'kf-admin-finance',
-  imports: [FormsModule, TranslatePipe, DateTimePipe, FcfaPipe, ConfirmDialogComponent, IconComponent],
+  imports: [FormsModule, TranslatePipe, DateTimePipe, FcfaPipe, ConfirmDialogComponent, IconComponent, PlatformTreasuryComponent],
   template: `
     @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success" role="status">{{ info() }}</div> }
+    @if (isSuper) { <kf-platform-treasury /> }
 
     @if (active(); as a) {
       <section class="band ok">
