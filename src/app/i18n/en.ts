@@ -444,7 +444,7 @@ export const EN = {
     history: 'History', operation: 'Operation', subBalance: 'Sub-balance',
     accounts: { USER_AVAILABLE: 'Available', USER_BLOCKED: 'Blocked', USER_PENDING_PAYOUT: 'Pending withdrawal', USER_REFERRAL: 'Referral' },
     journal: { DEPOSIT: 'Deposit', TX_FUNDING: 'Secured payment', TX_RELEASE: 'Release', TX_DISPUTE_SETTLEMENT: 'Dispute settlement', TX_PAYMENT_UNAPPLIED: 'Unapplied payment',
-      TRANSFER: 'Transfer', PAYOUT_RESERVATION: 'Withdrawal reservation', PAYOUT_SETTLEMENT: 'Withdrawal completed', REVERSAL: 'Reversal entry' }
+      TRANSFER: 'Transfer', PAYOUT_RESERVATION: 'Withdrawal reservation', PAYOUT_SETTLEMENT: 'Withdrawal completed', REVERSAL: 'Reversal entry', ADMIN_CREDIT: 'KIFAA credit', ADMIN_DEBIT: 'KIFAA debit' }
   },
   tx: {
     new: 'New transaction', newIntro: 'Secure a deal you already negotiated. The other party must accept the terms.', none: 'No transactions.',
@@ -850,7 +850,7 @@ export const EN = {
       profitToday: 'Profit today', profitMonth: 'This month', providerHeld: 'Funds at the provider (SasPay)', providerHeldFoot: 'Per the ledger: compare with the balance shown by SasPay.',
       depositsToday: 'Deposits confirmed today', payoutsMonth: 'Withdrawals completed this month', count: '{n} operation(s)', month: 'Month:',
       note: 'Amounts read live from the ledger: each deposit, withdrawal or transaction is recorded only once.',
-      uncovered: 'Uncovered provider fees: {v} FCFA.', unavailable: 'Treasury unavailable right now.' },
+      uncovered: 'Uncovered provider fees: {v} FCFA.', adjustments: 'Net manual credits/debits: {v} FCFA.', unavailable: 'Treasury unavailable right now.' },
     health: {
       dashOk: 'Every component is checked each minute: no ongoing incident.',
       live: 'Live monitoring', lastCheck: 'Last check:', every: 'automatic check every minute',
@@ -882,6 +882,13 @@ export const EN = {
     deleteRule: 'Delete', deleteRuleHint: 'Permanently delete this version (only possible if it was never applied).', confirmDeleteRuleTitle: 'Delete this commission rule?',
     confirmDeleteRuleText: 'The version is permanently deleted and pending requests about it are closed. A rule already applied to a transaction or transfer is kept as accounting evidence: it can only be deactivated.', ruleDeleted: 'Rule deleted.',
     writeTo: 'Write', manageStaff: 'Manage',
+    adjust: { btn: 'Credit / Debit', title: 'Credit or debit an account', sub: 'Super Admin only. The amount is added to or removed from the account’s available balance, with a reason. The customer is notified and sees the operation in their history.',
+      account: 'Account', available: 'Available balance', credit: 'Credit', debit: 'Debit', amount: 'Amount (FCFA)', reason: 'Reason (required)', reasonPh: 'E.g. SasPay deposit of 26/12 not credited',
+      after: 'Balance after the operation: {v}', tooMuch: 'The debit exceeds the available balance ({v}).', submitCredit: 'Credit {v}', submitDebit: 'Debit {v}', cancel: 'Close',
+      confirmCredit: 'Credit {v} to account {who}?', confirmDebit: 'Debit {v} from account {who}?',
+      doneCredit: 'Account {who} credited with {v}. New balance: {s}.', doneDebit: 'Account {who} debited by {v}. New balance: {s}.', already: 'Operation already recorded: it was not applied a second time.',
+      history: 'Latest manual credits and debits', historySub: 'Ledger: each operation has a “KIFAA adjustments” counter-entry, the books stay balanced.', none: 'No manual credit or debit yet.',
+      colWhen: 'Date', colAccount: 'Account', colOp: 'Operation', colAmount: 'Amount', colBalance: 'Balance before → after', colReason: 'Reason' },
     staff: {
       title: 'Staff member', lastSeen: 'Seen {when}', block: 'Block access', unblock: 'Restore access', remove: 'Remove access',
       closed: 'Access removed: this account can no longer sign in.', tasks: 'Assigned tasks', tasksSub: 'Each role only opens the matching pages and actions.',
@@ -936,7 +943,7 @@ export const EN = {
     title: 'Administration', users: 'Users', pendingKyc: 'Pending verifications', openDisputes: 'Open disputes', pendingChanges: 'Changes to approve',
     commissions: 'Platform commissions', toReconcile: 'Payments to reconcile', environment: 'Environment', txByStatus: 'Transactions by status',
     imbalance: 'ALERT: global ledger imbalance ({v}).', balanced: 'Ledger balanced (global difference: {v}).',
-    search: 'Search (email, phone, ID)', searchBtn: 'Search', roles: 'Roles', suspend: 'Suspend', reactivate: 'Reactivate', loginBlocked: 'Sign-in blocked', loginLocked: 'Locked until {time}', unblockLogin: 'Unblock', reasonPrompt: 'Reason (required):',
+    search: 'Search (name, email, phone, ID)', searchBtn: 'Search', roles: 'Roles', suspend: 'Suspend', reactivate: 'Reactivate', loginBlocked: 'Sign-in blocked', loginLocked: 'Locked until {time}', unblockLogin: 'Unblock', reasonPrompt: 'Reason (required):',
     createStaff: 'Create a staff account', staffCreated: 'Account {email} created.', staffPasswordReset: 'New temporary password for {email}.', credentialsSent: 'Their sign-in details and a temporary password were sent to {to}.', newPassword: 'New password', newPasswordHint: 'Emails a new temporary password and closes their sessions.', newPasswordConfirm: 'Send a new temporary password to {email}? The old one will stop working and their sessions will be closed.',
     tempPasswordNote: 'At first sign-in they must choose their own password. They only see the areas linked to the selected roles.',
     role: { SUPER_ADMIN: 'Super administrator', USER: 'User', ADMIN: 'Administrator', VERIFICATION_AGENT: 'Verification agent', FINANCE_AGENT: 'Finance agent', DISPUTE_AGENT: 'Dispute agent', SUPPORT: 'Support', AUDITOR: 'Auditor', CHAT_AGENT: 'Customer service agent (chat)', ACTIVITY_VIEWER: 'Active users monitoring', MARKETING: 'Marketing (leads)' },
@@ -1062,7 +1069,7 @@ export const EN = {
     bizMode: { NOT_SET: 'Not set', DISABLED: 'Transfers closed', RATE: 'Rate' },
     round: { HALF_UP: 'Nearest (0.5 rounds up)', DOWN: 'Down', UP: 'Up' },
     event: { SEEDED: 'Seeded', CREATED: 'Created', PARAMETERS_CHANGED: 'Parameters changed', SUBMITTED: 'Submitted', APPROVED: 'Approved', REJECTED: 'Rejected', ACTIVATED: 'Activated', SUPERSEDED: 'Replaced' },
-    op: { DEPOSIT: 'Deposit', WITHDRAWAL: 'Withdrawal', WITHDRAWAL_SETTLED: 'Withdrawal confirmed', WITHDRAWAL_REVERSED: 'Withdrawal cancelled', TRANSFER: 'Transfer', TRANSACTION_PAYMENT_FEE: 'SasPay fee (payment)' },
+    op: { DEPOSIT: 'Deposit', WITHDRAWAL: 'Withdrawal', WITHDRAWAL_SETTLED: 'Withdrawal confirmed', WITHDRAWAL_REVERSED: 'Withdrawal cancelled', TRANSFER: 'Transfer', TRANSACTION_PAYMENT_FEE: 'SasPay fee (payment)', ADMIN_CREDIT: 'Manual credit (Super Admin)', ADMIN_DEBIT: 'Manual debit (Super Admin)' },
     confirm: { submit: 'Submit version {v}?', approve: 'Approve version {v}?', activate: 'Activate version {v}?', reject: 'Reject version {v}?' },
     confirmText: { submit: 'It becomes pending approval.', approve: 'The parameters will be frozen. Activation remains a separate action.', activate: 'It will apply immediately to all new operations; the current active version will be replaced. No past operation is recalculated.', reject: 'The version will stay inactive. The reason is kept in the history.' },
     done: { submit: 'Version {v} submitted.', approve: 'Version {v} approved.', activate: 'Version {v} activated.', reject: 'Version {v} rejected.' }
@@ -1104,6 +1111,7 @@ export const EN = {
     ROUNDING_RULE_NOT_DEFINED: 'This amount gives non-whole fees and the rounding rule is not validated yet. Try another amount.',
     FEE_RULE_NOT_CONFIGURED: 'Fees for this payment method are not validated yet: operation unavailable.',
     PAYMENT_METHOD_NOT_AVAILABLE: 'No authorised payment provider is integrated yet for this method.',
+    ADJUST_INSUFFICIENT_BALANCE: 'Debit refused: it exceeds the account’s available balance.', ADJUST_BAD_AMOUNT: 'Invalid amount (1 to 10,000,000 FCFA per operation).', ADJUST_BAD_DIRECTION: 'Choose Credit or Debit.', ADJUST_STAFF_ACCOUNT: 'A staff account has no wallet.',
     INSUFFICIENT_FUNDS: 'Insufficient available balance.', INVALID_AMOUNT: 'Invalid amount.', INVALID_IDEMPOTENCY_KEY: 'Invalid request.', MISSING_HEADER: 'Incomplete request.',
     COUNTERPARTY_NOT_FOUND: 'No active user with this ID.', COUNTERPARTY_IS_SELF: 'You cannot transact with yourself.',
     RECIPIENT_NOT_FOUND: 'No active user with this ID.', RECIPIENT_IS_SELF: 'You cannot select yourself.',

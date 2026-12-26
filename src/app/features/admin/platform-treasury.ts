@@ -12,7 +12,7 @@ export interface Treasury {
   providerHeld: number;
   profitCommission: number; profitTransferFees: number; providerFeesAbsorbed: number; profitNet: number;
   profitToday: number; profitMonth: number; uncoveredProviderFees: number;
-  depositsToday: Flow; depositsMonth: Flow; payoutsMonth: Flow; ledgerImbalance: number;
+  depositsToday: Flow; depositsMonth: Flow; payoutsMonth: Flow; ledgerImbalance: number; adminAdjustments?: number;
 }
 
 /**
@@ -75,6 +75,7 @@ export interface Treasury {
         </div>
         <p class="tr-note"><kf-icon name="shield" [size]="14" />{{ 'admin.treasury.note' | t }}
           @if (t.uncoveredProviderFees > 0) { {{ 'admin.treasury.uncovered' | t: { v: t.uncoveredProviderFees } }} }
+          @if (t.adminAdjustments) { {{ 'admin.treasury.adjustments' | t: { v: t.adminAdjustments } }} }
           <a routerLink="/admin/reconciliation">{{ 'admin.nav.reconciliation' | t }}</a></p>
       </section>
     } @else if (failed()) {

@@ -443,7 +443,7 @@ export const FR = {
     history: 'Historique', operation: 'Opération', subBalance: 'Sous-solde',
     accounts: { USER_AVAILABLE: 'Disponible', USER_BLOCKED: 'Bloqué', USER_PENDING_PAYOUT: 'Attente de retrait', USER_REFERRAL: 'Parrainage' },
     journal: { DEPOSIT: 'Dépôt', TX_FUNDING: 'Paiement sécurisé', TX_RELEASE: 'Libération', TX_DISPUTE_SETTLEMENT: 'Règlement de litige', TX_PAYMENT_UNAPPLIED: 'Paiement non affecté',
-      TRANSFER: 'Transfert', PAYOUT_RESERVATION: 'Réservation de retrait', PAYOUT_SETTLEMENT: 'Retrait effectué', REVERSAL: 'Écriture inverse' }
+      TRANSFER: 'Transfert', PAYOUT_RESERVATION: 'Réservation de retrait', PAYOUT_SETTLEMENT: 'Retrait effectué', REVERSAL: 'Écriture inverse', ADMIN_CREDIT: 'Crédit KIFAA', ADMIN_DEBIT: 'Débit KIFAA' }
   },
   tx: {
     new: 'Nouvelle transaction', newIntro: 'Sécurisez une transaction déjà négociée. L’autre partie devra accepter les conditions.', none: 'Aucune transaction.',
@@ -848,7 +848,7 @@ export const FR = {
       profitToday: 'Bénéfice du jour', profitMonth: 'Ce mois-ci', providerHeld: 'Fonds chez le prestataire (SasPay)', providerHeldFoot: 'Selon le grand livre : à comparer au solde affiché par SasPay.',
       depositsToday: 'Dépôts confirmés aujourd’hui', payoutsMonth: 'Retraits effectués ce mois-ci', count: '{n} opération(s)', month: 'Mois :',
       note: 'Montants lus dans le grand livre en temps réel : chaque dépôt, retrait ou transaction n’y est inscrit qu’une seule fois.',
-      uncovered: 'Frais prestataire non couverts : {v} FCFA.', unavailable: 'Trésorerie indisponible pour le moment.' },
+      uncovered: 'Frais prestataire non couverts : {v} FCFA.', adjustments: 'Crédits/débits manuels nets : {v} FCFA.', unavailable: 'Trésorerie indisponible pour le moment.' },
     health: {
       dashOk: 'Tous les composants sont surveillés chaque minute : aucun incident en cours.',
       live: 'Surveillance en direct', lastCheck: 'Dernier contrôle :', every: 'contrôle automatique chaque minute',
@@ -880,6 +880,13 @@ export const FR = {
     deleteRule: 'Supprimer', deleteRuleHint: 'Supprimer définitivement cette version (possible seulement si elle n’a jamais été appliquée).', confirmDeleteRuleTitle: 'Supprimer cette règle de commission ?',
     confirmDeleteRuleText: 'La version est supprimée définitivement et les demandes en attente la concernant sont closes. Une règle déjà appliquée à une transaction ou un transfert est conservée comme preuve comptable : elle ne peut qu’être désactivée.', ruleDeleted: 'Règle supprimée.',
     writeTo: 'Écrire', manageStaff: 'Gérer',
+    adjust: { btn: 'Créditer / Débiter', title: 'Créditer ou débiter un compte', sub: 'Réservé au Super Admin. Le montant est ajouté ou retiré du solde disponible du compte, avec un motif. Le client est notifié et voit l’opération dans son historique.',
+      account: 'Compte', available: 'Solde disponible', credit: 'Créditer', debit: 'Débiter', amount: 'Montant (FCFA)', reason: 'Motif (obligatoire)', reasonPh: 'Ex. : dépôt SasPay du 26/12 non crédité',
+      after: 'Nouveau solde après l’opération : {v}', tooMuch: 'Le débit dépasse le solde disponible ({v}).', submitCredit: 'Créditer {v}', submitDebit: 'Débiter {v}', cancel: 'Fermer',
+      confirmCredit: 'Créditer {v} sur le compte {who} ?', confirmDebit: 'Débiter {v} du compte {who} ?',
+      doneCredit: 'Compte {who} crédité de {v}. Nouveau solde : {s}.', doneDebit: 'Compte {who} débité de {v}. Nouveau solde : {s}.', already: 'Opération déjà enregistrée : elle n’a pas été appliquée une seconde fois.',
+      history: 'Derniers crédits et débits manuels', historySub: 'Grand livre : chaque opération a une contrepartie « Ajustements KIFAA », les comptes restent équilibrés.', none: 'Aucun crédit ni débit manuel pour le moment.',
+      colWhen: 'Date', colAccount: 'Compte', colOp: 'Opération', colAmount: 'Montant', colBalance: 'Solde avant → après', colReason: 'Motif' },
     staff: {
       title: 'Membre du personnel', lastSeen: 'Vu {when}', block: 'Bloquer l’accès', unblock: 'Rétablir l’accès', remove: 'Retirer l’accès',
       closed: 'Accès retiré : ce compte ne peut plus se connecter.', tasks: 'Tâches confiées', tasksSub: 'Chaque rôle ouvre uniquement les pages et actions correspondantes.',
@@ -934,7 +941,7 @@ export const FR = {
     title: 'Administration', users: 'Utilisateurs', pendingKyc: 'Vérifications en attente', openDisputes: 'Litiges ouverts', pendingChanges: 'Changements à approuver',
     commissions: 'Commissions plateforme', toReconcile: 'Paiements à rapprocher', environment: 'Environnement', txByStatus: 'Transactions par statut',
     imbalance: 'ALERTE : déséquilibre global du grand livre ({v}).', balanced: 'Grand livre équilibré (écart global : {v}).',
-    search: 'Rechercher (e-mail, téléphone, ID)', searchBtn: 'Rechercher', roles: 'Rôles', suspend: 'Suspendre', reactivate: 'Réactiver', loginBlocked: 'Connexion bloquée', loginLocked: 'Verrouillé jusqu’à {time}', unblockLogin: 'Débloquer', reasonPrompt: 'Motif (obligatoire) :',
+    search: 'Rechercher (nom, e-mail, téléphone, ID)', searchBtn: 'Rechercher', roles: 'Rôles', suspend: 'Suspendre', reactivate: 'Réactiver', loginBlocked: 'Connexion bloquée', loginLocked: 'Verrouillé jusqu’à {time}', unblockLogin: 'Débloquer', reasonPrompt: 'Motif (obligatoire) :',
     createStaff: 'Créer un compte du personnel', staffCreated: 'Compte {email} créé.', staffPasswordReset: 'Nouveau mot de passe provisoire pour {email}.', credentialsSent: 'Ses identifiants et un mot de passe provisoire ont été envoyés à {to}.', newPassword: 'Nouveau mot de passe', newPasswordHint: 'Envoie un nouveau mot de passe provisoire par e-mail et ferme ses sessions.', newPasswordConfirm: 'Envoyer un nouveau mot de passe provisoire à {email} ? L’ancien ne fonctionnera plus et ses sessions seront fermées.',
     tempPasswordNote: 'À sa première connexion, il devra choisir son propre mot de passe. Il ne verra que les espaces liés aux rôles cochés.',
     role: { SUPER_ADMIN: 'Super administrateur', USER: 'Utilisateur', ADMIN: 'Administrateur', VERIFICATION_AGENT: 'Agent de vérification', FINANCE_AGENT: 'Agent financier', DISPUTE_AGENT: 'Agent de litiges', SUPPORT: 'Support', AUDITOR: 'Auditeur', CHAT_AGENT: 'Agent service client (messagerie)', ACTIVITY_VIEWER: 'Suivi des utilisateurs actifs', MARKETING: 'Marketing (prospects)' },
@@ -1060,7 +1067,7 @@ export const FR = {
     bizMode: { NOT_SET: 'Non définie', DISABLED: 'Transferts fermés', RATE: 'Taux' },
     round: { HALF_UP: 'Au plus proche (0,5 vers le haut)', DOWN: 'Vers le bas', UP: 'Vers le haut' },
     event: { SEEDED: 'Intégrée', CREATED: 'Créée', PARAMETERS_CHANGED: 'Paramètres modifiés', SUBMITTED: 'Soumise', APPROVED: 'Approuvée', REJECTED: 'Refusée', ACTIVATED: 'Activée', SUPERSEDED: 'Remplacée' },
-    op: { DEPOSIT: 'Dépôt', WITHDRAWAL: 'Retrait', WITHDRAWAL_SETTLED: 'Retrait confirmé', WITHDRAWAL_REVERSED: 'Retrait annulé', TRANSFER: 'Transfert', TRANSACTION_PAYMENT_FEE: 'Commission SasPay (paiement)' },
+    op: { DEPOSIT: 'Dépôt', WITHDRAWAL: 'Retrait', WITHDRAWAL_SETTLED: 'Retrait confirmé', WITHDRAWAL_REVERSED: 'Retrait annulé', TRANSFER: 'Transfert', TRANSACTION_PAYMENT_FEE: 'Commission SasPay (paiement)', ADMIN_CREDIT: 'Crédit manuel (Super Admin)', ADMIN_DEBIT: 'Débit manuel (Super Admin)' },
     confirm: { submit: 'Soumettre la version {v} ?', approve: 'Approuver la version {v} ?', activate: 'Activer la version {v} ?', reject: 'Refuser la version {v} ?' },
     confirmText: { submit: 'Elle passe en attente d’approbation.', approve: 'Les paramètres seront figés. L’activation reste une action distincte.', activate: 'Elle s’appliquera immédiatement à toutes les nouvelles opérations ; la version active actuelle sera remplacée. Aucune opération passée n’est recalculée.', reject: 'La version restera inactive. Le motif est conservé dans l’historique.' },
     done: { submit: 'Version {v} soumise.', approve: 'Version {v} approuvée.', activate: 'Version {v} activée.', reject: 'Version {v} refusée.' }
@@ -1102,6 +1109,7 @@ export const FR = {
     ROUNDING_RULE_NOT_DEFINED: 'Ce montant donne des frais non entiers et la règle d’arrondi n’est pas encore validée. Essayez un autre montant.',
     FEE_RULE_NOT_CONFIGURED: 'Les frais de ce moyen de paiement ne sont pas encore validés : opération indisponible.',
     PAYMENT_METHOD_NOT_AVAILABLE: 'Aucun prestataire de paiement agréé n’est encore intégré pour ce moyen de paiement.',
+    ADJUST_INSUFFICIENT_BALANCE: 'Débit impossible : il dépasse le solde disponible du compte.', ADJUST_BAD_AMOUNT: 'Montant invalide (de 1 à 10 000 000 FCFA par opération).', ADJUST_BAD_DIRECTION: 'Choisissez Créditer ou Débiter.', ADJUST_STAFF_ACCOUNT: 'Un compte du personnel n’a pas de portefeuille.',
     INSUFFICIENT_FUNDS: 'Solde disponible insuffisant.', INVALID_AMOUNT: 'Montant invalide.', INVALID_IDEMPOTENCY_KEY: 'Requête invalide.', MISSING_HEADER: 'Requête incomplète.',
     COUNTERPARTY_NOT_FOUND: 'Aucun utilisateur actif avec cet ID.', COUNTERPARTY_IS_SELF: 'Vous ne pouvez pas traiter avec vous-même.',
     RECIPIENT_NOT_FOUND: 'Aucun utilisateur actif avec cet ID.', RECIPIENT_IS_SELF: 'Vous ne pouvez pas vous choisir vous-même.',
