@@ -8,19 +8,16 @@ import { I18nService } from '../../core/i18n.service';
 import { errorMessage } from '../../core/api';
 import { Page } from '../../core/models';
 import { IconComponent } from '../../shared/icon';
-import { DateTimePipe, FcfaPipe, TranslatePipe, fcfa } from '../../shared/pipes';
+import { DateTimePipe, TranslatePipe } from '../../shared/pipes';
 import { STAFF_ROLES, initialsOf, statusTone } from './admin-ui';
 
 interface AdminUser { id: number; userCode: string; email: string; phone: string; accountType: string; status: string;
   roles: string[]; emailVerified: boolean; phoneVerified: boolean; kycStatus: string; createdAt: string;
   loginBlocked: boolean; lockedUntil: string | null; fullName?: string | null; }
-interface Adjustment { reference: string; type: string; userId: number; userCode: string; amount: number; sdBefore: number; sdAfter: number;
-  createdAt: string; description: string | null; }
-interface AdjustResult { reference: string; type: string; amount: number; availableBefore: number; availableAfter: number; alreadyDone: boolean; }
 
 @Component({
   selector: 'kf-admin-users',
-  imports: [FormsModule, RouterLink, TranslatePipe, DateTimePipe, FcfaPipe, IconComponent],
+  imports: [FormsModule, RouterLink, TranslatePipe, DateTimePipe, IconComponent],
   template: `
     @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
     @if (created(); as c) {
@@ -33,41 +30,6 @@ interface AdjustResult { reference: string; type: string; amount: number; availa
         </div>
       </div>
     }
-    @if (adjustDone(); as m) { <div class="alert alert-success adj-done" role="status"><kf-icon name="check" [size]="16" />{{ m }}</div> }
-
-    @if (adj(); as a) {
-      <section class="panel adj" aria-labelledby="adj-title">
-        <header class="panel-head"><div><h3 id="adj-title">{{ 'admin.adjust.title' | t }}</h3><p>{{ 'admin.adjust.sub' | t }}</p></div></header>
-        <div class="adj-who">
-          <span class="who-av">{{ initials(a.fullName || a.email) }}</span>
-          <span class="who-txt"><strong>{{ a.fullName || a.email }}</strong><small><span class="mono">{{ a.userCode }}</span> · {{ a.email }}</small></span>
-          <span class="adj-bal"><small>{{ 'admin.adjust.available' | t }}</small><strong>{{ adjBalance() === null ? '…' : (adjBalance() | fcfa) }}</strong></span>
-        </div>
-        <div class="adj-dir" role="radiogroup" [attr.aria-label]="'admin.adjust.title' | t">
-          <button type="button" role="radio" [attr.aria-checked]="adjDir === 'CREDIT'" [class.on]="adjDir === 'CREDIT'" class="credit" (click)="adjDir = 'CREDIT'">
-            <kf-icon name="arrowDownLeft" [size]="16" />{{ 'admin.adjust.credit' | t }}</button>
-          <button type="button" role="radio" [attr.aria-checked]="adjDir === 'DEBIT'" [class.on]="adjDir === 'DEBIT'" class="debit" (click)="adjDir = 'DEBIT'">
-            <kf-icon name="arrowUpRight" [size]="16" />{{ 'admin.adjust.debit' | t }}</button>
-        </div>
-        <div class="grid grid-2">
-          <div class="field"><label for="adj-amt">{{ 'admin.adjust.amount' | t }}</label>
-            <input id="adj-amt" type="number" inputmode="numeric" min="1" step="1" [(ngModel)]="adjAmount" placeholder="1000"></div>
-          <div class="field"><label for="adj-why">{{ 'admin.adjust.reason' | t }}</label>
-            <input id="adj-why" maxlength="400" [(ngModel)]="adjReason" [placeholder]="'admin.adjust.reasonPh' | t"></div>
-        </div>
-        @if (adjBalance() !== null && amountOk()) {
-          @if (tooMuch()) { <p class="adj-note bad"><kf-icon name="alert" [size]="14" />{{ 'admin.adjust.tooMuch' | t: { v: (adjBalance() | fcfa) } }}</p> }
-          @else { <p class="adj-note"><kf-icon name="wallet" [size]="14" />{{ 'admin.adjust.after' | t: { v: (afterBalance() | fcfa) } }}</p> }
-        }
-        <div class="adj-actions">
-          <button class="btn" [class.btn-primary]="adjDir === 'CREDIT'" [class.btn-danger]="adjDir === 'DEBIT'" (click)="submitAdjust(a)"
-                  [disabled]="busy() || !amountOk() || !adjReason.trim() || tooMuch() || adjBalance() === null">
-            {{ (adjDir === 'CREDIT' ? 'admin.adjust.submitCredit' : 'admin.adjust.submitDebit') | t: { v: amountOk() ? (adjAmount! | fcfa) : '' } }}</button>
-          <button class="btn btn-outline-primary" (click)="closeAdjust()">{{ 'admin.adjust.cancel' | t }}</button>
-        </div>
-      </section>
-    }
-
     <section class="panel">
       <div class="toolbar">
         <label class="search"><kf-icon name="search" [size]="17" /><span class="sr-only">{{ 'admin.search' | t }}</span>
@@ -84,7 +46,10 @@ interface AdjustResult { reference: string; type: string; amount: number; availa
                 <td><div class="who"><span class="who-av" [class.staff]="u.accountType === 'STAFF'">{{ initials(u.fullName || u.email) }}</span>
                   <span class="who-txt"><strong>{{ u.fullName || u.email }}@if (u.emailVerified) {<span class="ok-mark" [attr.title]="'admin.verified' | t">✓</span>}</strong>
                     <small>@if (u.fullName) { {{ u.email }} · }<span class="mono">{{ u.userCode }}</span> · {{ u.phone }}
-                      @for (r of u.roles; track r) { @if (r !== 'USER') { · {{ 'admin.role.' + r | t }} } }</small></span></div></td>
+                      @for (r of u.roles; track r) { @if (r !== 'USER') { · {{ 'admin.role.' + r | t }} } }</small>
+                    @if (isSuper && u.accountType !== 'STAFF' && u.status !== 'CLOSED') {
+                      <a class="btn btn-sm btn-primary adj-link" routerLink="/admin/adjust" [queryParams]="{ account: u.userCode }">
+                        <kf-icon name="wallet" [size]="14" />{{ 'admin.adjust.btn' | t }}</a> }</span></div></td>
                 <td><div class="stack-pills col"><span class="pill plain">{{ 'admin.dash.type.' + u.accountType | t }}</span>
                   @if (u.accountType !== 'STAFF') { <span class="pill" [attr.data-tone]="statusTone(u.kycStatus)">{{ 'kyc.status.' + u.kycStatus | t }}</span> }</div></td>
                 <td><div class="stack-pills">
@@ -94,8 +59,6 @@ interface AdjustResult { reference: string; type: string; amount: number; availa
                 </div></td>
                 <td class="muted nowrap">{{ day(u.createdAt) }}</td>
                 <td class="actions">
-                  @if (isSuper && u.accountType !== 'STAFF' && u.status !== 'CLOSED') {
-                    <button class="btn btn-sm btn-primary" (click)="openAdjust(u)"><kf-icon name="wallet" [size]="14" />{{ 'admin.adjust.btn' | t }}</button> }
                   @if (canManage && (u.loginBlocked || isLocked(u))) {
                     <button class="btn btn-sm btn-primary" (click)="unblock(u)">{{ 'admin.unblockLogin' | t }}</button> }
                   @if (canManage && !u.roles.includes('SUPER_ADMIN')) {
@@ -123,32 +86,6 @@ interface AdjustResult { reference: string; type: string; amount: number; availa
       }
     </section>
 
-    @if (isSuper) {
-      <section class="panel">
-        <header class="panel-head"><div><h3>{{ 'admin.adjust.history' | t }}</h3><p>{{ 'admin.adjust.historySub' | t }}</p></div></header>
-        <div class="table-wrap">
-          <table class="adm-table">
-            <thead><tr><th>{{ 'admin.adjust.colWhen' | t }}</th><th>{{ 'admin.adjust.colAccount' | t }}</th><th>{{ 'admin.adjust.colOp' | t }}</th>
-              <th class="num">{{ 'admin.adjust.colAmount' | t }}</th><th class="num">{{ 'admin.adjust.colBalance' | t }}</th><th>{{ 'admin.adjust.colReason' | t }}</th></tr></thead>
-            <tbody>
-              @for (h of history(); track h.reference) {
-                <tr>
-                  <td class="muted nowrap">{{ h.createdAt | dt }}</td>
-                  <td><span class="mono">{{ h.userCode }}</span><small class="sub mono">{{ h.reference }}</small></td>
-                  <td><span class="pill" [attr.data-tone]="h.type === 'ADMIN_CREDIT' ? 'green' : 'red'">{{ 'finance.op.' + h.type | t }}</span></td>
-                  <td class="num nowrap"><strong>{{ h.type === 'ADMIN_CREDIT' ? '+' : '−' }}{{ h.amount | fcfa }}</strong></td>
-                  <td class="num nowrap muted">{{ h.sdBefore | fcfa }} → {{ h.sdAfter | fcfa }}</td>
-                  <td>{{ h.description }}</td>
-                </tr>
-              } @empty {
-                <tr><td colspan="6"><div class="empty-state"><kf-icon name="wallet" [size]="22" />{{ 'admin.adjust.none' | t }}</div></td></tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </section>
-    }
-
     @if (canCreateStaff) {
       <section class="panel">
         <header class="panel-head"><div><h3>{{ 'admin.createStaff' | t }}</h3><p>{{ 'admin.createStaffSub' | t }}</p></div></header>
@@ -174,24 +111,7 @@ interface AdjustResult { reference: string; type: string; amount: number; availa
     }
   `,
   styles: `
-    .adj { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
-    .adj-done { display: flex; align-items: center; gap: .5rem; }
-    .adj-who { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2, var(--surface)); margin-bottom: 1rem; flex-wrap: wrap; }
-    .adj-who .who-txt { display: flex; flex-direction: column; min-width: 0; }
-    .adj-who .who-txt small { color: var(--ink-600); }
-    .adj-bal { margin-left: auto; text-align: right; display: flex; flex-direction: column; }
-    .adj-bal small { color: var(--ink-600); font-size: .75rem; }
-    .adj-bal strong { font-size: 1.15rem; color: var(--ink-900); font-variant-numeric: tabular-nums; }
-    .adj-dir { display: inline-flex; gap: .4rem; margin-bottom: 1rem; }
-    .adj-dir button { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-800); font-weight: 600; font-size: .85rem; cursor: pointer; }
-    .adj-dir button.credit.on { background: var(--green-50, #e9f7ef); border-color: var(--green-700, #1e7b45); color: var(--green-700, #1e7b45); }
-    .adj-dir button.debit.on { background: var(--red-50, #fdecec); border-color: var(--red-700, #b42318); color: var(--red-700, #b42318); }
-    .adj-dir button:focus-visible { outline: 3px solid rgba(16, 42, 86, .35); outline-offset: 2px; }
-    .adj-note { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--ink-700); margin: .2rem 0 .9rem; }
-    .adj-note.bad { color: var(--red-700); }
-    .adj-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
-    .num { text-align: right; }
-    .sub { display: block; font-size: .72rem; color: var(--ink-600); }
+    .adj-link { align-self: flex-start; margin-top: .35rem; display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
     .stack-pills { display: flex; flex-wrap: wrap; gap: .3rem; }
     .stack-pills.col { flex-direction: column; align-items: flex-start; }
     .danger-txt { color: var(--red-700); }
@@ -219,15 +139,6 @@ export class AdminUsersPage {
   readonly canCreateStaff = this.session.hasPermission('STAFF_MANAGE');
   /** Crédit / débit manuel d'un compte : Super Admin uniquement (contrôlé aussi côté serveur). */
   readonly isSuper = this.session.user()?.roles.includes('SUPER_ADMIN') ?? false;
-  readonly adj = signal<AdminUser | null>(null);
-  readonly adjBalance = signal<number | null>(null);
-  readonly adjustDone = signal<string | null>(null);
-  readonly history = signal<Adjustment[]>([]);
-  adjDir: 'CREDIT' | 'DEBIT' = 'CREDIT';
-  adjAmount: number | null = null;
-  adjReason = '';
-  /** Une clé par opération : un double clic ou une connexion coupée ne crédite/débite qu'une fois. */
-  private adjKey = '';
   readonly staffRoles = STAFF_ROLES;
   private readonly canSupport = this.session.hasPermission('SUPPORT_CHAT');
   private readonly canAnyone = this.session.hasPermission('CHAT_ANYONE');
@@ -244,68 +155,9 @@ export class AdminUsersPage {
 
   constructor() {
     this.load(0);
-    if (this.isSuper) { this.loadHistory(); }
   }
 
-  amountOk(): boolean {
-    return this.adjAmount !== null && Number.isInteger(this.adjAmount) && this.adjAmount > 0;
-  }
 
-  tooMuch(): boolean {
-    return this.adjDir === 'DEBIT' && this.amountOk() && this.adjBalance() !== null && this.adjAmount! > this.adjBalance()!;
-  }
-
-  afterBalance(): number {
-    const b = this.adjBalance() ?? 0;
-    return this.adjDir === 'CREDIT' ? b + (this.adjAmount ?? 0) : b - (this.adjAmount ?? 0);
-  }
-
-  openAdjust(u: AdminUser): void {
-    this.adj.set(u);
-    this.adjDir = 'CREDIT';
-    this.adjAmount = null;
-    this.adjReason = '';
-    this.adjKey = crypto.randomUUID();
-    this.adjustDone.set(null);
-    this.error.set(null);
-    this.adjBalance.set(null);
-    this.http.get<{ available: number }>(`${environment.apiBase}/admin/finance/users/${u.id}/wallet`)
-      .subscribe({ next: w => this.adjBalance.set(w.available), error: e => this.error.set(errorMessage(e, this.i18n)) });
-    setTimeout(() => document.getElementById('adj-amt')?.focus(), 0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  closeAdjust(): void {
-    this.adj.set(null);
-  }
-
-  submitAdjust(u: AdminUser): void {
-    if (!this.amountOk() || !this.adjReason.trim()) { return; }
-    const lang = this.i18n.lang();
-    const who = u.fullName || u.email;
-    const v = fcfa(this.adjAmount!, lang);
-    if (!confirm(this.i18n.t(this.adjDir === 'CREDIT' ? 'admin.adjust.confirmCredit' : 'admin.adjust.confirmDebit', { v, who }))) { return; }
-    this.busy.set(true);
-    this.error.set(null);
-    this.http.post<AdjustResult>(`${environment.apiBase}/admin/finance/users/${u.id}/adjust`,
-      { direction: this.adjDir, amount: this.adjAmount, reason: this.adjReason.trim() }, { headers: { 'Idempotency-Key': this.adjKey } })
-      .subscribe({
-        next: r => {
-          this.busy.set(false);
-          this.adjustDone.set(r.alreadyDone ? this.i18n.t('admin.adjust.already')
-            : this.i18n.t(r.type === 'ADMIN_CREDIT' ? 'admin.adjust.doneCredit' : 'admin.adjust.doneDebit',
-              { who, v: fcfa(r.amount, lang), s: fcfa(r.availableAfter, lang) }));
-          this.adj.set(null);
-          this.loadHistory();
-        },
-        error: e => { this.busy.set(false); this.error.set(errorMessage(e, this.i18n)); }
-      });
-  }
-
-  private loadHistory(): void {
-    this.http.get<Adjustment[]>(`${environment.apiBase}/admin/finance/adjustments?limit=30`)
-      .subscribe({ next: h => this.history.set(h), error: () => {} });
-  }
 
   load(p: number): void {
     this.http.get<Page<AdminUser>>(`${environment.apiBase}/admin/users?page=${p}&q=${encodeURIComponent(this.q)}`)

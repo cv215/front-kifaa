@@ -880,7 +880,7 @@ export const FR = {
     deleteRule: 'Supprimer', deleteRuleHint: 'Supprimer définitivement cette version (possible seulement si elle n’a jamais été appliquée).', confirmDeleteRuleTitle: 'Supprimer cette règle de commission ?',
     confirmDeleteRuleText: 'La version est supprimée définitivement et les demandes en attente la concernant sont closes. Une règle déjà appliquée à une transaction ou un transfert est conservée comme preuve comptable : elle ne peut qu’être désactivée.', ruleDeleted: 'Règle supprimée.',
     writeTo: 'Écrire', manageStaff: 'Gérer',
-    adjust: { btn: 'Créditer / Débiter', title: 'Créditer ou débiter un compte', sub: 'Réservé au Super Admin. Le montant est ajouté ou retiré du solde disponible du compte, avec un motif. Le client est notifié et voit l’opération dans son historique.',
+    adjust: { step1: '1. Trouver le compte', noAccount: 'Aucun compte client trouvé.', btn: 'Créditer / Débiter', title: 'Créditer ou débiter un compte', sub: 'Réservé au Super Admin. Le montant est ajouté ou retiré du solde disponible du compte, avec un motif. Le client est notifié et voit l’opération dans son historique.',
       account: 'Compte', available: 'Solde disponible', credit: 'Créditer', debit: 'Débiter', amount: 'Montant (FCFA)', reason: 'Motif (obligatoire)', reasonPh: 'Ex. : dépôt SasPay du 26/12 non crédité',
       after: 'Nouveau solde après l’opération : {v}', tooMuch: 'Le débit dépasse le solde disponible ({v}).', submitCredit: 'Créditer {v}', submitDebit: 'Débiter {v}', cancel: 'Fermer',
       confirmCredit: 'Créditer {v} sur le compte {who} ?', confirmDebit: 'Débiter {v} du compte {who} ?',
@@ -984,7 +984,7 @@ export const FR = {
       transactions: 'Toutes les transactions de la plateforme, des plus récentes aux plus anciennes.', disputes: 'Litiges ouverts en attente d’une décision motivée.',
       finance: 'Règles du moteur financier (dépôt, retrait, transfert) : versions, approbation par le Super Admin, historique et journal.',
       rules: 'Taux de commission et frais appliqués aux nouvelles opérations ; chaque changement est tracé.', changes: 'Demandes de changement de configuration à valider.',
-      reconciliation: 'Équilibre du grand livre et paiements au résultat incertain.', audit: 'Historique infalsifiable des actions sensibles.',
+      reconciliation: 'Équilibre du grand livre et paiements au résultat incertain.', adjust: 'Ajoutez ou retirez de l’argent sur le solde d’un compte client (Super Admin uniquement).', audit: 'Historique infalsifiable des actions sensibles.',
       analytics: 'Audience du site et inscriptions par pays et par ville, calculées sur les données réelles.',
       messages: 'Service client et messages avec les clients, fournisseurs, entreprises et l’équipe.', activity: 'Clients, fournisseurs et entreprises actifs en ce moment et récemment.',
       leads: 'Visiteurs non inscrits qui acceptent d’être recontactés pour découvrir KIFAA.', staff: 'Rôles, accès et historique détaillé de ce membre du personnel.' },
@@ -1043,7 +1043,7 @@ export const FR = {
       privacy: 'Mesure anonyme : aucune adresse IP ni donnée personnelle n’est enregistrée, et les navigateurs réglés sur « Ne pas me suivre » ne sont pas comptés. Une visite commence après 30 minutes d’inactivité.'
     },
     nav: { dashboard: 'Tableau de bord', finance: 'Configuration financière', users: 'Utilisateurs', verifications: 'Vérifications', transactions: 'Transactions', disputes: 'Litiges', rules: 'Commissions & frais',
-      changes: 'Approbations', reconciliation: 'Rapprochement', audit: 'Audit', analytics: 'Statistiques', messages: 'Messages', activity: 'Utilisateurs actifs', leads: 'Prospects', health: 'Santé de l’application' }
+      changes: 'Approbations', reconciliation: 'Rapprochement', adjust: 'Créditer / Débiter', audit: 'Audit', analytics: 'Statistiques', messages: 'Messages', activity: 'Utilisateurs actifs', leads: 'Prospects', health: 'Santé de l’application' }
   },
   finance: {
     title: 'Configuration financière', activeVersion: 'Version {v} active', activeSince: 'Appliquée depuis le',

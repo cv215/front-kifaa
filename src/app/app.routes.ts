@@ -86,6 +86,9 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/admin-changes.page').then(m => m.AdminChangesPage) },
       { path: 'reconciliation', canActivate: [permGuard], data: { perms: ['FINANCE_READ'], title: 'admin.nav.reconciliation', subtitle: 'admin.sub.reconciliation' },
         loadComponent: () => import('./features/admin/admin-reconciliation.page').then(m => m.AdminReconciliationPage) },
+      // Crédit / débit manuel d'un compte : Super Admin uniquement (aussi contrôlé côté serveur).
+      { path: 'adjust', canActivate: [permGuard], data: { roles: ['SUPER_ADMIN'], title: 'admin.nav.adjust', subtitle: 'admin.sub.adjust' },
+        loadComponent: () => import('./features/admin/admin-adjust.page').then(m => m.AdminAdjustPage) },
       // Messagerie : ouverte à tout le personnel (le super administrateur peut écrire à chacun) ;
       // la boîte du service client et l'envoi du premier message dépendent des permissions SUPPORT_CHAT / CHAT_ANYONE.
       { path: 'messages', data: { space: 'admin', title: 'admin.nav.messages', subtitle: 'admin.sub.messages' },

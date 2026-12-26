@@ -79,7 +79,8 @@ export class AdminShell {
     { key: 'operations', items: [
       { key: 'transactions', icon: 'receipt', link: '/admin/transactions', allowed: () => this.can('TX_READ_ALL') },
       { key: 'disputes', icon: 'scale', link: '/admin/disputes', allowed: () => this.can('DISPUTE_MANAGE'), badge: () => this.d()?.openDisputes ?? 0, tone: 'red' },
-      { key: 'reconciliation', icon: 'wallet', link: '/admin/reconciliation', allowed: () => this.can('FINANCE_READ'), badge: () => this.d()?.paymentsToReconcile ?? 0, tone: 'amber' }
+      { key: 'reconciliation', icon: 'wallet', link: '/admin/reconciliation', allowed: () => this.can('FINANCE_READ'), badge: () => this.d()?.paymentsToReconcile ?? 0, tone: 'amber' },
+      { key: 'adjust', icon: 'wallet', link: '/admin/adjust', allowed: () => this.isSuperAdmin() }
     ] },
     { key: 'compliance', items: [
       { key: 'users', icon: 'user', link: '/admin/users', allowed: () => this.can('USER_READ') },

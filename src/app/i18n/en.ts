@@ -882,7 +882,7 @@ export const EN = {
     deleteRule: 'Delete', deleteRuleHint: 'Permanently delete this version (only possible if it was never applied).', confirmDeleteRuleTitle: 'Delete this commission rule?',
     confirmDeleteRuleText: 'The version is permanently deleted and pending requests about it are closed. A rule already applied to a transaction or transfer is kept as accounting evidence: it can only be deactivated.', ruleDeleted: 'Rule deleted.',
     writeTo: 'Write', manageStaff: 'Manage',
-    adjust: { btn: 'Credit / Debit', title: 'Credit or debit an account', sub: 'Super Admin only. The amount is added to or removed from the account’s available balance, with a reason. The customer is notified and sees the operation in their history.',
+    adjust: { step1: '1. Find the account', noAccount: 'No customer account found.', btn: 'Credit / Debit', title: 'Credit or debit an account', sub: 'Super Admin only. The amount is added to or removed from the account’s available balance, with a reason. The customer is notified and sees the operation in their history.',
       account: 'Account', available: 'Available balance', credit: 'Credit', debit: 'Debit', amount: 'Amount (FCFA)', reason: 'Reason (required)', reasonPh: 'E.g. SasPay deposit of 26/12 not credited',
       after: 'Balance after the operation: {v}', tooMuch: 'The debit exceeds the available balance ({v}).', submitCredit: 'Credit {v}', submitDebit: 'Debit {v}', cancel: 'Close',
       confirmCredit: 'Credit {v} to account {who}?', confirmDebit: 'Debit {v} from account {who}?',
@@ -986,7 +986,7 @@ export const EN = {
       transactions: 'Every transaction on the platform, newest first.', disputes: 'Open disputes awaiting a reasoned decision.',
       finance: 'Financial engine rules (deposit, withdrawal, transfer): versions, Super Admin approval, history and journal.',
       rules: 'Commission rates and fees applied to new operations; every change is logged.', changes: 'Configuration change requests to validate.',
-      reconciliation: 'Ledger balance and payments with an uncertain outcome.', audit: 'Tamper-proof history of sensitive actions.',
+      reconciliation: 'Ledger balance and payments with an uncertain outcome.', adjust: 'Add or remove money on a customer account balance (Super Admin only).', audit: 'Tamper-proof history of sensitive actions.',
       analytics: 'Site audience and sign-ups by country and city, computed from real data.',
       messages: 'Customer service and messages with clients, suppliers, businesses and the team.', activity: 'Clients, suppliers and businesses active right now and recently.',
       leads: 'Unregistered visitors who agree to be contacted to discover KIFAA.', staff: 'Roles, access and detailed history of this staff member.' },
@@ -1045,7 +1045,7 @@ export const EN = {
       privacy: 'Anonymous measurement: no IP address or personal data is stored, and browsers set to “Do Not Track” are not counted. A visit starts after 30 minutes of inactivity.'
     },
     nav: { dashboard: 'Dashboard', finance: 'Financial configuration', users: 'Users', verifications: 'Verifications', transactions: 'Transactions', disputes: 'Disputes', rules: 'Commissions & fees',
-      changes: 'Approvals', reconciliation: 'Reconciliation', audit: 'Audit', analytics: 'Statistics', messages: 'Messages', activity: 'Active users', leads: 'Leads', health: 'Application health' }
+      changes: 'Approvals', reconciliation: 'Reconciliation', adjust: 'Credit / Debit', audit: 'Audit', analytics: 'Statistics', messages: 'Messages', activity: 'Active users', leads: 'Leads', health: 'Application health' }
   },
   finance: {
     title: 'Financial configuration', activeVersion: 'Version {v} active', activeSince: 'Applied since',
