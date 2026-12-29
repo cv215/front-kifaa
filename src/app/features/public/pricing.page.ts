@@ -166,8 +166,8 @@ const QUICK = [10000, 50000, 100000, 500000];
                       <span class="op-ico"><i class="bi bi-box-arrow-up" aria-hidden="true"></i></span>
                     </div>
                     <h3 class="h4 fw-bold mb-1">{{ 'site.pricing.payoutTitle' | t }}</h3>
-                    <p class="op-big mb-3">{{ num(f.withdrawalDeductionPercent) }}<small>%</small></p>
-                    <p class="text-body-secondary mb-0">{{ 'site.pricing.payoutText' | t: { p: num(f.withdrawalDeductionPercent) } }}</p>
+                    <p class="op-big mb-3">2<small>%</small> / 1<small>%</small></p>
+                    <p class="text-body-secondary mb-0">{{ 'site.pricing.payoutText' | t }}</p>
                   </div>
                 </article>
               </div>

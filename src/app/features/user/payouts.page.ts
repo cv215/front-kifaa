@@ -12,14 +12,16 @@ import { RevealToggleComponent } from '../../shared/reveal-toggle';
 import { MethodSelectComponent, PayLogoComponent } from '../../shared/pay-method';
 import { OpTrackerComponent } from '../../shared/op-tracker';
 import { CardFormComponent } from '../../shared/card-form';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog';
 
 interface Destination { id: number; method: string; holderName: string; accountMasked: string; verified: boolean; primary: boolean; createdAt: string; }
 interface PayoutView { reference: string; amount: number; fee: number; realAmount: number | null; debited: number | null; status: string; destinationId: number; createdAt: string; failureReason?: string | null; }
-/** Aperçu du moteur financier : MP, commission SasPay, MR, retenue de 1 % de SD, débit et solde après (jamais SP). */
-interface WithdrawalQuote { amount: number; providerFee: number; realAmount: number; onePercent: number; debited: number; balanceAfter: number; allowed: boolean; refusalReason: string | null; maxAmount: number; }
+/** Aperçu du moteur financier : montant saisi, commission KIFAA (2 % / 1 %), commission SasPay, montant reçu et solde après. */
+interface WithdrawalQuote { amount: number; commissionRate: number; commission: number; providerFee: number; realAmount: number; debited: number; balanceAfter: number;
+  allowed: boolean; refusalReason: string | null; maxAmount: number; minAmount: number; }
 
 /** Montants proposés en un clic (raccourcis de saisie, sans effet sur les règles). */
-const QUICK = [5000, 10000, 25000, 50000, 100000];
+const QUICK = [3000, 5000, 10000, 25000, 50000];
 /** Moyens proposés, dans cet ordre. Ceux qu'aucun prestataire ne couvre encore sont grisés (« Bientôt disponible »). */
 const SHOWN = ['MTN_MOMO', 'ORANGE_MONEY', 'CARD'];
 const POLL_MS = 4000;
@@ -31,11 +33,26 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
  */
 @Component({
   selector: 'kf-payouts',
-  imports: [FormsModule, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, RevealToggleComponent, PayLogoComponent, MethodSelectComponent,
+  imports: [ConfirmDialogComponent, FormsModule, TranslatePipe, FcfaPipe, DateTimePipe, IconComponent, RevealToggleComponent, PayLogoComponent, MethodSelectComponent,
     OpTrackerComponent, CardFormComponent],
   template: `
     @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
     @if (info()) { <div class="alert alert-success" role="status">{{ info() }}</div> }
+
+    <kf-confirm-dialog [open]="confirmOpen()" [heading]="'payout.confirmTitle' | t" [confirmLabel]="'payout.agree' | t" [cancelLabel]="'common.cancel' | t"
+                       icon="arrowUpRight" [busy]="busy()" (confirmed)="agree()" (cancelled)="confirmOpen.set(false)">
+      @if (fee(); as f) {
+        <p class="cf-lead">{{ 'payout.confirmLead' | t: { to: (displayAccount() || ('payment.methods.' + method | t)) } }}</p>
+        <div class="summary cf-sum">
+          <div><span>{{ 'payout.toWithdraw' | t }}</span><span>{{ f.amount | fcfa }}</span></div>
+          <div><span>{{ 'payout.kifaaFee' | t: { rate: f.commissionRate } }}</span><span>−{{ f.commission | fcfa }}</span></div>
+          <div><span>{{ 'payout.providerFee' | t }}</span><span>−{{ f.providerFee | fcfa }}</span></div>
+          <div class="total"><span>{{ 'payout.youReceive' | t }}</span><span>{{ f.realAmount | fcfa }}</span></div>
+          <div><span>{{ 'payout.balanceAfter' | t }}</span><span>{{ f.balanceAfter | fcfa }}</span></div>
+        </div>
+        <p class="cf-note">{{ 'payout.confirmNote' | t }}</p>
+      }
+    </kf-confirm-dialog>
 
     <section class="hero">
       <div class="hero-main">
@@ -57,6 +74,10 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
         @if (tracked(); as p) {
           <kf-op-tracker kind="payout" [status]="p.status" [amount]="p.amount" [method]="methodOf(p)"
                          [reference]="p.reference" [createdAt]="p.createdAt" (closed)="closeTrack()" />
+          @if (p.status === 'CONFIRMED') {
+            <div class="alert alert-success new-bal" role="status"><kf-icon name="check" [size]="16" />
+              <span>{{ 'payout.doneNewBalance' | t: { received: ((p.realAmount ?? p.amount) | fcfa), balance: ((bal()?.available ?? 0) | fcfa) } }}</span></div>
+          }
           @if (p.status === 'FAILED') {
             <div class="alert alert-danger" role="alert">{{ 'payout.failedReason' | t: { reason: p.failureReason || ('payment.noReason' | t) } }}</div>
           }
@@ -93,7 +114,7 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
           <p class="secure"><kf-icon name="shield" [size]="14" />{{ 'payout.emailNote' | t }}</p>
         } @else {
           <!-- Étape 1 : moyen, numéro, montant, PIN (même formulaire que le dépôt) -->
-          <form (ngSubmit)="sendCode(false)" novalidate>
+          <form (ngSubmit)="askConfirm()" novalidate>
             <label class="step" for="pm"><span>1</span>{{ 'payment.method' | t }}</label>
             <kf-method-select inputId="pm" [methods]="shown" [unavailable]="unavailable()" [previewable]="['CARD']" [value]="method" (valueChange)="pickMethod($event)" />
             @if (loaded() && unavailable().length === shown.length) { <span class="field-error">{{ 'errors.PAYMENT_METHOD_NOT_AVAILABLE' | t }}</span> }
@@ -135,12 +156,11 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
                 <div class="r-head"><kf-pay-logo [method]="method" [size]="28" />
                   <span>{{ 'payment.methods.' + method | t }} @if (displayAccount()) { <span class="mono">{{ displayAccount() }}</span> }</span></div>
                 <div class="summary">
-                  <div><span>{{ 'payout.sent' | t }}</span><span>{{ f.amount | fcfa }}</span></div>
+                  <div><span>{{ 'payout.toWithdraw' | t }}</span><span>{{ f.amount | fcfa }}</span></div>
+                  <div><span>{{ 'payout.kifaaFee' | t: { rate: f.commissionRate } }}</span><span>−{{ f.commission | fcfa }}</span></div>
                   <div><span>{{ 'payout.providerFee' | t }}</span><span>−{{ f.providerFee | fcfa }}</span></div>
-                  <div><span>{{ 'payout.received' | t }}</span><span>{{ f.realAmount | fcfa }}</span></div>
+                  <div class="total"><span>{{ 'payout.received' | t }}</span><span>{{ f.realAmount | fcfa }}</span></div>
                   @if (f.allowed) {
-                    <div><span>{{ 'payout.onePercent' | t }}</span><span>{{ f.onePercent | fcfa }}</span></div>
-                    <div class="total"><span>{{ 'payout.debited' | t }}</span><span>{{ f.debited | fcfa }}</span></div>
                     <div><span>{{ 'payout.balanceAfter' | t }}</span><span>{{ f.balanceAfter | fcfa }}</span></div>
                   }
                 </div>
@@ -220,6 +240,10 @@ const RUNNING = ['RESERVED', 'SENT', 'UNKNOWN'];
     </section>
   `,
   styles: `
+    .cf-lead { margin: 0 0 .7rem; color: var(--ink-800); }
+    .cf-sum { margin-bottom: .6rem; }
+    .cf-note { font-size: .8rem; color: var(--ink-600); margin: 0; }
+    .new-bal { display: flex; align-items: center; gap: .5rem; margin-top: .8rem; }
     :host { display: block; }
     .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; align-items: center;
       padding: 1.3rem 1.4rem; margin-bottom: 1.2rem; border-radius: 18px; color: #fff; overflow: hidden;
@@ -359,7 +383,9 @@ export class PayoutsPage {
   readonly pinSlots = [0, 1, 2, 3, 4, 5];
   readonly codeSlots = [0, 1, 2, 3, 4, 5];
   /** Doit rester aligné sur PayoutService.MIN_AMOUNT (le serveur fait foi). */
-  readonly minAmount = 5000;
+  readonly minAmount = 3000;
+  /** Fenêtre de confirmation : montant reçu et commissions, avant l'envoi du code. */
+  readonly confirmOpen = signal(false);
 
   readonly destinations = signal<Destination[]>([]);
   readonly payouts = signal<PayoutView[]>([]);
@@ -487,6 +513,17 @@ export class PayoutsPage {
     this.http.get<WithdrawalQuote>(
       `${environment.apiBase}/payouts/fee?method=${this.method}&amount=${this.amount}`)
       .subscribe({ next: f => { this.fee.set(f); this.maxAmount.set(f.maxAmount); }, error: e => this.feeError.set(errorMessage(e, this.i18n)) });
+  }
+
+  /** Avant tout envoi : la personne voit ce qu'elle va recevoir et les commissions, et donne son accord. */
+  askConfirm(): void {
+    if (this.busy() || !this.canSend() || !this.fee()?.allowed) { return; }
+    this.confirmOpen.set(true);
+  }
+
+  agree(): void {
+    this.confirmOpen.set(false);
+    this.sendCode(false);
   }
 
   /** Étape 1 (ou « Renvoyer le code ») : PIN vérifié par le serveur, puis code envoyé par e-mail. */
